@@ -54,3 +54,6 @@
 .palette-swatches .palette-sample-orbit{position:absolute;left:12%;top:8px;width:35px;height:35px;flex:none;border:1px solid var(--sample-cyan);border-radius:50%;box-shadow:inset 0 0 9px var(--sample-cyan),0 0 11px color-mix(in srgb,var(--sample-cyan) 45%,transparent);background:var(--sample-dark)}
 .palette-sample-orbit::after{content:"";position:absolute;inset:5px;border:1px dashed var(--sample-cyan);border-radius:50%}
 .palette-swatches .palette-sample-light{position:absolute;inset:0 0 0 57%;background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--sample-cyan) 32%,white));border-inline-start:1px solid var(--sample-cyan)}
+
+.palette-swatches .palette-sample-light{background:linear-gradient(145deg,var(--sample-light),var(--sample-depth))}
+.palette-swatches:not([data-face="white"]) .palette-sample-orbit{background:linear-gradient(145deg,#fff,#d9e1e7)}

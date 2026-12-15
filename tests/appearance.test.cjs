@@ -5,6 +5,11 @@ const copy=spec.copy;
 test('appearance schema and field merges',()=>{
  const x=copy(spec.defaults);
  assert.ok(spec.validate(x));
+ assert.equal(Object.keys(spec.palettes).length,6);
+ assert.equal(spec.normalize({...x,palette:"teal"}).palette,"ice");
+ assert.equal(spec.normalize({...x,palette:"violet"}).palette,"graphite");
+ assert.equal(spec.normalize({...x,palette:"amber"}).palette,"steel");
+ assert.equal(spec.validate({...x,palette:"amber"}),false);
  assert.deepEqual(spec.parse(spec.serialize(x)),x);
  assert.equal(spec.validate({...x,heroImage:'https://example.com/image.jpg'}),false);
  assert.equal(spec.validate({...x,heroImage:'data:image/svg+xml;base64,AAAA'}),false);
@@ -12,9 +17,9 @@ test('appearance schema and field merges',()=>{
  assert.equal(spec.validate({...x,palette:'url(javascript:evil)'}),false);
  assert.equal(spec.validate({...x,sectionOrder:['quote','quote','plans']}),false);
  assert.equal(spec.validate({...x,script:'x'}),false);
- const order=['quote','services','plans'],draft={...x,palette:'teal',sectionOrder:order},current={...x,motion:'off'};
+ const order=['quote','services','plans'],draft={...x,palette:'ice',sectionOrder:order},current={...x,motion:'off'};
  const m=spec.merge(x,draft,current);assert.equal(m.changed,2);assert.deepEqual(m.next.sectionOrder,order);assert.equal(m.next.motion,'off');
- assert.deepEqual(spec.merge(x,draft,{...current,palette:'violet'}).conflicts,['palette']);
+ assert.deepEqual(spec.merge(x,draft,{...current,palette:'graphite'}).conflicts,['palette']);
 });
 test('authenticated appearance writes use only the fixed review file and reject conflicts',async()=>{
  const oldFetch=global.fetch,oldEnv={...process.env};const original=copy(spec.defaults);
@@ -35,14 +40,14 @@ test('authenticated appearance writes use only the fixed review file and reject 
  };
  try{
   Object.assign(process.env,{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'admin-preview',ISRABYTE_ADMIN_KEY:key,ISRABYTE_GITHUB_TOKEN:'github_pat_mock_token'});
-  const draft={...original,palette:'teal',motion:'off'};
+  const draft={...original,palette:'ice',motion:'off'};
   assert.equal((await request({action:'submit-appearance',base:original,appearance:draft})).statusCode,401);
   const r=await request({action:'login',key}),cookie=r.headers['Set-Cookie'].split(';')[0];
   assert.equal((await request({action:'load-appearance'},cookie)).statusCode,200);
   assert.equal((await request({action:'submit-appearance',base:original,appearance:draft},cookie,'https://evil.test')).statusCode,403);
   const good=await request({action:'submit-appearance',base:original,appearance:draft,branch:'main',path:'index.html'},cookie);
-  assert.equal(good.statusCode,200);assert.equal(good.body.changed,2);assert.equal(current.palette,'teal');assert.equal(puts,1);
-  assert.equal((await request({action:'submit-appearance',base:original,appearance:{...original,palette:'amber'}},cookie)).statusCode,409);
+  assert.equal(good.statusCode,200);assert.equal(good.body.changed,2);assert.equal(current.palette,'ice');assert.equal(puts,1);
+  assert.equal((await request({action:'submit-appearance',base:original,appearance:{...original,palette:'steel'}},cookie)).statusCode,409);
   assert.equal((await request({action:'submit-appearance',base:original,appearance:{...draft,heroImage:'http://evil.test/img'}},cookie)).statusCode,400);
   assert.equal((await request({action:'submit-appearance',base:draft,appearance:original},cookie)).statusCode,200);
   assert.deepEqual(current,original);

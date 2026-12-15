@@ -3,8 +3,8 @@
  const spec=window.IsrabyteAppearanceSpec;
  if(!spec)return;
  const localKey='israbyte_appearance_draft_v1';
- let base=spec.copy(israbyteAppearance),draft=spec.copy(base),busy=false,photoBusy=false;
- try{const saved=JSON.parse(localStorage.getItem(localKey)||'null');if(spec.validate(saved?.base)&&spec.validate(saved?.draft)){base=spec.copy(saved.base);draft=spec.copy(saved.draft);}}catch(_){}
+ let base=spec.normalize(israbyteAppearance)||spec.copy(spec.defaults),draft=spec.copy(base),busy=false,photoBusy=false;
+ try{const saved=JSON.parse(localStorage.getItem(localKey)||'null');const oldBase=spec.normalize(saved?.base),oldDraft=spec.normalize(saved?.draft);if(oldBase&&oldDraft){base=oldBase;draft=oldDraft;}}catch(_){}
  const $=id=>document.getElementById(id);
  const contentPanel=$('content-editor'),panel=$('appearance-editor'),mode=$('appearance-mode'),submit=$('submit-appearance'),load=$('load-appearance');
  const controls={'hero-layout':'heroLayout',spacing:'spacing',corners:'corners',motion:'motion'};
@@ -39,6 +39,8 @@
    swatches.style.setProperty('--sample-dark',p.dark);
    swatches.style.setProperty('--sample-primary',p.primary);
    swatches.style.setProperty('--sample-cyan',p.cyan);
+   swatches.style.setProperty('--sample-light',p.light);swatches.style.setProperty('--sample-depth',p.depth);
+   swatches.dataset.face=p.face;
    const orbit=document.createElement('span');orbit.className='palette-sample-orbit';
    const light=document.createElement('span');light.className='palette-sample-light';swatches.append(orbit,light);
    const title=document.createElement('span');title.textContent=p.label;b.append(swatches,title);
@@ -112,9 +114,9 @@
  $('export-appearance').addEventListener('click',()=>{download('israbyte-appearance-draft.json',JSON.stringify({schema:'israbyte-appearance-v1',appearance:draft},null,2),'application/json');report('Файл оформления подготовлен.');});
  $('import-appearance').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f||busy||photoBusy)return;
-  try{if(f.size>800000)throw Error('Файл слишком большой.');const data=JSON.parse(await f.text());if(data.schema!=='israbyte-appearance-v1'||!spec.validate(data.appearance))throw Error('Некорректный JSON оформления.');
+  try{if(f.size>800000)throw Error('Файл слишком большой.');const data=JSON.parse(await f.text());const imported=spec.normalize(data.appearance);if(data.schema!=='israbyte-appearance-v1'||!imported)throw Error('Некорректный JSON оформления.');
    if(spec.changes(base,draft)&&!confirm('Заменить текущий черновик оформления?'))return;
-   draft=spec.copy(data.appearance);render();changed();
+   draft=spec.copy(imported);render();changed();
   }catch(e){report(e.message,true);}finally{$('import-appearance').value='';}
  });
  function take(v){if(!spec.validate(v))throw Error('Получена несовместимая версия оформления.');base=spec.copy(v);draft=spec.copy(v);store();render();post();}
