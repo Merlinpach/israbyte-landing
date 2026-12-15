@@ -193,34 +193,32 @@ footer{background:#000;color:#b4bbc0;border-top:0}
   background:radial-gradient(410px circle at var(--spot-x) var(--spot-y),rgba(132,209,248,.105),transparent 72%);
 }
 @media(hover:hover) and (pointer:fine){.premium-spot:hover::after{opacity:1}}
-/* Page entrances and staggered scroll reveal. Content is never hidden without JS. */
+/* Page entrances after language initialization. No cross-document snapshot:
+   it could capture the default Hebrew HTML before the translated DOM is ready. */
+html.premium-loading [data-i18n],html.premium-loading .lang-switcher{visibility:hidden}
 @keyframes premium-enter {from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
-.hero-grid>div:first-child>.badge,.hero-grid h1,.hero-grid>div:first-child>p,.hero-grid .cta-group,.hero-card,
-.detail-hero-grid .breadcrumbs,.detail-hero-grid h1,.detail-hero-grid>div:first-child>p,.detail-hero-grid .cta-group,.detail-summary{
-  animation:premium-enter .8s var(--premium-ease) both;
+@keyframes premium-page-in{from{opacity:.6}to{opacity:1}}
+html.premium-ready main{animation:premium-page-in .3s var(--premium-ease) both}
+html.premium-ready :is(.hero-grid>div:first-child>.badge,.hero-grid h1,.hero-grid>div:first-child>p,.hero-grid .cta-group,.hero-card,
+.detail-hero-grid .breadcrumbs,.detail-hero-grid h1,.detail-hero-grid>div:first-child>p,.detail-hero-grid .cta-group,.detail-summary){
+  animation:premium-enter .72s var(--premium-ease) both;
 }
-.hero-grid h1,.detail-hero-grid h1{animation-delay:70ms}
-.hero-grid>div:first-child>p,.detail-hero-grid>div:first-child>p{animation-delay:135ms}
-.hero-grid .cta-group,.detail-hero-grid .cta-group{animation-delay:200ms}
-.hero-card,.detail-summary{animation-delay:120ms}
+html.premium-ready :is(.hero-grid h1,.detail-hero-grid h1){animation-delay:60ms}
+html.premium-ready :is(.hero-grid>div:first-child>p,.detail-hero-grid>div:first-child>p){animation-delay:120ms}
+html.premium-ready :is(.hero-grid .cta-group,.detail-hero-grid .cta-group){animation-delay:180ms}
+html.premium-ready :is(.hero-card,.detail-summary){animation-delay:100ms}
 .reveal-wait{translate:0 22px}
 .reveal-in{transition:opacity .72s var(--premium-ease),translate .72s var(--premium-ease);transition-delay:var(--reveal-delay,0ms)}
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:premium-page-out .17s ease both}
-::view-transition-new(root){animation:premium-page-in .38s var(--premium-ease) both}
-@keyframes premium-page-out{to{opacity:0}}
-@keyframes premium-page-in{from{opacity:.18;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Existing editor options deliberately keep their precedence. */
 html[data-spacing="compact"] main>section:not(.hero){padding-block:clamp(35px,5vw,60px)}
 html[data-spacing="spacious"] main>section:not(.hero){padding-block:clamp(76px,10vw,132px)}
 html[data-corners="sharp"] :is(.hero-card,.service-card,.plan-card,.quote-form,.detail-summary,.step-card,.related-card){border-radius:5px}
 html[data-corners="soft"] :is(.hero-card,.service-card,.plan-card,.quote-form,.detail-summary,.step-card,.related-card){border-radius:30px}
-html[data-motion="subtle"] .hero-grid>div:first-child>*,
-html[data-motion="subtle"] .detail-hero-grid>div:first-child>*,
-html[data-motion="subtle"] :is(.hero-card,.detail-summary){animation-duration:.35s;animation-delay:0s}
+html.premium-ready[data-motion="subtle"] .hero-grid>div:first-child>*,
+html.premium-ready[data-motion="subtle"] .detail-hero-grid>div:first-child>*,
+html.premium-ready[data-motion="subtle"] :is(.hero-card,.detail-summary){animation-duration:.35s;animation-delay:0s}
 html[data-motion="off"] .hero::after,html[data-motion="subtle"] .hero::after{transform:scale(1.025)}
 html[data-motion="off"] .premium-spot::after,html[data-motion="subtle"] .premium-spot::after{display:none}
-html[data-motion="off"]::view-transition-old(root),html[data-motion="off"]::view-transition-new(root){animation:none}
 html[data-motion="off"] .btn:active{transform:none}
 @media(max-width:1100px){header .nav-wrap{gap:15px}.nav-links{gap:17px}.nav-links a{font-size:13px}.brand-logo{width:151px}}
 @media(max-width:960px){
@@ -261,7 +259,6 @@ html[data-motion="off"] .btn:active{transform:none}
 }
 @media(max-width:350px){.brand-logo{width:95px}.container{padding-inline:13px}.lang-btn{padding:6px}.menu-toggle{font-size:12px;padding:7px}}
 @media(prefers-reduced-motion:reduce){
-  @view-transition{navigation:none}
   .hero::after{transform:scale(1.025)}
   .premium-spot::after{display:none}
   .hero :is(.badge,h1,p,.cta-group,.hero-card,.detail-summary,.breadcrumbs){animation:none}
