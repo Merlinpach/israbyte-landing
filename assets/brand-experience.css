@@ -649,3 +649,157 @@ html[dir="rtl"] #services .service-art::after{background:linear-gradient(270deg,
 html[data-motion="off"] header .brand-trigger::before{animation:none!important}
 html[data-motion="subtle"] header .brand-trigger::before{animation-duration:13s}
 @media(prefers-reduced-motion:reduce){header .brand-trigger::before{animation:none!important}}
+
+/* Motion 2.0. One continuous circular physical object: no rectangular card,
+   no disappearing layout, and no native rectangular outline on the logo. */
+.hero-brand-stage #brand-portal{
+ --disc-size:54%;--portal-time:440ms;--portal-ease:cubic-bezier(.22,.8,.2,1);
+ position:relative;display:block;isolation:isolate;perspective:none;width:min(100%,490px);
+ max-width:490px;min-height:0;height:auto;aspect-ratio:1;margin-inline:auto;
+ border:0;border-radius:50%;background:transparent;box-shadow:none;overflow:visible;animation:none;
+}
+.hero-brand-stage #brand-portal::before{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 32% 20%,#f8fcff 0%,#dce9f1 28%,#baccd7 64%,#859cae 84%,#d1e1eb 100%);
+ border:2px solid #f1f7fa;
+ box-shadow:inset 1px 3px 1px #fff,inset -16px -21px 32px #36556737,inset 0 0 0 7px #ffffff29,0 0 0 5px #0b1721,0 0 0 6px #2995cc88,0 20px 55px #0008,0 0 42px #2995cc4f;
+ transform:scale(.54);opacity:0;
+ transition:transform var(--portal-time) var(--portal-ease),opacity 240ms ease; 
+}
+html[data-logo-face="white"] .hero-brand-stage #brand-portal::before{
+ background:radial-gradient(ellipse at 30% 15%,#354651,#152634 47%,#070e15 92%);
+ border-color:#7198ac;box-shadow:inset 0 2px 1px #ffffff48,inset 0 -14px 33px #0008,0 0 0 5px #0b1721,0 0 0 6px #2995cc88,0 20px 55px #0008,0 0 45px #2995cc4f;
+}
+.hero-brand-stage #brand-portal:is(.is-expanded,[open]:not(.motion-disclosure))::before{transform:scale(1);opacity:1}
+#brand-portal .portal-trigger,#brand-portal[open] .portal-trigger{
+ position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;margin:0;display:grid;place-items:center;gap:0;
+ background:none;border:0;border-radius:50%;outline:none;overflow:visible;z-index:1;isolation:isolate;
+}
+#brand-portal .portal-trigger::before,#brand-portal[open] .portal-trigger::before{display:block;inset:0;transition:opacity var(--portal-time) ease}
+#brand-portal .portal-orbit,#brand-portal[open] .portal-orbit{
+ display:grid;inset:0;overflow:visible;transition:transform var(--portal-time) var(--portal-ease),opacity var(--portal-time) ease;
+}
+#brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-orbit{transform:scale(1.07);opacity:.34}
+#brand-portal .orbit-track-outer{--orbit-size:96%}
+#brand-portal .orbit-track-middle{--orbit-size:84%}
+#brand-portal .orbit-track-inner{--orbit-size:72%}
+#brand-portal .orbit-signal{width:91%}
+#brand-portal .portal-logo-disc,#brand-portal[open] .portal-logo-disc,#brand-portal[open] .portal-trigger:hover .portal-logo-disc{
+ position:relative;width:var(--disc-size);height:auto;aspect-ratio:1;border-radius:50%;padding:0;
+ background:radial-gradient(circle at 31% 21%,#fff,#f6fafc 41%,#dce4e9 72%,#bac9d3 100%);
+ border:1px solid #dbeaf1;box-shadow:inset 0 2px 2px #fff,inset -6px -10px 18px #1c354b27,0 0 0 7px #08151d,0 0 0 8px #2995cc90,0 16px 30px #000a,0 0 50px #2995cc49;
+ transform:scale(1);opacity:1;
+ transition:transform var(--portal-time) var(--portal-ease),opacity 210ms ease,box-shadow 260ms ease;
+}
+html[data-logo-face="white"] #brand-portal .portal-logo-disc,html[data-logo-face="white"] #brand-portal[open] .portal-logo-disc{
+ background:radial-gradient(circle at 31% 21%,#27333e,#05080b 72%);
+ border-color:#829baa;box-shadow:inset 0 1px 2px #ffffff44,inset 0 -8px 12px #0008,0 0 0 7px #08151d,0 0 0 8px #2995cc90,0 16px 30px #000a,0 0 50px #2995cc49;
+}
+#brand-portal .portal-logo-color,#brand-portal[open] .portal-logo-color{display:block;width:98%;height:auto;max-height:100%}
+#brand-portal .portal-logo-white,#brand-portal[open] .portal-logo-white{display:none}
+html[data-logo-face="white"] #brand-portal .portal-logo-color{display:none}
+html[data-logo-face="white"] #brand-portal .portal-logo-white,html[data-logo-face="white"] #brand-portal[open] .portal-logo-white{display:block;width:59%;height:auto;max-height:72%}
+#brand-portal:not(.is-expanded):not([open]) .portal-trigger:hover .portal-logo-disc{transform:scale(1.035)}
+#brand-portal:not(.is-expanded):not([open]) .portal-trigger:active .portal-logo-disc{transform:scale(.985)}
+#brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-logo-disc{
+ transform:scale(1.72);opacity:0;pointer-events:none;box-shadow:none;transition:transform var(--portal-time) var(--portal-ease),opacity 190ms ease;
+}
+#brand-portal .portal-open-mark{
+ display:grid;place-items:center;position:absolute;z-index:2;top:12%;left:50%;width:45%;min-height:0;padding:9px 15px;
+ border-radius:999px;border:1px solid #849dab50;background:linear-gradient(150deg,#fff,#dfe8ed 56%,#b9cbd7);box-shadow:inset 0 1px 1px white,0 5px 18px #10283330;
+ opacity:0;transform:translate(-50%,26px) scale(.84);pointer-events:none;
+ transition:opacity 150ms ease,transform 300ms var(--portal-ease);
+}
+#brand-portal .portal-open-mark img.portal-logo-horizontal,#brand-portal[open] .portal-open-mark img.portal-logo-horizontal{display:block;width:100%;height:auto;object-fit:contain}
+html[data-menu-logo-face="white"] #brand-portal .portal-open-mark{
+ background:linear-gradient(145deg,#253743,#080e13 72%,#122c40);border-color:#7b9aab;box-shadow:inset 0 1px 1px #ffffff36,0 5px 18px #10283350;
+}
+html[data-menu-logo-face="white"] #brand-portal .portal-open-mark img{mix-blend-mode:screen}
+#brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-open-mark{
+ opacity:1;transform:translate(-50%,0) scale(1);transition-delay:120ms;
+}
+#brand-portal .portal-trigger:focus-visible .portal-logo-disc,#brand-portal .portal-trigger:focus-visible .portal-open-mark{outline:2px solid #79d5ff;outline-offset:5px}
+#brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-trigger:focus-visible .portal-open-mark{outline-color:#0071bc;outline-offset:4px}
+#brand-portal .portal-menu,#brand-portal[open] .portal-menu{
+ display:flex;flex-direction:column;justify-content:center;gap:5px;position:absolute;z-index:2;
+ inset:26% 12% 16%;padding:0;margin:0;opacity:0;transform:translateY(12px) scale(.94);
+ pointer-events:none;transition:opacity 140ms ease,transform 260ms var(--portal-ease);animation:none;
+}
+#brand-portal:not([open]) .portal-menu{display:none}
+#brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-menu{opacity:1;transform:none;pointer-events:auto;transition-delay:155ms}
+#brand-portal .portal-menu a{
+ flex:0 0 auto;box-sizing:border-box;min-height:39px;padding:9px 14px;border-radius:999px;
+ background:linear-gradient(145deg,#1e3849,#0e202c);border:1px solid #5686a6a0;color:#ecf6fc;
+ text-decoration:none;font-size:clamp(12px,1.12vw,15px);line-height:1.25;font-weight:600;gap:8px;box-shadow:0 2px 5px #20374820,inset 0 1px 0 #cbeaff24;
+ animation:none;transition:transform 160ms var(--portal-ease),background 160ms ease,color 160ms ease;
+}
+#brand-portal .portal-menu a .brand-menu-arrow{font-size:13px;color:#a8ddf5}
+#brand-portal .portal-menu a:is(:hover,:focus-visible){background:linear-gradient(145deg,#275c7b,#123953);color:#fff;transform:translateY(-1px);outline-offset:2px}
+#brand-portal .portal-menu a:active{transform:scale(.98)}
+#brand-portal .portal-menu a:nth-child(1),#brand-portal .portal-menu a:nth-child(5){margin-inline:8%}
+#brand-portal .portal-menu a:nth-child(2),#brand-portal .portal-menu a:nth-child(4){margin-inline:3%}
+@media(max-width:640px){
+ .hero-brand-stage #brand-portal{width:min(100%,370px);max-width:370px;--disc-size:56%}
+ #brand-portal .portal-open-mark{width:49%;top:10%;padding:7px 11px}
+ #brand-portal .portal-menu,#brand-portal[open] .portal-menu{inset:24% 9% 13%;gap:4px}
+ #brand-portal .portal-menu a{min-height:32px;padding:6px 10px;font-size:12px;line-height:1.15}
+ #brand-portal .portal-menu a:nth-child(1),#brand-portal .portal-menu a:nth-child(5){margin-inline:7%}
+ #brand-portal .portal-menu a:nth-child(2),#brand-portal .portal-menu a:nth-child(4){margin-inline:2%}
+}
+@media(max-width:360px){
+ #brand-portal .portal-menu,#brand-portal[open] .portal-menu{inset:24% 7% 14%;gap:3px}
+ #brand-portal .portal-menu a{font-size:11px;min-height:28px;padding:5px 9px}
+}
+
+/* Raised metal/glass brand button. Its physically raised surface presses
+   slightly, then the menu emerges from that same point. */
+header .brand-trigger{
+ border:1px solid #d7e9f1aa;
+ background:radial-gradient(ellipse at 38% 0%,#ffffffec,#e8f1f5c9 38%,#b8ccd7bc 80%,#90b2c9c9);
+ box-shadow:inset 0 2px 1px #ffffffa9,inset -2px -4px 9px #224b6331,0 4px 0 #172d3a,0 5px 0 #2995cc40,0 8px 18px #0008,0 0 15px #2995cc36;
+ transform:translateY(-1px);
+ transition:transform 200ms var(--premium-ease),box-shadow 200ms ease,background 200ms ease;
+}
+header .brand-trigger::after{inset:1.5px;background:linear-gradient(155deg,#fff7,#ffffff12 53%,#396f8f1a);box-shadow:inset 0 1px 2px #ffffff89,inset 0 -1px 2px #2995cc60}
+header .brand-trigger:hover{transform:translateY(-2px);box-shadow:inset 0 2px 1px #ffffffbb,inset -2px -4px 8px #224b6331,0 4px 0 #172d3a,0 5px 0 #2995cc60,0 9px 25px #2995cc40}
+header .brand-trigger:active,header .brand-disclosure.is-expanded .brand-trigger{
+ transform:translateY(2px) scale(.985);box-shadow:inset 0 2px 5px #17364e4f,inset 0 -1px 1px #ffffff7c,0 1px 0 #17364e,0 0 19px #2995cc6e;
+}
+header .brand-trigger:focus{outline:none}
+header .brand-trigger:focus-visible{outline:2px solid #8cdbff;outline-offset:4px}
+html[data-header-logo-face="white"] header .brand-trigger{
+ background:radial-gradient(ellipse at 38% 0%,#344c5c,#142430 44%,#080e14 83%,#12364b);
+ border-color:#6796b1aa;box-shadow:inset 0 2px 1px #ffffff40,inset 0 -3px 9px #2995cc35,0 4px 0 #060c12,0 5px 0 #2995cc45,0 8px 20px #0008;
+}
+html[data-header-logo-face="white"] header .brand-disclosure.is-expanded .brand-trigger{box-shadow:inset 0 3px 7px #0009,0 1px 0 #142b39,0 0 18px #2995cc70}
+header .brand-disclosure .brand-menu,header .brand-disclosure[open] .brand-menu{
+ padding:9px;border-radius:26px;top:calc(100% + 12px);
+ background:radial-gradient(ellipse at 50% -20%,color-mix(in srgb,var(--blue-primary) 34%,#172734),transparent 56%),linear-gradient(145deg,#162a38f7,#08131bf7);
+ border:1px solid #6facce60;box-shadow:0 20px 45px #0009,inset 0 1px 0 #ffffff20,0 0 0 3px #2995cc13;
+ opacity:0;transform:translateY(-8px) scale(.965);transition:opacity 170ms ease,transform 240ms cubic-bezier(.22,.8,.2,1);transform-origin:top left;
+ pointer-events:none;animation:none;clip-path:none;
+}
+html[dir="rtl"] header .brand-disclosure .brand-menu{transform-origin:top right}
+header .brand-disclosure:is(.is-expanded,[open]:not(.motion-disclosure)) .brand-menu{opacity:1;transform:none;pointer-events:auto}
+header .brand-menu a{border:1px solid transparent;border-radius:999px;min-height:42px;padding:11px 14px;transform:translateX(0);transition:color 160ms,background 160ms,border-color 160ms,transform 180ms var(--premium-ease)}
+header .brand-menu a:is(:hover,:focus-visible){background:#2995cc1e;border-color:#2995cc65;transform:translateX(2px)}
+html[dir="rtl"] header .brand-menu a:is(:hover,:focus-visible){transform:translateX(-2px)}
+header .brand-menu a:active{transform:scale(.98)}
+header .brand-disclosure .brand-chevron{transition:transform 240ms var(--premium-ease);transform:rotate(45deg) translateY(-2px)}
+header .brand-disclosure:is(.is-expanded,[open]:not(.motion-disclosure)) .brand-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+/* Scroll reveals never blank out actual information. */
+html{scroll-padding-top:90px}
+@media(max-width:960px){html{scroll-padding-top:76px}}
+.reveal-wait{opacity:.88;translate:0 8px}
+.reveal-in{opacity:1;translate:0 0;transition:opacity .36s ease,translate .44s cubic-bezier(.22,.8,.2,1);transition-delay:0ms}
+html[data-motion="subtle"] #brand-portal{--portal-time:200ms}
+html[data-motion="subtle"] #brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-open-mark,
+html[data-motion="subtle"] #brand-portal:is(.is-expanded,[open]:not(.motion-disclosure)) .portal-menu{transition-delay:0ms;transition-duration:150ms}
+html[data-motion="subtle"] header .brand-disclosure .brand-menu{transition-duration:150ms}
+html[data-motion="off"] #brand-portal,html[data-motion="off"] #brand-portal *{--portal-time:0ms;transition:none!important;animation:none!important}
+html[data-motion="off"] #brand-portal::before,html[data-motion="off"] header .brand-disclosure *,html[data-motion="off"] header .brand-disclosure *::before,html[data-motion="off"] header .brand-disclosure *::after{transition:none!important;animation:none!important}
+html[data-motion="off"] .reveal-wait,html[data-motion="off"] .reveal-in{opacity:1;translate:none;transition:none}
+@media(prefers-reduced-motion:reduce){
+ #brand-portal,#brand-portal *,#brand-portal::before,header .brand-disclosure *,header .brand-disclosure *::before,header .brand-disclosure *::after{--portal-time:0ms;transition:none!important;animation:none!important}
+ .reveal-wait,.reveal-in{opacity:1;translate:none;transition:none}
+}
