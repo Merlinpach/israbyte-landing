@@ -20,6 +20,7 @@
 | Язык, плавность, навигация, WhatsApp | `assets/site.js`, `assets/brand-experience.css` |
 | Редактор и API (только admin-preview) | `editor/{index.html,editor.js,appearance-editor.js,editor.css}`, `api/editor.js` → [Администрирование](docs/admin-setup.md) |
 | GitHub, Vercel, DNS, откат | [Публикация](docs/deployment.md), [Безопасность](SECURITY.md) |
+| SEO, счётчики, реклама, конверсии | [Продвижение](docs/marketing-roadmap.md): сначала согласовать сбор, стоимость и правила площадок; WA-клик ≠ лид |
 | Проверки, оставшиеся задачи | [Тестирование](docs/testing.md), [Дорожная карта](docs/admin-roadmap.md) |
 
 При добавлении ключа перевода согласовать все три словаря, HTML, JS, редактор и серверную валидацию. При добавлении поля оформления согласовать схему/defaults/миграцию, JSON, применение на сайте, редактор и тесты. Не парсить данные через eval. Сохранять контракты файлов.
