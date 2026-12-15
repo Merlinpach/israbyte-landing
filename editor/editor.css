@@ -66,3 +66,7 @@
 .logo-option-preview img{width:100%;height:auto;max-width:100%;object-fit:contain}
 .logo-option-preview[data-face="white"]{background:#080d10;box-shadow:inset 0 0 0 1px #27516a}
 .logo-option-preview[data-face="white"] img{mix-blend-mode:screen}
+/* Retain the editor's dark contrast on every logo control. */
+.logo-controls label{background:#0b131e;border-color:#293a4d;color:#e8f0fa}
+.logo-controls label>span:first-child{color:#d8e5f2}
+.logo-controls select{background:#121f2e;border-color:#405367;color:#ecf3fa;color-scheme:dark}
