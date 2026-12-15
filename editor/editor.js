@@ -194,10 +194,59 @@ renderCategories();updateLang();renderFields();sizePreview();postPreview();
 
 
 const adminMsg=(text,error=false)=>{by('admin-message').textContent=text;by('admin-message').classList.toggle('error',error);};
+let releaseInfo=null,releaseLoading=false,releaseTimer=null,releaseGeneration=0,releaseAttempts=0;
+const releaseCompareUrl='https://github.com/Merlinpach/israbyte-landing/compare/main...content-review?expand=1';
+function releaseUrl(info){return Number.isSafeInteger(info?.pull)&&info.pull>0?'https://github.com/Merlinpach/israbyte-landing/pull/'+info.pull:releaseCompareUrl;}
+function renderPublication(){
+ const panel=by('publication-panel'),chip=by('publication-state'),detail=by('publication-detail'),publish=by('publication-publish'),manual=by('publication-manual');
+ panel.hidden=adminState!=='authenticated';
+ if(panel.hidden)return;
+ by('publication-refresh').disabled=releaseLoading||adminBusy;
+ publish.disabled=true;manual.hidden=true;
+ let state='checking',label='Проверяем…',msg='Уточняем состояние тестовой и рабочей версий.';
+ const r=releaseInfo;
+ if(r){
+  if(r.error){state='blocked';label='Статус недоступен';msg='Обновите статус или проверьте изменения в GitHub.';manual.hidden=false;}
+  else if(!r.pending){
+   if(r.deploy==='success'){state='live';label='Опубликовано';msg='Нет ожидающих публикации изменений. Рабочая версия подтверждена Vercel.';}
+   else if(r.deploy==='pending'){state='pending';label='Сайт обновляется';msg='Изменения объединены. Дождитесь завершения production-деплоя.';}
+   else if(r.deploy==='failure'||r.deploy==='error'){state='failed';label='Ошибка развёртывания';msg='GitHub обновлён, но Vercel сообщил об ошибке. Проверьте деплой.';manual.hidden=false;}
+   else{state='checking';label='Нет новых изменений';msg='Нет изменений для публикации. Статус production-деплоя не подтверждён.';}
+  }else if(!r.safe){state='blocked';label='Ручная проверка';msg='В ветке есть изменения вне редактора или ветки разошлись. Проверьте весь diff в GitHub.';manual.hidden=false;}
+  else if(r.deploy==='success'){state='ready';label='Готово к публикации';msg='Посмотрите тестовый сайт и нажмите «Опубликовать». В GitHub '+(r.pull?'нажмите Merge pull request → Confirm merge.':'нажмите Create pull request → Merge pull request → Confirm merge.')+' Будут опубликованы все отправленные изменения текста и оформления.';publish.disabled=adminBusy||releaseLoading;}
+  else if(r.deploy==='pending'){state='pending';label='Тестовый сайт обновляется';msg='Дождитесь готовности тестовой версии. Статус обновится автоматически.';}
+  else if(r.deploy==='failure'||r.deploy==='error'){state='failed';label='Ошибка тестового сайта';msg='Публикация остановлена. Проверьте результат в GitHub/Vercel.';manual.hidden=false;}
+  else{state='checking';label='Ожидаем статус Vercel';msg='Готовность тестовой версии пока не подтверждена. Обновите статус.';manual.hidden=false;}
+  manual.href=releaseUrl(r);
+ }
+ chip.textContent=label;chip.dataset.state=state;detail.textContent=msg;
+}
+function stopPublicationChecks(){clearTimeout(releaseTimer);releaseTimer=null;releaseGeneration++;releaseLoading=false;releaseInfo=null;}
+async function refreshPublication(reset=true){
+ if(adminState!=='authenticated')return;
+ clearTimeout(releaseTimer);releaseTimer=null;
+ if(reset)releaseAttempts=0;
+ const gen=++releaseGeneration;releaseLoading=true;renderPublication();
+ try{const data=await adminRequest({action:'publication-state'});if(gen!==releaseGeneration||adminState!=='authenticated')return;releaseInfo=data;}
+ catch(_){if(gen===releaseGeneration&&adminState==='authenticated')releaseInfo={error:true};}
+ finally{
+  if(gen===releaseGeneration){releaseLoading=false;renderPublication();
+   if(adminState==='authenticated'&&releaseInfo&&!releaseInfo.error&&['pending','unknown'].includes(releaseInfo.deploy)&&releaseAttempts++<8)releaseTimer=setTimeout(()=>refreshPublication(false),8000);
+  }
+ }
+}
+by('publication-refresh').addEventListener('click',()=>refreshPublication());
+by('publication-publish').addEventListener('click',()=>{
+ if(by('publication-publish').disabled||!releaseInfo?.pending||!releaseInfo.safe||releaseInfo.deploy!=='success')return;
+ const local=countChanges(draft,baseline)>0||Number(by('appearance-count').textContent||0)>0;
+ if(local&&!confirm('В браузере есть неотправленные изменения. Опубликовать только то, что уже отправлено на проверку?'))return;
+ window.open(releaseUrl(releaseInfo),'_blank','noopener,noreferrer');
+});
+window.addEventListener('focus',()=>{if(adminState==='authenticated'&&!releaseLoading&&!adminBusy)refreshPublication();});
 function updateAdmin(state){
  adminState=state;
  const names={checking:'Проверка подключения…',disabled:'Публикация ещё не подключена',locked:'Публикация защищена',authenticated:'Вход выполнен'};
- const details={checking:'Проверяем доступ к серверу.',disabled:'Для отправки на GitHub требуется настройка ключа и токена на стороне Vercel. Локальный редактор работает.',locked:'Войдите с ключом администратора. Ключ не сохраняется в браузере.',authenticated:'Доступна отправка в content-review. Сайт israbyte.net остаётся без изменений.'};
+ const details={checking:'Проверяем доступ к серверу.',disabled:'Для отправки на GitHub требуется настройка ключа и токена на стороне Vercel. Локальный редактор работает.',locked:'Войдите с ключом администратора. Ключ не сохраняется в браузере.',authenticated:'Отправьте изменения на проверку, затем используйте панель публикации.'};
  by('admin-state').textContent=names[state]||names.disabled;
  by('admin-detail').textContent=details[state]||details.disabled;
  by('admin-login').hidden=state!=='locked';
@@ -206,6 +255,8 @@ function updateAdmin(state){
  for(const id of ['load-review','logout'])by(id).disabled=adminBusy;
  by('admin-login').querySelector('button').disabled=adminBusy;
  updateSummary();
+ if(state!=='authenticated')stopPublicationChecks();
+ renderPublication();
  document.dispatchEvent(new Event('editor:admin'));
 }
 async function adminRequest(body){
@@ -216,7 +267,7 @@ async function adminRequest(body){
  if(!resp.ok)throw Error(data.error||'Сервер не подтвердил операцию.');
  return data;
 }
-async function adminCheck(){try{const data=await adminRequest();updateAdmin(data.state==='authenticated'?'authenticated':'locked');}catch(_){updateAdmin('disabled');}}
+async function adminCheck(){try{const data=await adminRequest();updateAdmin(data.state==='authenticated'?'authenticated':'locked');if(adminState==='authenticated')refreshPublication();}catch(_){updateAdmin('disabled');}}
 function setBusy(flag){adminBusy=flag;list.inert=flag;by('reset').disabled=flag;by('import-file').disabled=flag;updateAdmin(adminState);}
 function acceptReviewContent(content){
  const issue=validateDraft(content,baseline);if(issue)throw Error('Получена несовместимая версия.');
@@ -227,7 +278,7 @@ by('admin-login').addEventListener('submit',async e=>{
  const field=by('admin-key'),key=field.value.trim();field.value='';
  if(!/^[a-fA-F0-9]{64}$/.test(key)){adminMsg('Введите 64-символьный ключ доступа.',true);return;}
  setBusy(true);adminMsg('Проверяем ключ…');
- try{await adminRequest({action:'login',key});updateAdmin('authenticated');adminMsg('Вход выполнен.');}
+ try{await adminRequest({action:'login',key});updateAdmin('authenticated');adminMsg('Вход выполнен.');refreshPublication();}
  catch(err){adminMsg(err.message,true);}
  finally{setBusy(false);}
 });
@@ -260,9 +311,8 @@ by('submit-review').addEventListener('click',async()=>{
   for(const l of LANGS)for(const k of keys)if(pending[l][k]!==submitted[l][k])draft[l][k]=pending[l][k];
   saveDraft();renderFields();postPreview();
   const target=by('review-result');target.hidden=false;target.replaceChildren();
-  target.append(document.createTextNode(result.changed?'Изменения записаны в тестовую ветку. ':'Эти изменения уже присутствуют в ветке проверки. '));
-  const link=document.createElement('a');link.target='_blank';link.rel='noopener noreferrer';link.textContent=result.commit?'Открыть коммит':'Открыть ветку проверки';link.href='https://github.com/Merlinpach/israbyte-landing/'+(/^[a-f0-9]{40}$/.test(result.commit||'')?'commit/'+result.commit:'tree/content-review');target.append(link);
-  message(result.changed?'Отправлено на проверку, не в production.':'Новых изменений в GitHub нет.');
+  target.append(document.createTextNode(result.changed?'Изменения отправлены. Следите за статусом публикации в верхней панели.':'Эти изменения уже присутствуют в ветке проверки.'));
+  message(result.changed?'Отправлено на проверку.':'Новых изменений в GitHub нет.');refreshPublication();
  }catch(err){message(err.message,true);}
  finally{setBusy(false);}
 });

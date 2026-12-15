@@ -16,7 +16,7 @@
     <button id="save" class="button primary" type="button">Сохранить черновик</button>
   </div>
 </header>
-<div class="notice"><strong>Тестовая административная панель.</strong> Черновики сохраняются в браузере. Отправка на сервер требует ключа доступа и записывает изменения только в ветку проверки <code>content-review</code>. Основной сайт не изменяется.</div>
+<div class="notice"><strong>Редактор сайта.</strong> Измените текст или оформление → отправьте на проверку → проверьте тестовую версию → опубликуйте. Основной сайт меняется только после подтверждения публикации.</div>
 <section class="admin-access" aria-label="Доступ к публикации">
   <div class="access-info"><strong id="admin-state">Проверка подключения…</strong><span id="admin-detail">Черновики доступны без входа. Для отправки на проверку требуется авторизация.</span></div>
   <form id="admin-login" class="access-actions" hidden>
@@ -29,6 +29,16 @@
     <button id="logout" class="button" type="button">Выйти</button>
   </div>
   <p class="access-message" id="admin-message" role="status" aria-live="polite"></p>
+</section>
+<section id="publication-panel" class="publication-panel" aria-label="Публикация сайта" hidden>
+  <div class="publication-info"><strong>Публикация сайта <span id="publication-state" data-state="checking" role="status">Проверяем…</span></strong><p id="publication-detail" aria-live="polite">Уточняем состояние тестовой и рабочей версий.</p></div>
+  <div class="publication-actions">
+    <a class="button" href="https://israbyte-landing-git-content-review-israbyte-projects-09633688.vercel.app/" target="_blank" rel="noopener noreferrer">Посмотреть тестовый сайт ↗</a>
+    <button type="button" id="publication-publish" class="button primary" disabled>Опубликовать ↗</button>
+    <a class="button" id="publication-live" href="https://israbyte.net/" target="_blank" rel="noopener noreferrer">Открыть рабочий сайт ↗</a>
+    <button type="button" id="publication-refresh" class="button">Обновить статус</button>
+    <a id="publication-manual" class="button" href="https://github.com/Merlinpach/israbyte-landing/compare/main...content-review?expand=1" target="_blank" rel="noopener noreferrer" hidden>Проверить в GitHub ↗</a>
+  </div>
 </section>
 <div class="workspace">
   <aside class="sidebar" aria-label="Разделы редактора">
@@ -53,15 +63,15 @@
     <div id="field-list" class="fields"></div>
     <div class="export-panel">
       <h2>Передача на публикацию</h2>
-      <p>Черновик можно загрузить в ветку проверки GitHub после входа. Только изменённые поля будут перенесены; если в них уже есть изменения другого редактора, операция остановится. Публикация на основной домен требует отдельного просмотра и слияния.</p>
-      <div class="publish-row"><button type="button" class="button primary" id="submit-review" disabled>Отправить на проверку</button><a class="button" href="https://github.com/Merlinpach/israbyte-landing/tree/content-review" target="_blank" rel="noopener noreferrer">Ветка проверки</a></div>
+      <p>Отправьте изменённые поля на тестовый сайт. После успешной проверки используйте кнопку «Опубликовать» наверху.</p>
+      <div class="publish-row"><button type="button" class="button primary" id="submit-review" disabled>Отправить на проверку</button></div>
       <div id="review-result" class="review-result" hidden></div>
       <p>Резервный способ: сохраните JSON или подготовленный файл контента.</p>
       <div class="export-actions">
         <button type="button" id="export-json" class="button primary">Скачать черновик (.json)</button>
         <button type="button" id="copy-js" class="button">Копировать контент</button>
         <button type="button" id="export-js" class="button">Скачать content.js</button>
-        <a class="button" href="https://github.com/Merlinpach/israbyte-landing/edit/design-preview/assets/content.js" target="_blank" rel="noopener noreferrer">Открыть GitHub</a>
+        <a class="button" href="https://github.com/Merlinpach/israbyte-landing/edit/content-review/assets/content.js" target="_blank" rel="noopener noreferrer">Ручное редактирование в GitHub</a>
         <label class="button file-button" for="import-file">Загрузить черновик</label>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
       </div>

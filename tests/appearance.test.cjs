@@ -40,6 +40,7 @@ test('authenticated appearance writes use only the fixed review file and reject 
  };
  global.fetch=async(url,opts)=>{
   assert.equal(opts.headers.Authorization,'Bearer github_pat_mock_token');
+  if(opts.method==='GET'&&url.includes('/git/ref/heads/'))return {ok:true,json:async()=>({object:{sha:'a'.repeat(40)}})};
   assert.ok(url.startsWith('https://api.github.com/repos/Merlinpach/israbyte-landing/contents/assets/appearance.js'));
   if(opts.method==='GET'){assert.ok(url.endsWith('?ref=content-review'));return {ok:true,json:async()=>({type:'file',encoding:'base64',sha:'1'.repeat(40),content:Buffer.from(spec.serialize(current)).toString('base64')})};}
   const b=JSON.parse(opts.body);assert.equal(b.branch,'content-review');assert.equal(b.sha,'1'.repeat(40));

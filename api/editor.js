@@ -13,6 +13,7 @@ function validContact(key,value){
 
 const REPO = 'Merlinpach/israbyte-landing';
 const BRANCH = 'content-review';
+const PRODUCTION = 'main';
 const FILE = 'assets/content.js';
 const APPEARANCE_FILE = 'assets/appearance.js';
 const LANGS = ['he','ru','en'];
@@ -83,11 +84,56 @@ function merge(base,draft,current){
 }
 async function github(token,method,path,body){
  const response=await fetch('https://api.github.com/repos/'+REPO+'/'+path,{
-  method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Israbyte-Editor'},
+  method,headers:{...(token?{Authorization:'Bearer '+token}:{}),Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Israbyte-Editor'},
   ...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(15000)
  });
  if(!response.ok){const e=Error('github');e.status=response.status;throw e;}
  return await response.json();
+}
+const validSha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
+async function branchHeads(token){
+ const [live,review]=await Promise.all([PRODUCTION,BRANCH].map(branch=>github(token,'GET','git/ref/heads/'+branch)));
+ const main=live?.object?.sha,head=review?.object?.sha;
+ if(!validSha(main)||!validSha(head))throw Error('refs');
+ return {main,head};
+}
+async function branchComparison(token){
+ const refs=await branchHeads(token);
+ const comparison=refs.main===refs.head?{status:'identical',ahead_by:0,behind_by:0,files:[]}:await github(token,'GET','compare/'+refs.main+'...'+refs.head);
+ if(!['identical','ahead','behind','diverged'].includes(comparison.status)||!Number.isSafeInteger(comparison.ahead_by)||!Number.isSafeInteger(comparison.behind_by)||!Array.isArray(comparison.files))throw Error('compare');
+ return {...refs,comparison};
+}
+// When a PR was merged in GitHub, a clean review branch may be behind main.
+// Fast-forward only: GitHub rejects this update if another editor has since
+// added new commits. Never reset or overwrite a review draft.
+async function ensureReviewBase(token){
+ const {main,comparison}=await branchComparison(token);
+ if(comparison.status==='behind'&&comparison.ahead_by===0){
+  await github(token,'PATCH','git/refs/heads/'+BRANCH,{sha:main,force:false});
+ }
+}
+async function optionalPublicRead(token,path){
+ try{return await github(token,'GET',path);}catch(e){
+  // This repository is public; commit statuses / PRs can be read without
+  // expanding a fine-grained token's write permissions.
+  if(e.status===403||e.status===404){try{return await github(null,'GET',path);}catch(_){return null;}}
+  return null;
+ }
+}
+async function releaseState(token){
+ const {main,head,comparison}=await branchComparison(token);
+ const pending=comparison.ahead_by>0;
+ const target=pending?head:main;
+ const [status,pulls]=await Promise.all([
+  optionalPublicRead(token,'commits/'+target+'/status'),
+  pending?optionalPublicRead(token,'pulls?state=open&base=main&head=Merlinpach%3Acontent-review&per_page=20'):Promise.resolve([])
+ ]);
+ const vercel=Array.isArray(status?.statuses)?status.statuses.find(s=>s.context==='Vercel'):null;
+ const deploy=['success','pending','failure','error'].includes(vercel?.state)?vercel.state:'unknown';
+ const onlyEditorFiles=comparison.files.length>0&&comparison.files.every(f=>[FILE,APPEARANCE_FILE].includes(f.filename)&&f.status==='modified');
+ const safe=pending&&comparison.status==='ahead'&&onlyEditorFiles;
+ const pull=Array.isArray(pulls)?pulls.find(p=>Number.isSafeInteger(p.number)&&p.number>0&&p.head?.sha===head&&p.base?.ref===PRODUCTION&&p.head?.ref===BRANCH&&p.head?.repo?.full_name?.toLowerCase()===REPO.toLowerCase()):null;
+ return {main,head,pending,deploy,safe,commits:comparison.ahead_by,files:comparison.files.length,pull:pull?.number||null};
 }
 async function getReview(token,file=FILE,parse=parseContent){
  const f=await github(token,'GET','contents/'+file+'?ref='+BRANCH);
@@ -121,11 +167,13 @@ async function handler(req,res){
  if(b.action==='logout'){setCookie(res,'',0);return send(res,200,{state:'locked'});}
  if(!signedIn)return send(res,401,{error:'Войдите в редактор.'});
  try{
+  if(b.action==='publication-state')return send(res,200,await releaseState(cfg.token));
   if(b.action==='load-appearance'){
    const current=await getReview(cfg.token,APPEARANCE_FILE,appearance.parse);return send(res,200,{appearance:current.content,sha:current.sha});
   }
   if(b.action==='submit-appearance'){
    if(!appearance.validate(b.base)||!appearance.validate(b.appearance))return send(res,400,{error:'Оформление не прошло проверку.'});
+   await ensureReviewBase(cfg.token);
    const current=await getReview(cfg.token,APPEARANCE_FILE,appearance.parse);
    const {next,conflicts,changed}=appearance.merge(b.base,b.appearance,current.content);
    if(conflicts.length)return send(res,409,{error:'Есть конфликт оформления. Загрузите версию проверки: '+conflicts.join(', ')});
@@ -136,6 +184,7 @@ async function handler(req,res){
   }
   if(b.action==='load'){const current=await getReview(cfg.token);return send(res,200,{content:current.content,sha:current.sha});}
   if(b.action!=='submit'||!validateContent(b.base)||!validateContent(b.content))return send(res,400,{error:'Черновик не прошёл проверку.'});
+  await ensureReviewBase(cfg.token);
   const current=await getReview(cfg.token),{next,conflicts,changed}=merge(b.base,b.content,current.content);
   if(conflicts.length)return send(res,409,{error:'В этих полях уже есть другие изменения. Скачайте черновик и загрузите актуальную версию перед повтором: '+conflicts.join(', ').slice(0,500)});
   if(!changed)return send(res,200,{changed:0,content:current.content});

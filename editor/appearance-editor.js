@@ -136,9 +136,8 @@
   try{
    const r=await adminRequest({action:'submit-appearance',base,appearance:draft});
    take(r.appearance);const target=$('appearance-result');target.hidden=false;target.replaceChildren();
-   target.append(document.createTextNode(r.changed?'Оформление записано в тестовую ветку. ':'Изменения уже присутствуют. '));
-   const link=document.createElement('a');link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть в GitHub';link.href='https://github.com/Merlinpach/israbyte-landing/'+(/^[a-f0-9]{40}$/.test(r.commit||'')?'commit/'+r.commit:'tree/content-review');target.append(link);
-   report('Оформление готово к проверке, не в production.');
+   target.append(document.createTextNode(r.changed?'Оформление отправлено. Следите за статусом публикации в верхней панели.':'Изменения уже присутствуют.'));
+   report('Оформление отправлено на проверку.');refreshPublication();
   }catch(e){report(e.message,true);}finally{setVisualBusy(false);}
  });
  document.addEventListener('editor:preview',post);

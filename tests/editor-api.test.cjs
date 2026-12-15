@@ -20,8 +20,10 @@ test('fail closed, auth and review API security + conflict behavior',async()=>{
  let calls=[],current=clone(base),sha='1'.repeat(40);
  const mockFile=()=>({type:'file',encoding:'base64',sha,content:Buffer.from(src.slice(0,src.indexOf('{'))+JSON.stringify(current)+';').toString('base64')});
  global.fetch=async(url,opts)=>{
-  calls.push({url,opts});assert.match(url,/^https:\/\/api\.github\.com\/repos\/Merlinpach\/israbyte-landing\/contents\/assets\/content\.js/);
+  calls.push({url,opts});
   assert.equal(opts.headers.Authorization,'Bearer github_pat_mock_token');
+  if(opts.method==='GET'&&url.includes('/git/ref/heads/'))return {ok:true,json:async()=>({object:{sha:'a'.repeat(40)}})};
+  assert.match(url,/^https:\/\/api\.github\.com\/repos\/Merlinpach\/israbyte-landing\/contents\/assets\/content\.js/);
   if(opts.method==='GET'){assert.match(url,/\?ref=content-review$/);return {ok:true,json:async()=>mockFile()};}
   const b=JSON.parse(opts.body);assert.equal(b.branch,'content-review');assert.equal(b.sha,sha);assert.ok(!Object.hasOwn(b,'path'));
   const raw=Buffer.from(b.content,'base64').toString('utf8');current=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));sha='2'.repeat(40);

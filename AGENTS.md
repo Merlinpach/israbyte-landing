@@ -18,6 +18,7 @@
 | Главная / секции / SEO | `index.html`; страницы `services/{business,equipment,home}/index.html` → [Архитектура](docs/architecture.md) |
 | Базовый стиль / эффекты / логотип-меню | `assets/site.css` → `premium.css` → `brand-experience.css`; `premium.js`, `brand-experience.js` |
 | Язык, плавность, навигация, WhatsApp | `assets/site.js`, `assets/brand-experience.css` |
+| Публикация из редактора | Верхняя панель статуса, action publication-state, подтверждение через GitHub PR; без прямой записи в main → [Редактор](docs/editor-workflow.md) |
 | Редактор и API (только admin-preview) | `editor/{index.html,editor.js,appearance-editor.js,editor.css}`, `api/editor.js` → [Администрирование](docs/admin-setup.md) |
 | GitHub, Vercel, DNS, откат | [Публикация](docs/deployment.md), [Безопасность](SECURITY.md) |
 | SEO, счётчики, реклама, конверсии | [Продвижение](docs/marketing-roadmap.md): сначала согласовать сбор, стоимость и правила площадок; WA-клик ≠ лид |
