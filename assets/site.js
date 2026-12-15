@@ -172,7 +172,8 @@ document.addEventListener('click',e=>{ if(!navigation.contains(e.target)&&!menuB
 /* Service selection and on-demand message. No backend or storage. */
 const serviceSelect = document.getElementById('quote-service');
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;}));
-document.getElementById('quote-form').addEventListener('submit', e=>{
+const quoteForm=document.getElementById('quote-form');
+quoteForm.addEventListener('submit', e=>{
   e.preventDefault();
   if(editorPreview){window.parent.postMessage({type:'editor:notice',message:'В предпросмотре отправка отключена.'},window.location.origin);return;}
   const dict=translations[document.documentElement.lang] || translations.he;
@@ -182,6 +183,8 @@ document.getElementById('quote-form').addEventListener('submit', e=>{
   const msg=[dict.quote_greeting,dict.quote_subject+': '+service,details?dict.quote_message+': '+details:''].filter(Boolean).join('\n');
   window.open('https://wa.me/'+(dict.ft_mobile||'+972-54-2653361').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
 });
+// Keep the form inert until its client-only submit handler is installed.
+quoteForm.querySelector('button[type="submit"]').disabled=false;
 
 /* Scroll and section navigation */
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
