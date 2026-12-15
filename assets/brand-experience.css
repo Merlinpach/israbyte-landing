@@ -273,7 +273,7 @@ html[dir="rtl"] #services{background:radial-gradient(ellipse at 15% 12%,var(--br
 #quote.quote-section{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 5% 75%,color-mix(in srgb,var(--blue-primary) 58%,var(--bg-dark)),transparent 66%),linear-gradient(120deg,var(--brand-night),var(--bg-dark) 75%);border:0;color:#fff}
 html[dir="rtl"] #quote.quote-section{background:radial-gradient(ellipse at 95% 75%,color-mix(in srgb,var(--blue-primary) 58%,var(--bg-dark)),transparent 66%),linear-gradient(240deg,var(--brand-night),var(--bg-dark) 75%)}
 .quote-brand-backdrop{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}
-.quote-brand-backdrop::before{content:"";position:absolute;inset-inline-start:-5%;bottom:-6%;width:min(73%,820px);height:72%;background:url('/assets/israbyte-brand-vertical.png') center/contain no-repeat;mix-blend-mode:screen;opacity:.09;transform:rotate(-9deg)}
+.quote-brand-backdrop::before{content:"";position:absolute;inset-inline-start:-5%;bottom:0;width:min(73%,820px);height:88%;background:var(--brand-glow);mask-image:url('/assets/israbyte-brand-vertical.png');mask-mode:luminance;mask-size:contain;mask-position:center;mask-repeat:no-repeat;opacity:.12}
 .quote-brand-backdrop::after{content:"";position:absolute;inset-inline-start:-15%;bottom:-70%;width:min(88%,1080px);aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,var(--blue-cyan) 26%,transparent);box-shadow:0 0 0 32px color-mix(in srgb,var(--blue-cyan) 6%,transparent),0 0 0 70px color-mix(in srgb,var(--blue-cyan) 5%,transparent)}
 #quote .quote-grid{align-items:center}
 #quote .section-head h2{color:#fff}
