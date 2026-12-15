@@ -26,7 +26,12 @@
  function apply(state){
   if(!spec.validate(state))return;
   const p=spec.palettes[state.palette],s=root.style;
-  root.dataset.palette=state.palette;root.dataset.logoFace=p.face;root.dataset.motion=state.motion;root.dataset.spacing=state.spacing;root.dataset.corners=state.corners;root.dataset.heroLayout=state.heroLayout;
+  root.dataset.palette=state.palette;root.dataset.logoFace=state.logoFace;root.dataset.headerLogoFace=state.headerLogoFace;root.dataset.menuLogoFace=state.menuLogoFace;root.dataset.motion=state.motion;root.dataset.spacing=state.spacing;root.dataset.corners=state.corners;root.dataset.heroLayout=state.heroLayout;
+  const horizontal=face=>'/assets/israbyte-brand-'+face+'.png';
+  const changeImage=(selector,src)=>document.querySelectorAll(selector).forEach(img=>{if(img.getAttribute('src')!==src)img.src=src;});
+  changeImage('.brand-trigger .brand-logo',horizontal(state.headerLogoFace));
+  changeImage('.portal-logo-horizontal',horizontal(state.menuLogoFace));
+  changeImage('.portal-logo-color','/assets/israbyte-brand-vertical-'+(state.logoFace==='white'?'color':state.logoFace)+'.png');
   for(const [name,v] of Object.entries({'--bg-dark':p.dark,'--bg-metallic':p.metal,'--bg-card':p.card,'--blue-primary':p.primary,'--blue-cyan':p.cyan,'--blue-gradient':'linear-gradient(135deg,'+p.primary+' 0%,'+p.cyan+' 100%)'})){s.setProperty(name,v);}
   s.setProperty('--border-glow','color-mix(in srgb, '+p.cyan+' 35%, transparent)');
   s.setProperty('--brand-palette-light',p.light);s.setProperty('--brand-palette-depth',p.depth);

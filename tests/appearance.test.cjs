@@ -6,6 +6,14 @@ test('appearance schema and field merges',()=>{
  const x=copy(spec.defaults);
  assert.ok(spec.validate(x));
  assert.equal(Object.keys(spec.palettes).length,6);
+ const custom={...x,logoFace:'black',headerLogoFace:'white',menuLogoFace:'gradient'};
+ assert.ok(spec.validate(custom));
+ assert.equal(spec.normalize({...custom,palette:'noir'}).logoFace,'black');
+ assert.equal(spec.merge(x,custom,{...x,palette:'steel'}).next.palette,'steel');
+ assert.equal(spec.merge(x,custom,{...x,palette:'steel'}).next.headerLogoFace,'white');
+ const legacy=copy(x);delete legacy.logoFace;delete legacy.headerLogoFace;delete legacy.menuLogoFace;
+ assert.equal(spec.normalize({...legacy,palette:'noir'}).logoFace,'white');
+ assert.equal(spec.validate({...x,headerLogoFace:'unknown'}),false);
  assert.equal(spec.normalize({...x,palette:"teal"}).palette,"ice");
  assert.equal(spec.normalize({...x,palette:"violet"}).palette,"graphite");
  assert.equal(spec.normalize({...x,palette:"amber"}).palette,"steel");

@@ -55,6 +55,10 @@ test('fail closed, auth and review API security + conflict behavior',async()=>{
   assert.equal((await request({cookie,body:{action:'submit',base,content:conflict}})).statusCode,409);
   const invalid=clone(draft);invalid.he.dir='ltr';
   assert.equal((await request({cookie,body:{action:'submit',base,content:invalid}})).statusCode,400);
+  const invalidShared=clone(draft);invalidShared.ru.ft_mobile='+972-50-1234567';
+  assert.equal((await request({cookie,body:{action:'submit',base,content:invalidShared}})).statusCode,400);
+  const invalidDestination=clone(draft);for(const l of ['he','ru','en'])invalidDestination[l].ft_email='x@y.com?subject=bad';
+  assert.equal((await request({cookie,body:{action:'submit',base,content:invalidDestination}})).statusCode,400);
   const invalid2=clone(draft);invalid2.en.title='';
   assert.equal((await request({cookie,body:{action:'submit',base,content:invalid2}})).statusCode,400);
   assert.equal(calls.filter(x=>x.opts.method==='PUT').length,1);
@@ -63,3 +67,4 @@ test('fail closed, auth and review API security + conflict behavior',async()=>{
   assert.equal((await request({method:'GET',cookie})).body.state,'locked');
  }finally{global.fetch=oldFetch;Date.now=oldNow;for(const k of ['VERCEL_ENV','VERCEL_GIT_COMMIT_REF','ISRABYTE_ADMIN_KEY','ISRABYTE_GITHUB_TOKEN']){if(oldEnv[k]===undefined)delete process.env[k];else process.env[k]=oldEnv[k];}}
 });
+

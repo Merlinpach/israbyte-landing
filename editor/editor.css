@@ -57,3 +57,12 @@
 
 .palette-swatches .palette-sample-light{background:linear-gradient(145deg,var(--sample-light),var(--sample-depth))}
 .palette-swatches:not([data-face="white"]) .palette-sample-orbit{background:linear-gradient(145deg,#fff,#d9e1e7)}
+
+.logo-controls{display:grid;gap:10px}
+.logo-controls label{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:7px 12px;padding:12px;border:1px solid #d9e3e9;border-radius:12px;background:#f9fbfc}
+.logo-controls label>span:first-child{grid-column:1/-1;font-weight:600;font-size:13px}
+.logo-controls select{width:100%;min-width:0;padding:9px 7px;font:inherit;border:1px solid #cedbe3;border-radius:8px;background:white;color:#162b39}
+.logo-option-preview{height:38px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(145deg,#fff,#dbe3e8);padding:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #b6cbd8}
+.logo-option-preview img{width:100%;height:auto;max-width:100%;object-fit:contain}
+.logo-option-preview[data-face="white"]{background:#080d10;box-shadow:inset 0 0 0 1px #27516a}
+.logo-option-preview[data-face="white"] img{mix-blend-mode:screen}

@@ -2,6 +2,15 @@
 const crypto = require('node:crypto');
 const appearance = require('../assets/appearance-spec.js');
 const KEYS = ["dir","title","nav_services","nav_plans","nav_sla","nav_contact","hero_badge","hero_title_1","hero_title_2","hero_desc","hero_btn_plans","card_title","card_status","m1_label","m1_val","m2_label","m2_val","m3_label","m3_val","m4_label","m4_val","srv_kicker","srv_title","srv_subtitle","s1_title","s1_desc","s1_li1","s1_li2","s1_li3","s1_li4","s2_title","s2_desc","s2_li1","s2_li2","s2_li3","s2_li4","s3_title","s3_desc","s3_li1","s3_li2","s3_li3","s3_li4","pln_kicker","pln_title","pln_subtitle","p1_tag","p1_title","p1_desc","p1_li1","p1_li2","p1_li3","p1_li4","p2_tag","p2_title","p2_desc","p2_li1","p2_li2","p2_li3","p2_li4","p3_tag","p3_title","p3_desc","p3_li1","p3_li2","p3_li3","p3_li4","sla1_t","sla1_d","sla2_t","sla2_d","sla3_t","sla3_d","sla4_t","sla4_d","cta_title","cta_desc","ft_slogan","ft_reg","menu","service_cta","quote_title","quote_desc","quote_privacy","quote_service","quote_choose","quote_details","quote_placeholder","quote_send","quote_greeting","quote_subject","quote_message","more","home","included","process","step1","step1_desc","step2","step2_desc","step3","step3_desc","faq","other","request","back","bq1","ba1","bq2","ba2","eq1","ea1","eq2","ea2","hq1","ha1","hq2","ha2"];
+const sharedFields = {"ft_brand": "Israbyte IT | ישראבייט", "ft_mobile": "+972-54-2653361", "ft_office": "+972-8-3740325", "ft_email": "pasha@israbyte.net", "ft_telegram": "merlinpach", "ft_website": "www.israbyte.net", "ft_copyright": "© 2026 Israbyte IT. All rights reserved."};
+KEYS.push(...Object.keys(sharedFields));
+function validContact(key,value){
+ if(key==='ft_mobile'||key==='ft_office')return /^\+[1-9][0-9 ()-]{6,24}$/.test(value)&&/^\d{7,15}$/.test(value.replace(/\D/g,''));
+ if(key==='ft_email')return /^[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)&&value.length<=254;
+ if(key==='ft_telegram')return /^[A-Za-z0-9_]{5,32}$/.test(value);
+ return true;
+}
+
 const REPO = 'Merlinpach/israbyte-landing';
 const BRANCH = 'content-review';
 const FILE = 'assets/content.js';
@@ -49,6 +58,7 @@ function validateContent(c){
   if(!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).length!==KEYS.length)return false;
   for(const k of KEYS){
    if(!Object.hasOwn(f,k)||typeof f[k]!=='string'||!f[k].trim()||f[k].length>2500)return false;
+   if(Object.hasOwn(sharedFields,k)&&(!validContact(k,f[k])||f[k]!==c.he[k]))return false;
    if(k==='dir'&&f[k]!== (l==='he'?'rtl':'ltr'))return false;
   }
  }
@@ -56,7 +66,7 @@ function validateContent(c){
 }
 function parseContent(src){
  if(typeof src!=='string'||!src.startsWith(PREFIX)||!src.trimEnd().endsWith(';'))throw Error('format');
- const v=JSON.parse(src.trimEnd().slice(PREFIX.length,-1));if(!validateContent(v))throw Error('schema');return v;
+ const v=JSON.parse(src.trimEnd().slice(PREFIX.length,-1));for(const l of LANGS)if(v?.[l]&&Object.keys(sharedFields).every(k=>!Object.hasOwn(v[l],k)))Object.assign(v[l],sharedFields);if(!validateContent(v))throw Error('schema');return v;
 }
 function serialize(c){
  // Only data, not arbitrary JavaScript; external script is also safe from literal HTML closing tags.

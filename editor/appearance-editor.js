@@ -7,7 +7,7 @@
  try{const saved=JSON.parse(localStorage.getItem(localKey)||'null');const oldBase=spec.normalize(saved?.base),oldDraft=spec.normalize(saved?.draft);if(oldBase&&oldDraft){base=oldBase;draft=oldDraft;}}catch(_){}
  const $=id=>document.getElementById(id);
  const contentPanel=$('content-editor'),panel=$('appearance-editor'),mode=$('appearance-mode'),submit=$('submit-appearance'),load=$('load-appearance');
- const controls={'hero-layout':'heroLayout',spacing:'spacing',corners:'corners',motion:'motion'};
+ const controls={'logo-face':'logoFace','header-logo-face':'headerLogoFace','menu-logo-face':'menuLogoFace','hero-layout':'heroLayout',spacing:'spacing',corners:'corners',motion:'motion'};
  const names={services:'Услуги',plans:'Тарифы и SLA',quote:'Форма заявки'};
  const photos={heroImage:'Фон первого экрана',businessImage:'IT-поддержка бизнеса',equipmentImage:'Компьютеры и оборудование',homeImage:'Частные клиенты'};
  function report(message,error=false){$('appearance-status').textContent=message;$('appearance-status').classList.toggle('error',error);}
@@ -24,7 +24,8 @@
   $('reset-appearance').disabled=busy||photoBusy;$('import-appearance').disabled=busy||photoBusy;
   panel.querySelectorAll('select,input[type=file],button[data-palette],button[data-shift],button[data-photo-remove]').forEach(x=>{if(!x.dataset.shift)x.disabled=busy||photoBusy;else x.disabled=busy||photoBusy||x.dataset.edge==='true';});
  }
- function changed(){if(!spec.validate(draft)){report('Некорректные настройки оформления.',true);return;}const saved=store();if(saved)report('Черновик оформления сохранён в браузере.');summary();post();}
+ function renderLogoPreviews(){for(const host of document.querySelectorAll('[data-logo-preview]')){const key=controls[host.dataset.logoPreview],face=draft[key];host.dataset.face=face;host.querySelector('img').src='/assets/israbyte-brand-'+face+'.png';}}
+ function changed(){renderLogoPreviews();if(panel.querySelector('.palette-swatches'))panel.querySelectorAll('.palette-swatches').forEach(s=>s.dataset.face=draft.logoFace);if(!spec.validate(draft)){report('Некорректные настройки оформления.',true);return;}const saved=store();if(saved)report('Черновик оформления сохранён в браузере.');summary();post();}
  function switchPanel(){
   contentPanel.hidden=true;panel.hidden=false;mode.setAttribute('aria-current','true');
   $('categories').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
@@ -40,7 +41,7 @@
    swatches.style.setProperty('--sample-primary',p.primary);
    swatches.style.setProperty('--sample-cyan',p.cyan);
    swatches.style.setProperty('--sample-light',p.light);swatches.style.setProperty('--sample-depth',p.depth);
-   swatches.dataset.face=p.face;
+   swatches.dataset.face=draft.logoFace;
    const orbit=document.createElement('span');orbit.className='palette-sample-orbit';
    const light=document.createElement('span');light.className='palette-sample-light';swatches.append(orbit,light);
    const title=document.createElement('span');title.textContent=p.label;b.append(swatches,title);
@@ -107,7 +108,7 @@
   }
  }
  function render(){
-  renderPalettes();renderOrder();renderPhotos();for(const [id,k] of Object.entries(controls))$(id).value=draft[k];summary();
+  renderPalettes();renderOrder();renderPhotos();for(const [id,k] of Object.entries(controls))$(id).value=draft[k];renderLogoPreviews();summary();
  }
  for(const [id,k] of Object.entries(controls))$(id).addEventListener('change',()=>{draft[k]=$(id).value;changed();});
  $('reset-appearance').addEventListener('click',()=>{if(busy||photoBusy||!confirm('Восстановить исходный стиль Israbyte? Текстовые черновики не изменятся.'))return;draft=spec.copy(spec.defaults);render();changed();});

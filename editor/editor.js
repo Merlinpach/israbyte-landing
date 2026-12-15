@@ -6,6 +6,21 @@ let baseline=JSON.parse(JSON.stringify(translations));
 const clone=x=>JSON.parse(JSON.stringify(x));
 const storageKey='israbyte_editor_v2_draft';
 const schema='israbyte-content-draft-v1';
+const sharedFields = {"ft_brand": "Israbyte IT | ישראבייט", "ft_mobile": "+972-54-2653361", "ft_office": "+972-8-3740325", "ft_email": "pasha@israbyte.net", "ft_telegram": "merlinpach", "ft_website": "www.israbyte.net", "ft_copyright": "© 2026 Israbyte IT. All rights reserved."};
+function validContact(key,value){
+ if(key==='ft_mobile'||key==='ft_office')return /^\+[1-9][0-9 ()-]{6,24}$/.test(value)&&/^\d{7,15}$/.test(value.replace(/\D/g,''));
+ if(key==='ft_email')return /^[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)&&value.length<=254;
+ if(key==='ft_telegram')return /^[A-Za-z0-9_]{5,32}$/.test(value);
+ return true;
+}
+
+function migrateDraft(value){
+ if(!value||typeof value!=='object')return value;
+ const copy=clone(value);
+ for(const lang of LANGS)if(copy[lang]&&Object.keys(sharedFields).every(k=>!Object.hasOwn(copy[lang],k)))Object.assign(copy[lang],Object.fromEntries(Object.keys(sharedFields).map(k=>[k,baseline[lang][k]])));
+ return copy;
+}
+
 
 function validateDraft(candidate,base,allowEmpty=false){
   if(!candidate || typeof candidate!=='object'||Array.isArray(candidate))return 'Неверный формат черновика.';
@@ -16,6 +31,7 @@ function validateDraft(candidate,base,allowEmpty=false){
     for(const key of Object.keys(defaults)){
       if(!Object.prototype.hasOwnProperty.call(fields,key)||typeof fields[key]!=='string'||fields[key].length>2500)return 'Некорректное поле: '+lang+' / '+key;
       if(key==='dir'&&fields[key]!==defaults[key])return 'Направление языка изменить нельзя.';
+      if(Object.hasOwn(sharedFields,key)&&(!allowEmpty&&(!validContact(key,fields[key])||fields[key]!==candidate.he[key])))return 'Проверьте контактное поле: '+key;
       if(!allowEmpty&&!fields[key].trim())return 'Заполните поле: '+lang+' / '+key;
     }
   }
@@ -29,18 +45,19 @@ function serializeContent(candidate){
 }
 
 const groupSpecs=[
- {id:'main',title:'Главная страница',desc:'Заголовок, описание, показатели и навигация.',test:k=>/^(title$|nav_|hero_|card_|m[1-4]_)/.test(k)},
+ {id:'main',title:'Главная страница',desc:'Заголовок, описание и навигация.',test:k=>/^(title$|nav_|hero_)/.test(k)},
+ {id:'metrics',title:'Показатели на главной',desc:'Панель под первым экраном: название, статус и четыре пары «значение / подпись». Проверьте также условия SLA ниже.',test:k=>/^(card_|m[1-4]_)/.test(k)},
  {id:'services',title:'Услуги',desc:'Карточки, описания и перечни работ.',test:k=>/^(srv_|s[1-3]_)/.test(k)},
  {id:'plans',title:'Тарифы и форматы',desc:'SLA GOLD, банк часов и разовая работа. Цены по запросу.',test:k=>/^(pln_|p[1-3]_)/.test(k)},
  {id:'sla',title:'Условия SLA',desc:'Сроки реакции, график и география.',test:k=>/^sla[1-4]_/.test(k)},
  {id:'quote',title:'Форма и контакты',desc:'Тексты обращения, подписи и шаблон WhatsApp.',test:k=>/^(quote_|cta_)/.test(k)},
  {id:'pages',title:'Страницы услуг',desc:'Этапы выполнения и навигация страниц.',test:k=>/^(more$|home$|included$|process$|step[1-3](_desc)?$|other$|request$|back$|menu$|service_cta$)/.test(k)},
  {id:'faq',title:'Вопросы и ответы',desc:'FAQ для бизнеса, оборудования и частных клиентов.',test:k=>/^(faq$|[beh][qa][12]$)/.test(k)},
- {id:'footer',title:'Футер и реквизиты',desc:'Фирменный текст и юридические реквизиты. Ссылки телефонов и email пока фиксированы.',test:k=>/^ft_/.test(k)}
+ {id:'footer',title:'Футер и реквизиты',desc:'Слоган и реквизиты на каждом языке. Общие контакты и подпись меняются сразу на трёх языках, включая ссылки и форму WhatsApp.',test:k=>/^ft_/.test(k)}
 ];
 const keys=Object.keys(baseline.ru).filter(k=>k!=='dir');
 const labels={
- title:'Заголовок вкладки браузера',nav_services:'Пункт меню «Услуги»',nav_plans:'Пункт меню «Тарифы»',nav_sla:'Пункт меню «SLA»',nav_contact:'Пункт меню «Контакты»',hero_badge:'Короткая строка над заголовком',hero_title_1:'Главный заголовок · первая строка',hero_title_2:'Главный заголовок · вторая строка',hero_desc:'Описание на первом экране',hero_btn_plans:'Кнопка тарифов',card_title:'Заголовок карточки обслуживания',card_status:'Статус обслуживания',srv_kicker:'Надзаголовок услуг',srv_title:'Заголовок раздела услуг',srv_subtitle:'Описание раздела услуг',pln_kicker:'Надзаголовок тарифов',pln_title:'Заголовок тарифов',pln_subtitle:'Описание тарифов',cta_title:'Заголовок блока контактов',cta_desc:'Описание блока контактов',ft_slogan:'Слоган в подвале',ft_reg:'Реквизиты',menu:'Кнопка мобильного меню',service_cta:'Кнопка обсуждения услуги',more:'Кнопка подробностей',home:'Ссылка на главную',included:'Заголовок списка услуг',process:'Заголовок процесса работы',faq:'Заголовок FAQ',other:'Заголовок других услуг',request:'Кнопка заявки',back:'Кнопка «Все услуги»'
+ title:'Заголовок вкладки браузера',nav_services:'Пункт меню «Услуги»',nav_plans:'Пункт меню «Тарифы»',nav_sla:'Пункт меню «SLA»',nav_contact:'Пункт меню «Контакты»',hero_badge:'Короткая строка над заголовком',hero_title_1:'Главный заголовок · первая строка',hero_title_2:'Главный заголовок · вторая строка',hero_desc:'Описание на первом экране',hero_btn_plans:'Кнопка тарифов',card_title:'Заголовок карточки обслуживания',card_status:'Статус обслуживания',srv_kicker:'Надзаголовок услуг',srv_title:'Заголовок раздела услуг',srv_subtitle:'Описание раздела услуг',pln_kicker:'Надзаголовок тарифов',pln_title:'Заголовок тарифов',pln_subtitle:'Описание тарифов',cta_title:'Заголовок блока контактов',cta_desc:'Описание блока контактов',ft_slogan:'Слоган в подвале',ft_reg:'Юридические реквизиты и адрес',ft_brand:'Название компании',ft_mobile:'Мобильный / WhatsApp (с кодом страны)',ft_office:'Телефон офиса (с кодом страны)',ft_email:'Электронная почта',ft_telegram:'Telegram — имя без @',ft_website:'Адрес сайта (подпись)',ft_copyright:'Нижняя подпись / copyright',menu:'Кнопка мобильного меню',service_cta:'Кнопка обсуждения услуги',more:'Кнопка подробностей',home:'Ссылка на главную',included:'Заголовок списка услуг',process:'Заголовок процесса работы',faq:'Заголовок FAQ',other:'Заголовок других услуг',request:'Кнопка заявки',back:'Кнопка «Все услуги»'
 };
 const quoteLabels={title:'Заголовок формы',desc:'Описание формы',privacy:'Пояснение конфиденциальности',service:'Название поля услуги',choose:'Текст выбора услуги',details:'Название поля описания',placeholder:'Пример описания',send:'Кнопка подготовки сообщения',greeting:'Приветствие сообщения',subject:'Подпись выбранной услуги',message:'Подпись деталей'};
 function fieldLabel(key){
@@ -66,7 +83,7 @@ let draft=clone(baseline), currentLang='ru',currentGroup='main',mode='desktop';
 let dirtyStorage=false, adminState='checking', adminBusy=false;
 try{
  const raw=localStorage.getItem(storageKey);
- if(raw){const parsed=JSON.parse(raw);if(!validateDraft(parsed?.base,baseline)&&!validateDraft(parsed?.draft,baseline,true)){baseline=clone(parsed.base);draft=clone(parsed.draft);}}
+ if(raw){const parsed=JSON.parse(raw);const oldBase=migrateDraft(parsed?.base),oldDraft=migrateDraft(parsed?.draft);if(!validateDraft(oldBase,baseline)&&!validateDraft(oldDraft,baseline,true)){baseline=clone(oldBase);draft=clone(oldDraft);}}
 }catch(_){}
 const by=id=>document.getElementById(id);
 const list=by('field-list'), categories=by('categories'),frame=by('preview-frame');
@@ -85,7 +102,7 @@ function updateSummary(){
  const issue=validateDraft(draft,baseline);
  ['export-json','export-js','copy-js'].forEach(id=>{by(id).disabled=!!issue;});
  if(by('submit-review'))by('submit-review').disabled=adminState!=='authenticated'||adminBusy||!!issue||countChanges(draft,baseline)===0;
- if(issue){by('save-status').textContent='Есть незаполненные поля';}
+ if(issue){by('save-status').textContent='Проверьте заполнение и формат полей';}
  categories.querySelectorAll('button').forEach(button=>{
   const g=groupSpecs.find(x=>x.id===button.dataset.group);
   const n=keys.filter(k=>g.test(k)&&LANGS.some(l=>draft[l][k]!==baseline[l][k])).length;
@@ -103,19 +120,21 @@ function renderFields(){
  list.replaceChildren();const g=groupSpecs.find(x=>x.id===currentGroup),q=search.value.trim().toLocaleLowerCase('ru');
  by('category-title').textContent=q?'Результаты поиска':g.title;
  by('category-description').textContent=q?'Поиск по всем разделам на выбранном языке.':g.desc;
- const visible=keys.filter(k=>q?[fieldLabel(k),k,draft[currentLang][k]].some(x=>x.toLowerCase().includes(q)):g.test(k));
+ let visible=keys.filter(k=>q?[fieldLabel(k),k,draft[currentLang][k]].some(x=>x.toLowerCase().includes(q)):g.test(k));
+ if(!q&&g.id==='metrics')visible=['card_title','card_status',...Array.from({length:4},(_,i)=>['m'+(i+1)+'_val','m'+(i+1)+'_label']).flat()];
+ if(!q&&g.id==='footer')visible=['ft_brand','ft_slogan','ft_reg','ft_mobile','ft_office','ft_email','ft_telegram','ft_website','ft_copyright'];
  if(!visible.length){const empty=document.createElement('p');empty.textContent='Ничего не найдено.';list.append(empty);return;}
  for(const k of visible){
   const wrapper=document.createElement('div');wrapper.className='field';const head=document.createElement('div');head.className='field-head';
-  const label=document.createElement('label');label.htmlFor='field-'+k;label.textContent=fieldLabel(k);const state=document.createElement('span');state.className='field-state';head.append(label,state);
+  const label=document.createElement('label');label.htmlFor='field-'+k;label.textContent=fieldLabel(k)+(Object.hasOwn(sharedFields,k)?' · все языки':'');const state=document.createElement('span');state.className='field-state';head.append(label,state);
   const helper=document.createElement('small');helper.textContent='Исходный текст: '+baseline[currentLang][k];
-  const input=document.createElement('textarea');input.id='field-'+k;input.dataset.key=k;input.lang=currentLang;input.dir=currentLang==='he'?'rtl':'ltr';input.value=draft[currentLang][k];input.maxLength=2500;input.rows=input.value.length>105?4:2;input.spellcheck=true;
+  const input=document.createElement('textarea');input.id='field-'+k;input.dataset.key=k;input.lang=currentLang;input.dir=Object.hasOwn(sharedFields,k)?'ltr':currentLang==='he'?'rtl':'ltr';input.value=draft[currentLang][k];input.maxLength=2500;input.rows=input.value.length>105?4:2;input.spellcheck=true;
   const tools=document.createElement('div');tools.className='field-tools';const length=document.createElement('span');const restore=document.createElement('button');restore.type='button';restore.textContent='Восстановить исходный';tools.append(length,restore);
   function fieldState(){
-   const changed=draft[currentLang][k]!==baseline[currentLang][k];wrapper.classList.toggle('changed',changed);state.textContent=changed?'Изменено':'';input.setAttribute('aria-invalid',String(!input.value.trim()));length.textContent=input.value.length+' / 2500';
+   const changed=draft[currentLang][k]!==baseline[currentLang][k];wrapper.classList.toggle('changed',changed);state.textContent=changed?'Изменено':'';input.setAttribute('aria-invalid',String(!input.value.trim()||!validContact(k,input.value)));length.textContent=input.value.length+' / 2500';
   }
-  input.addEventListener('input',()=>{draft[currentLang][k]=input.value;fieldState();saveDraft();updateSummary();queuePreview();});
-  restore.addEventListener('click',()=>{input.value=baseline[currentLang][k];draft[currentLang][k]=input.value;fieldState();saveDraft();updateSummary();queuePreview();});
+  input.addEventListener('input',()=>{(Object.hasOwn(sharedFields,k)?LANGS:[currentLang]).forEach(l=>draft[l][k]=input.value);fieldState();saveDraft();updateSummary();queuePreview();});
+  restore.addEventListener('click',()=>{input.value=baseline[currentLang][k];(Object.hasOwn(sharedFields,k)?LANGS:[currentLang]).forEach(l=>draft[l][k]=input.value);fieldState();saveDraft();updateSummary();queuePreview();});
   wrapper.append(head,helper,input,tools);list.append(wrapper);fieldState();
  }
  updateSummary();
@@ -138,7 +157,7 @@ by('import-file').addEventListener('change',async e=>{
   if(file.size>1000000)throw new Error('Файл слишком большой.');
   const parsed=JSON.parse(await file.text());
   if(parsed.schema!==schema)throw new Error('Выберите JSON-черновик, скачанный из этого редактора.');
-  const issue=validateDraft(parsed.content,baseline);if(issue)throw new Error(issue);
+  parsed.content=migrateDraft(parsed.content);const issue=validateDraft(parsed.content,baseline);if(issue)throw new Error(issue);
   if(countChanges(draft,baseline)>0&&!confirm('Заменить текущий черновик загруженным?'))return;
   draft=clone(parsed.content);saveDraft();renderFields();postPreview();message('Черновик загружен.');
  }catch(err){message(err.message||'Не удалось загрузить черновик.',true);}
