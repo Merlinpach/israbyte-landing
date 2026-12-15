@@ -54,6 +54,7 @@
     <!-- Hero -->
     <section class="hero hero-home">
       <canvas class="network-canvas" aria-hidden="true"></canvas>
+      <div class="hero-traces" aria-hidden="true"><span></span><span></span></div>
       <div class="container hero-grid">
         <div>
           <div class="badge" data-i18n="hero_badge">שירותי IT בפריסה ארצית • עסקים ופרטיים</div>
@@ -77,7 +78,7 @@
 
         <div class="hero-card hero-brand-stage">
           <details class="brand-portal" id="brand-portal" data-brand-disclosure>
-            <summary class="portal-trigger">
+            <summary class="portal-trigger" aria-label="Israbyte IT">
               <span class="portal-orbit" aria-hidden="true">
                 <span class="orbit-track orbit-track-outer"></span>
                 <span class="orbit-track orbit-track-middle"></span>
@@ -88,7 +89,6 @@
                 <img class="portal-logo-vertical" src="/assets/israbyte-brand-vertical.png" alt="Israbyte IT" width="296" height="326">
                 <img class="portal-logo-horizontal" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
               </span>
-              <span class="portal-menu-label"><span data-i18n="menu">תפריט</span><span class="portal-plus" aria-hidden="true"></span></span>
             </summary>
             <nav class="portal-menu" aria-label="Israbyte IT">
             <a href="/services/business/"><span data-i18n="s1_title">תמיכת IT לעסקים (B2B)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
@@ -137,7 +137,7 @@
           <h2 id="services-title" data-i18n="srv_title">מעטפת טכנולוגית מלאה תחת קורת גג אחת</h2>
           <p data-i18n="srv_subtitle">פתרונות מחשוב אמינים לעסקים, מפעלים, משרדים ולקוחות פרטיים — מייעוץ ואספקת חומרה ועד תחזוקה שוטפת.</p>
         </div>
-        <a class="service-brand" href="#brand-portal" data-open-brand><img src="/assets/israbyte-brand-color.png" alt="Israbyte IT" width="376" height="80"></a>
+        <a class="service-brand" href="#brand-portal" data-open-brand aria-label="Israbyte IT"><span class="service-brand-orbit" aria-hidden="true"></span><img src="/assets/israbyte-brand-color.png" alt="Israbyte IT" width="376" height="80"></a>
         </div>
         <div class="service-explorer">
           <div class="service-tabs" hidden aria-labelledby="services-title">
@@ -300,6 +300,7 @@
 
     <!-- Request builder: opens WhatsApp, no server or storage -->
     <section id="quote" class="section-light quote-section">
+      <div class="quote-brand-backdrop" aria-hidden="true"></div>
       <div class="container quote-grid">
         <div class="section-head">
           <h2 data-i18n="quote_title">בואו נמצא את הפתרון שמתאים לכם</h2>
