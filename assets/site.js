@@ -1,3 +1,4 @@
+const editorPreview = window.self !== window.top && new URLSearchParams(window.location.search).get('editorPreview') === '1';
     function setLanguage(lang) {
       if (!translations[lang]) lang = 'he';
       const dict = translations[lang];
@@ -21,7 +22,7 @@
         el.placeholder = dict[el.dataset.i18nPlaceholder] || '';
       });
       try {
-        localStorage.setItem('israbyte_lang', lang);
+        if (!editorPreview) localStorage.setItem('israbyte_lang', lang);
       } catch (e) {}
     }
 
@@ -66,6 +67,7 @@ const serviceSelect = document.getElementById('quote-service');
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;}));
 document.getElementById('quote-form').addEventListener('submit', e=>{
   e.preventDefault();
+  if(editorPreview){window.parent.postMessage({type:'editor:notice',message:'В предпросмотре отправка отключена.'},window.location.origin);return;}
   const dict=translations[document.documentElement.lang] || translations.he;
   const service=dict[serviceSelect.value];
   if(!service) { serviceSelect.reportValidity(); return; }
@@ -140,4 +142,39 @@ if(ctx){
   document.addEventListener('visibilitychange',syncNetwork);
   motionPreference.addEventListener?.('change',syncNetwork);
   syncNetwork();
+}
+
+/* Preview channel is available only inside a same-origin editor iframe.
+   It changes the in-memory dictionary, never a file or the production site. */
+if (editorPreview) {
+  const allowedLanguages = ['he','ru','en'];
+  function validEditorDraft(draft) {
+    return draft && allowedLanguages.every(lang => {
+      const incoming=draft[lang], current=translations[lang];
+      return incoming && Object.keys(incoming).length===Object.keys(current).length &&
+        incoming.dir===current.dir &&
+        Object.keys(current).every(k=>Object.prototype.hasOwnProperty.call(incoming,k)&&typeof incoming[k]==='string'&&incoming[k].length<=2500);
+    });
+  }
+  window.addEventListener('message',event=>{
+    if(event.origin!==window.location.origin||event.source!==window.parent||event.data?.type!=='editor:content')return;
+    const {draft,lang}=event.data;
+    if(!allowedLanguages.includes(lang)||!validEditorDraft(draft))return;
+    for(const language of allowedLanguages) for(const key of Object.keys(translations[language])) if(key!=='dir') translations[language][key]=draft[language][key];
+    setLanguage(lang);
+  });
+  document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href]');
+    if(!link)return;
+    const url=new URL(link.href,window.location.href);
+    if(url.origin!==window.location.origin){
+      event.preventDefault();
+      window.parent.postMessage({type:'editor:notice',message:'Внешние ссылки отключены в предпросмотре.'},window.location.origin);
+    }else if(url.pathname!==window.location.pathname||!url.searchParams.has('editorPreview')){
+      event.preventDefault();
+      url.searchParams.set('editorPreview','1');
+      window.location.href=url.href;
+    }
+  });
+  window.parent.postMessage({type:'editor:ready',path:window.location.pathname},window.location.origin);
 }

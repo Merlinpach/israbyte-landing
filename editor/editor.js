@@ -1,0 +1,173 @@
+
+'use strict';
+/* Draft-only editor. All publication happens separately via GitHub review. */
+const LANGS=['he','ru','en'];
+const baseline=JSON.parse(JSON.stringify(translations));
+const clone=x=>JSON.parse(JSON.stringify(x));
+const storageKey='israbyte_editor_v1_draft';
+const schema='israbyte-content-draft-v1';
+
+function validateDraft(candidate,base,allowEmpty=false){
+  if(!candidate || typeof candidate!=='object'||Array.isArray(candidate))return 'Неверный формат черновика.';
+  if(Object.keys(candidate).length!==3)return 'В черновике должны быть три языка.';
+  for(const lang of LANGS){
+    const fields=candidate[lang],defaults=base[lang];
+    if(!fields || typeof fields!=='object'||Array.isArray(fields)||Object.keys(fields).length!==Object.keys(defaults).length)return 'Неполный список полей: '+lang;
+    for(const key of Object.keys(defaults)){
+      if(!Object.prototype.hasOwnProperty.call(fields,key)||typeof fields[key]!=='string'||fields[key].length>2500)return 'Некорректное поле: '+lang+' / '+key;
+      if(key==='dir'&&fields[key]!==defaults[key])return 'Направление языка изменить нельзя.';
+      if(!allowEmpty&&!fields[key].trim())return 'Заполните поле: '+lang+' / '+key;
+    }
+  }
+  return '';
+}
+function countChanges(candidate,base){
+  return LANGS.reduce((total,lang)=>total+Object.keys(base[lang]).filter(k=>k!=='dir'&&candidate[lang][k]!==base[lang][k]).length,0);
+}
+function serializeContent(candidate){
+  return '/* Israbyte content dictionary – excluded from interaction logic. */\nconst translations = '+JSON.stringify(candidate,null,2)+';\n';
+}
+
+const groupSpecs=[
+ {id:'main',title:'Главная страница',desc:'Заголовок, описание, показатели и навигация.',test:k=>/^(title$|nav_|hero_|card_|m[1-4]_)/.test(k)},
+ {id:'services',title:'Услуги',desc:'Карточки, описания и перечни работ.',test:k=>/^(srv_|s[1-3]_)/.test(k)},
+ {id:'plans',title:'Тарифы и форматы',desc:'SLA GOLD, банк часов и разовая работа. Цены по запросу.',test:k=>/^(pln_|p[1-3]_)/.test(k)},
+ {id:'sla',title:'Условия SLA',desc:'Сроки реакции, график и география.',test:k=>/^sla[1-4]_/.test(k)},
+ {id:'quote',title:'Форма и контакты',desc:'Тексты обращения, подписи и шаблон WhatsApp.',test:k=>/^(quote_|cta_)/.test(k)},
+ {id:'pages',title:'Страницы услуг',desc:'Этапы выполнения и навигация страниц.',test:k=>/^(more$|home$|included$|process$|step[1-3](_desc)?$|other$|request$|back$|menu$|service_cta$)/.test(k)},
+ {id:'faq',title:'Вопросы и ответы',desc:'FAQ для бизнеса, оборудования и частных клиентов.',test:k=>/^(faq$|[beh][qa][12]$)/.test(k)},
+ {id:'footer',title:'Футер и реквизиты',desc:'Фирменный текст и юридические реквизиты. Ссылки телефонов и email пока фиксированы.',test:k=>/^ft_/.test(k)}
+];
+const keys=Object.keys(baseline.ru).filter(k=>k!=='dir');
+const labels={
+ title:'Заголовок вкладки браузера',nav_services:'Пункт меню «Услуги»',nav_plans:'Пункт меню «Тарифы»',nav_sla:'Пункт меню «SLA»',nav_contact:'Пункт меню «Контакты»',hero_badge:'Короткая строка над заголовком',hero_title_1:'Главный заголовок · первая строка',hero_title_2:'Главный заголовок · вторая строка',hero_desc:'Описание на первом экране',hero_btn_plans:'Кнопка тарифов',card_title:'Заголовок карточки обслуживания',card_status:'Статус обслуживания',srv_kicker:'Надзаголовок услуг',srv_title:'Заголовок раздела услуг',srv_subtitle:'Описание раздела услуг',pln_kicker:'Надзаголовок тарифов',pln_title:'Заголовок тарифов',pln_subtitle:'Описание тарифов',cta_title:'Заголовок блока контактов',cta_desc:'Описание блока контактов',ft_slogan:'Слоган в подвале',ft_reg:'Реквизиты',menu:'Кнопка мобильного меню',service_cta:'Кнопка обсуждения услуги',more:'Кнопка подробностей',home:'Ссылка на главную',included:'Заголовок списка услуг',process:'Заголовок процесса работы',faq:'Заголовок FAQ',other:'Заголовок других услуг',request:'Кнопка заявки',back:'Кнопка «Все услуги»'
+};
+const quoteLabels={title:'Заголовок формы',desc:'Описание формы',privacy:'Пояснение конфиденциальности',service:'Название поля услуги',choose:'Текст выбора услуги',details:'Название поля описания',placeholder:'Пример описания',send:'Кнопка подготовки сообщения',greeting:'Приветствие сообщения',subject:'Подпись выбранной услуги',message:'Подпись деталей'};
+function fieldLabel(key){
+ if(labels[key])return labels[key];
+ if(key.startsWith('quote_'))return quoteLabels[key.slice(6)]||key;
+ let m=key.match(/^s([1-3])_(title|desc|li[1-4])$/);
+ if(m)return ['','Бизнес','Оборудование','Частные клиенты'][+m[1]]+' · '+({title:'Название',desc:'Описание'}[m[2]]||'Пункт '+m[2].slice(2));
+ m=key.match(/^p([1-3])_(tag|title|desc|li[1-4])$/);
+ if(m)return ['','GOLD','Пакет часов','Разовый выезд / проект'][+m[1]]+' · '+({title:'Название',tag:'Метка',desc:'Описание'}[m[2]]||'Пункт '+m[2].slice(2));
+ m=key.match(/^m([1-4])_(label|val)$/);
+ if(m)return 'Показатель '+m[1]+' · '+(m[2]==='label'?'Подпись':'Значение');
+ m=key.match(/^sla([1-4])_(t|d)$/);
+ if(m)return 'SLA '+m[1]+' · '+(m[2]==='t'?'Значение':'Описание');
+ m=key.match(/^step([1-3])(_desc)?$/);
+ if(m)return 'Этап '+m[1]+' · '+(m[2]?'Описание':'Название');
+ m=key.match(/^([beh])([qa])([12])$/);
+ if(m)return ({b:'Бизнес',e:'Оборудование',h:'Частные клиенты'}[m[1]])+' · '+(m[2]==='q'?'Вопрос ':'Ответ ')+m[3];
+ return key;
+}
+if(keys.some(k=>groupSpecs.filter(g=>g.test(k)).length!==1))throw new Error('Content grouping mismatch');
+
+let draft=clone(baseline), currentLang='ru',currentGroup='main',mode='desktop';
+let dirtyStorage=false;
+try{
+ const raw=localStorage.getItem(storageKey);
+ if(raw){const parsed=JSON.parse(raw);if(!validateDraft(parsed,baseline,true))draft=clone(parsed);}
+}catch(_){}
+const by=id=>document.getElementById(id);
+const list=by('field-list'), categories=by('categories'),frame=by('preview-frame');
+const search=by('field-search'), pageSelect=by('preview-page');
+let previewTimer=0;
+function message(text,error=false){const e=by('action-status');e.textContent=text;e.classList.toggle('error',error);}
+function setStatus(text){by('save-status').textContent=text;}
+function saveDraft(){
+ try{localStorage.setItem(storageKey,JSON.stringify(draft));dirtyStorage=false;setStatus('Черновик сохранён');}
+ catch(_){dirtyStorage=true;setStatus('Хранилище недоступно · скачайте файл');}
+}
+function postPreview(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'editor:content',draft,lang:currentLang},location.origin);}
+function queuePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(postPreview,110);}
+function updateSummary(){
+ by('change-count').textContent=countChanges(draft,baseline);
+ const issue=validateDraft(draft,baseline);
+ ['export-json','export-js','copy-js'].forEach(id=>{by(id).disabled=!!issue;});
+ if(issue){by('save-status').textContent='Есть незаполненные поля';}
+ categories.querySelectorAll('button').forEach(button=>{
+  const g=groupSpecs.find(x=>x.id===button.dataset.group);
+  const n=keys.filter(k=>g.test(k)&&LANGS.some(l=>draft[l][k]!==baseline[l][k])).length;
+  button.querySelector('small').textContent=n?String(n):'';
+ });
+}
+function renderCategories(){
+ categories.replaceChildren();
+ for(const g of groupSpecs){
+  const button=document.createElement('button');button.type='button';button.className='category-btn';button.dataset.group=g.id;button.setAttribute('aria-current',String(g.id===currentGroup));button.append(document.createTextNode(g.title));const badge=document.createElement('small');button.append(badge);
+  button.addEventListener('click',()=>{currentGroup=g.id;search.value='';renderCategories();renderFields();});categories.append(button);
+ }
+}
+function renderFields(){
+ list.replaceChildren();const g=groupSpecs.find(x=>x.id===currentGroup),q=search.value.trim().toLocaleLowerCase('ru');
+ by('category-title').textContent=q?'Результаты поиска':g.title;
+ by('category-description').textContent=q?'Поиск по всем разделам на выбранном языке.':g.desc;
+ const visible=keys.filter(k=>q?[fieldLabel(k),k,draft[currentLang][k]].some(x=>x.toLowerCase().includes(q)):g.test(k));
+ if(!visible.length){const empty=document.createElement('p');empty.textContent='Ничего не найдено.';list.append(empty);return;}
+ for(const k of visible){
+  const wrapper=document.createElement('div');wrapper.className='field';const head=document.createElement('div');head.className='field-head';
+  const label=document.createElement('label');label.htmlFor='field-'+k;label.textContent=fieldLabel(k);const state=document.createElement('span');state.className='field-state';head.append(label,state);
+  const helper=document.createElement('small');helper.textContent='Исходный текст: '+baseline[currentLang][k];
+  const input=document.createElement('textarea');input.id='field-'+k;input.dataset.key=k;input.lang=currentLang;input.dir=currentLang==='he'?'rtl':'ltr';input.value=draft[currentLang][k];input.maxLength=2500;input.rows=input.value.length>105?4:2;input.spellcheck=true;
+  const tools=document.createElement('div');tools.className='field-tools';const length=document.createElement('span');const restore=document.createElement('button');restore.type='button';restore.textContent='Восстановить исходный';tools.append(length,restore);
+  function fieldState(){
+   const changed=draft[currentLang][k]!==baseline[currentLang][k];wrapper.classList.toggle('changed',changed);state.textContent=changed?'Изменено':'';input.setAttribute('aria-invalid',String(!input.value.trim()));length.textContent=input.value.length+' / 2500';
+  }
+  input.addEventListener('input',()=>{draft[currentLang][k]=input.value;fieldState();saveDraft();updateSummary();queuePreview();});
+  restore.addEventListener('click',()=>{input.value=baseline[currentLang][k];draft[currentLang][k]=input.value;fieldState();saveDraft();updateSummary();queuePreview();});
+  wrapper.append(head,helper,input,tools);list.append(wrapper);fieldState();
+ }
+ updateSummary();
+}
+document.querySelectorAll('.langs button').forEach(button=>button.addEventListener('click',()=>{currentLang=button.dataset.lang;updateLang();renderFields();postPreview();}));
+function updateLang(){document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===currentLang)));}
+search.addEventListener('input',renderFields);
+by('save').addEventListener('click',()=>{saveDraft();updateSummary();message(dirtyStorage?'Черновик не удалось сохранить в браузере. Скачайте его.':'Черновик сохранён в этом браузере.',dirtyStorage);});
+by('reset').addEventListener('click',()=>{if(!confirm('Сбросить все изменения черновика на трёх языках?'))return;draft=clone(baseline);saveDraft();renderFields();postPreview();message('Исходный контент восстановлен.');});
+function download(name,content,mime){
+ const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function checkedAction(fn){const issue=validateDraft(draft,baseline);if(issue){message(issue,true);return;}fn();}
+by('export-json').addEventListener('click',()=>checkedAction(()=>{download('israbyte-content-draft.json',JSON.stringify({schema,content:draft},null,2),'application/json');message('Файл черновика подготовлен для передачи на проверку.');}));
+by('export-js').addEventListener('click',()=>checkedAction(()=>{download('content.js',serializeContent(draft),'text/javascript');message('Файл content.js подготовлен. Используйте только тестовую ветку GitHub.');}));
+by('copy-js').addEventListener('click',()=>checkedAction(async()=>{try{await navigator.clipboard.writeText(serializeContent(draft));message('Контент скопирован. Можно открыть GitHub и вставить его в тестовую ветку.');}catch(_){message('Не удалось скопировать. Используйте «Скачать content.js».',true);}}));
+by('import-file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>1000000)throw new Error('Файл слишком большой.');
+  const parsed=JSON.parse(await file.text());
+  if(parsed.schema!==schema)throw new Error('Выберите JSON-черновик, скачанный из этого редактора.');
+  const issue=validateDraft(parsed.content,baseline);if(issue)throw new Error(issue);
+  if(countChanges(draft,baseline)>0&&!confirm('Заменить текущий черновик загруженным?'))return;
+  draft=clone(parsed.content);saveDraft();renderFields();postPreview();message('Черновик загружен.');
+ }catch(err){message(err.message||'Не удалось загрузить черновик.',true);}
+ finally{e.target.value='';}
+});
+const pagePaths=['/','/services/business/','/services/equipment/','/services/home/'];
+pageSelect.addEventListener('change',()=>{if(pagePaths.includes(pageSelect.value))frame.src=pageSelect.value+'?editorPreview=1';});
+frame.addEventListener('load',postPreview);
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+ if(event.data?.type==='editor:ready'){if(pagePaths.includes(event.data.path))pageSelect.value=event.data.path;postPreview();}
+ if(event.data?.type==='editor:notice')message(event.data.message);
+});
+function sizePreview(){
+ const canvas=by('preview-canvas'),vp=by('preview-viewport');
+ const width=mode==='mobile'?390:1200, available=Math.max(1,canvas.clientWidth-12),height=Math.max(1,canvas.clientHeight-12);
+ const scale=Math.min(1,available/width);
+ vp.style.width=Math.floor(width*scale)+'px';vp.style.height=height+'px';
+ frame.style.width=width+'px';frame.style.height=Math.ceil(height/scale)+'px';frame.style.transform='scale('+scale+')';
+ canvas.classList.toggle('mobile',mode==='mobile');
+}
+function switchMode(next){mode=next;by('desktop-mode').setAttribute('aria-pressed',String(mode==='desktop'));by('mobile-mode').setAttribute('aria-pressed',String(mode==='mobile'));sizePreview();}
+by('desktop-mode').addEventListener('click',()=>switchMode('desktop'));
+by('mobile-mode').addEventListener('click',()=>switchMode('mobile'));
+function expandPreview(force){
+ const panel=document.querySelector('.preview-panel'),button=by('expand-preview');
+ const open=typeof force==='boolean'?force:!panel.classList.contains('expanded');
+ panel.classList.toggle('expanded',open);button.setAttribute('aria-pressed',String(open));button.textContent=open?'Свернуть':'Развернуть';requestAnimationFrame(sizePreview);
+}
+by('expand-preview').addEventListener('click',()=>expandPreview());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')expandPreview(false);});
+if('ResizeObserver' in window)new ResizeObserver(sizePreview).observe(by('preview-canvas'));else window.addEventListener('resize',sizePreview);
+renderCategories();updateLang();renderFields();sizePreview();postPreview();
