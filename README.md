@@ -1,12 +1,23 @@
-# Israbyte IT Landing Page (`israbyte.net`)
+# Israbyte IT — israbyte.net
 
-Трехъязычный лендинг (`HE` с RTL / `RU` / `EN`) в фирменном стиле брендбука **Israbyte IT**.
+Трёхъязычный сайт Israbyte IT: иврит (RTL), русский, английский.
 
-## Автопубликация на `israbyte.net` (GitHub + Vercel)
+## Ветки и публикация
 
-1. Создайте новый репозиторий `israbyte-landing` в GitHub (`Merlinpach`) и загрузите в корень файл `index.html`.
-2. В панели Vercel (`pasha-6033`) нажмите **Add New… → Project**, выберите `Merlinpach/israbyte-landing` и нажмите **Deploy**.
-3. В настройках проекта Vercel откройте **Settings → Domains**, добавьте `israbyte.net` и `www.israbyte.net`.
-4. При необходимости в панели управления DNS домена (Google / Squarespace) укажите:
-   - `A` для `@` → `76.76.21.21`
-   - `CNAME` для `www` → `cname.vercel-dns.com`
+- `main` — рабочая версия, подключённая к production в Vercel.
+- `design-preview` — тестовая версия. Изменения публикуются как Preview, без замены основного сайта. После проверки — pull request в `main`.
+
+## Структура тестовой версии
+
+- `index.html` — семантическая разметка и основной контент.
+- `assets/site.css` — дизайн, адаптивная сетка, переходы и анимации.
+- `assets/site.js` — переводы, меню, анимированный фон и подготовка запроса в WhatsApp.
+
+Сайт статический, без обязательной сборки и сторонних JavaScript-библиотек.
+
+## Как проверить
+
+Откройте Preview Deployment в Vercel: проверьте язык HE/RU/EN, направление RTL, мобильную навигацию, ссылки на контактные каналы и форму подготовки запроса. Форма не сохраняет данные и не отправляет сообщение автоматически.
+Смена языка сохраняется в localStorage. Настройка reduced motion учитывается.
+
+Домен israbyte.net управляется через eNom, связанный с Google Workspace. DNS и почтовые записи не являются частью этого репозитория; не изменяйте их при обновлении дизайна.
