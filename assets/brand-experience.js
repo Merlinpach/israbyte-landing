@@ -4,53 +4,59 @@
   const disclosures=[...document.querySelectorAll('[data-brand-disclosure]')];
   const portal=document.getElementById('brand-portal');
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-  const stageClasses=['portal-diving','portal-arrive','portal-returning','portal-resurfacing'];
-  let stageTimer=0,stageBusy=false,stageTarget=false;
-  const animated=()=>!motionPreference.matches&&!['off','subtle'].includes(document.documentElement.dataset.motion);
-  const clearStage=()=>{clearTimeout(stageTimer);stageTimer=0;stageBusy=false;portal?.classList.remove(...stageClasses);};
-  function setPortal(open,instant=false){
-    if(!portal)return;
-    if(instant||!animated()){
-      clearStage();portal.open=open;return;
+  // Native disclosure semantics with a reversible visual transition. The menu stays
+  // mounted during closing, so opening and closing use the same geometry.
+  const states=new WeakMap();
+  const animated=()=>!motionPreference.matches&&document.documentElement.dataset.motion!=='off';
+  const duration=item=>document.documentElement.dataset.motion==='subtle'?(item===portal?200:150):(item===portal?440:240);
+  function setExpanded(item,open,instant=false){
+    const state=states.get(item);if(!state)return;
+    if(state.desired===open&&!instant)return;
+    clearTimeout(state.timer);state.timer=0;state.desired=open;
+    const summary=state.summary,nav=state.nav;
+    summary.setAttribute('aria-expanded',String(open));
+    if(open){
+      state.nav.inert=false;state.nav.removeAttribute('aria-hidden');
+      if(!item.open){item.open=true;if(animated()&&!instant)void nav.offsetWidth;}
+      item.classList.add('is-expanded');
+    }else{
+      state.nav.inert=true;state.nav.setAttribute('aria-hidden','true');
+      item.classList.remove('is-expanded');
+      if(instant||!animated())item.open=false;
+      else state.timer=setTimeout(()=>{if(!state.desired)item.open=false;state.timer=0;},duration(item));
     }
-    if(stageBusy){
-      if(stageTarget===open)return;
-      // A new keyboard/outside action can always cancel an in-progress transition.
-      clearStage();
-    }
-    if(portal.open===open)return;
-    stageBusy=true;stageTarget=open;
-    portal.classList.add(open?'portal-diving':'portal-returning');
-    stageTimer=setTimeout(()=>{
-      portal.classList.remove(open?'portal-diving':'portal-returning');
-      portal.open=open;
-      portal.classList.add(open?'portal-arrive':'portal-resurfacing');
-      stageTimer=setTimeout(clearStage,open?570:490);
-    },open?280:340);
   }
-  const closeDisclosure=(item,instant=false)=>{if(item===portal)setPortal(false,instant);else item.open=false;};
-  const closeOthers=(current)=>disclosures.forEach(item=>{if(item!==current)closeDisclosure(item,true);});
-  disclosures.forEach(item=>{
-    if(item===portal){
-      item.querySelector('summary').addEventListener('click',event=>{
-        event.preventDefault();if(stageBusy)return;
-        if(!item.open)closeOthers(item);
-        setPortal(!item.open);
-      });
-    }
-    item.addEventListener('toggle',()=>{if(item.open)closeOthers(item);});
-    item.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>closeDisclosure(item,true)));
+  function closeOthers(current){disclosures.forEach(item=>{if(item!==current)setExpanded(item,false);});}
+  disclosures.forEach((item,i)=>{
+    const summary=item.querySelector('summary'), nav=item.querySelector('nav');
+    if(!summary||!nav)return;
+    item.classList.add('motion-disclosure');
+    if(!nav.id)nav.id='brand-disclosure-menu-'+i;
+    summary.setAttribute('aria-controls',nav.id);
+    states.set(item,{summary,nav,desired:item.open,timer:0});
+    setExpanded(item,item.open,true);
+    summary.addEventListener('click',event=>{
+      event.preventDefault();
+      const state=states.get(item),open=!state.desired;
+      if(open)closeOthers(item);
+      setExpanded(item,open);
+    });
+    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setExpanded(item,false)));
     item.addEventListener('keydown',event=>{
-      if(event.key==='Escape'&&(item.open||(item===portal&&stageBusy))){event.preventDefault();closeDisclosure(item);item.querySelector('summary').focus();}
+      if(event.key==='Escape'&&states.get(item).desired){
+        event.preventDefault();setExpanded(item,false);summary.focus({preventScroll:true});
+      }
     });
   });
-  document.addEventListener('click',event=>disclosures.forEach(item=>{
-    if((item.open||(item===portal&&stageBusy&&stageTarget))&&!item.contains(event.target)&&!event.target.closest('[data-open-brand]'))closeDisclosure(item);
-  }));
+  document.addEventListener('click',event=>{
+    for(const item of disclosures){
+      if(states.get(item)?.desired&&!item.contains(event.target)&&!event.target.closest('[data-open-brand]'))setExpanded(item,false);
+    }
+  });
   document.querySelectorAll('[data-open-brand]').forEach(a=>a.addEventListener('click',()=>{
-    if(portal){closeOthers(portal);setPortal(true);portal.querySelector('summary').focus({preventScroll:true});}
+    if(portal){closeOthers(portal);setExpanded(portal,true);portal.querySelector('summary').focus({preventScroll:true});}
   }));
-  function syncPortalMotion(){if(stageBusy&&!animated())setPortal(stageTarget,true);}
+  function syncPortalMotion(){for(const item of disclosures){const state=states.get(item);if(state)setExpanded(item,state.desired,true);}}
   document.addEventListener('israbyte:appearance',syncPortalMotion);
   motionPreference.addEventListener?.('change',syncPortalMotion);
   // Smooth, limited pointer parallax for decorative tracks only. Never affects text,
