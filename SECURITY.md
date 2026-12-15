@@ -1,10 +1,13 @@
-# Israbyte IT – security
+# Israbyte IT — security policy
 
-- Production is a static-only site. Editor and API remain on the protected admin-preview branch. Do not copy admin credentials, API or editor files to main.
-- Vercel Authentication (Standard Protection) protects preview deployments; the custom production domain remains public. Keep the two admin environment variables scoped to admin-preview only.
-- Production CSP restricts JavaScript to same-origin, disallows framing, plugins, network requests and form submissions. Inline CSS is needed for existing animations. Google Fonts stylesheet/fonts and embedded JPEG images are allowed.
-- The quote form opens WhatsApp only after user interaction; it has no server-side submission and no named fields. Do not include credentials or sensitive data in a quote description.
-- Use GitHub MFA, least-privileged repository-specific fine-grained tokens with expiry, Secret Scanning and Push Protection where available. Review production changes before merging. Keep admin credentials confidential, rotate after suspected exposure.
-- Rollback: use Vercel Instant Rollback to the previous ready deployment, then reconcile main via GitHub. DNS and email records are independent and must not be changed.
+Report security problems privately to pasha@israbyte.net or through GitHub private vulnerability reporting when available. Do not include passwords, tokens, session cookies or client data in public issues.
 
-Report security problems to pasha@israbyte.net. Do not include passwords or tokens.
+- Production is static-only. `editor/` and `api/` are confined to admin-preview; never merge that branch wholesale into main.
+- Vercel Authentication (Standard Protection) protects Preview; the production custom domain remains public. The administrative API also requires server-side key/session authentication, exact environment/branch, JSON and same-origin requests; writes only selected files in content-review.
+- Production CSP disallows inline JavaScript, arbitrary network requests, framing and form submission; same-origin scripts, inline CSS for existing effects, Google Fonts and local/data images are permitted. HSTS and other response headers are configured in vercel.json. Do not loosen them for visual changes. Admin preview needs same-origin iframe/connect; editor itself cannot be framed.
+- Quote form opens WhatsApp only after user interaction; no server-side submission or named fields. Do not include sensitive data in a quote.
+- Use MFA, least-privileged expiring repository-specific fine-grained tokens; secret scanning and push protection. Keep server variables scope restricted to admin-preview. Never commit secrets, post them in chat or log them. On suspected exposure, revoke and rotate, investigate history and logs, redeploy and verify.
+- Use the protected main PR workflow, validate preview, check release. Rollback via Vercel then reconcile main via protected Git workflow. DNS and email records are independent; never alter mail records for website deployment.
+- The public code repository does not expose server environment values. Its visibility and a preview access wall are not a substitute for API checks. No external penetration test or guarantee of complete security is claimed.
+
+See [admin security and configuration](docs/admin-setup.md), [deployment and recovery](docs/deployment.md), [testing](docs/testing.md), [remaining tasks](docs/admin-roadmap.md).
