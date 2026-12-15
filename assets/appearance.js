@@ -1,13 +1,13 @@
 /* Israbyte appearance data. */
 const israbyteAppearance = {
-  "palette": "original",
-  "motion": "normal",
+  "palette": "teal",
+  "motion": "off",
   "spacing": "normal",
   "corners": "normal",
-  "heroLayout": "split",
+  "heroLayout": "center",
   "sectionOrder": [
-    "services",
     "plans",
+    "services",
     "quote"
   ],
   "heroImage": "",
