@@ -533,3 +533,10 @@ html[data-motion="off"] .portal-trigger:hover .portal-logo-disc{transform:none}
  #quote .quote-form::before,.btn::before{animation:none!important}
  .portal-trigger:hover .portal-logo-disc{transform:none}
 }
+/* Balance the consultation layout around the actual contact actions. */
+@media(min-width:961px){
+ #contact .cta-box{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:clamp(24px,4vw,58px)}
+ #contact .cta-box h2{max-width:780px;text-wrap:balance}
+ #contact .cta-box .cta-group{justify-content:flex-end}
+}
+@media(max-width:960px){#contact .cta-box{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}}
