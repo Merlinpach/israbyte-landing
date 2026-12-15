@@ -4,12 +4,17 @@
  if(typeof module==='object'&&module.exports)module.exports=spec;
  else root.IsrabyteAppearanceSpec=spec;
 })(typeof globalThis==='object'?globalThis:this,function(){
+ // All six themes are tints/shades of the original Israbyte brandbook:
+ // #0071BC, #2995CC, #333333, #E1E1E1, white and black.
  const palettes={
-  original:{label:'Israbyte · синий',primary:'#0071BC',cyan:'#2995CC',dark:'#08090A',metal:'#202326',card:'#333333'},
-  teal:{label:'Океан · бирюзовый',primary:'#087D8C',cyan:'#53E1D7',dark:'#051317',metal:'#0B2228',card:'#15323A'},
-  violet:{label:'Графит · фиолетовый',primary:'#7853D7',cyan:'#C3A6FF',dark:'#110C1B',metal:'#1B152B',card:'#2B2341'},
-  amber:{label:'Графит · янтарный',primary:'#A65A13',cyan:'#FFD08A',dark:'#110E0B',metal:'#231B14',card:'#33291F'}
+  original:{label:'Israbyte · фирменный синий',primary:'#0071BC',cyan:'#2995CC',dark:'#08090A',metal:'#202326',card:'#333333',light:'#EAF4FA',depth:'#C9E1F0',face:'color'},
+  sapphire:{label:'Глубокий синий',primary:'#005589',cyan:'#2995CC',dark:'#061C2D',metal:'#0C3551',card:'#194B69',light:'#E1EFF7',depth:'#A7D0E6',face:'color'},
+  graphite:{label:'Графит и серебро',primary:'#005589',cyan:'#8ABDD9',dark:'#191919',metal:'#333333',card:'#404040',light:'#F0F0F0',depth:'#D1D9DE',face:'color'},
+  ice:{label:'Ледяной голубой',primary:'#0071BC',cyan:'#91C9E5',dark:'#102B3A',metal:'#1B4258',card:'#284C60',light:'#EFF8FC',depth:'#C7E9F8',face:'color'},
+  steel:{label:'Сине-серый металлик',primary:'#00669E',cyan:'#70B3D8',dark:'#18242C',metal:'#293D4A',card:'#384B57',light:'#E8EEF2',depth:'#BDCCD6',face:'color'},
+  noir:{label:'Чёрный и голубой свет',primary:'#0071BC',cyan:'#62B7E6',dark:'#000000',metal:'#121212',card:'#262626',light:'#F7F7F7',depth:'#DCE4EA',face:'white'}
  };
+ const legacyPalettes={teal:'ice',violet:'graphite',amber:'steel'};
  const photoLimits={heroImage:200000,businessImage:90000,equipmentImage:90000,homeImage:90000};
  const sections=['services','plans','quote'];
  const defaults={palette:'original',motion:'normal',spacing:'normal',corners:'normal',heroLayout:'split',sectionOrder:sections.slice(),heroImage:'',businessImage:'',equipmentImage:'',homeImage:''};
@@ -33,6 +38,7 @@
  }
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const copy=x=>JSON.parse(JSON.stringify(x));
+ function normalize(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;const next=Object.hasOwn(legacyPalettes,value.palette)?{...value,palette:legacyPalettes[value.palette]}:value;return validate(next)?copy(next):null;}
  function changes(base,draft){return keys.filter(k=>!equal(base[k],draft[k])).length;}
  function merge(base,draft,current){
   const next=copy(current),conflicts=[];let changed=0;
@@ -45,6 +51,6 @@
  }
  const prefix='/* Israbyte appearance data. */\nconst israbyteAppearance = ';
  function serialize(v){if(!validate(v))throw Error('appearance schema');return prefix+JSON.stringify(v,null,2)+';\n';}
- function parse(src){if(typeof src!=='string'||!src.startsWith(prefix)||!src.trimEnd().endsWith(';'))throw Error('appearance format');const v=JSON.parse(src.trimEnd().slice(prefix.length,-1));if(!validate(v))throw Error('appearance schema');return v;}
- return {palettes,photoLimits,sections,defaults,choices,keys,validate,changes,merge,serialize,parse,copy};
+ function parse(src){if(typeof src!=='string'||!src.startsWith(prefix)||!src.trimEnd().endsWith(';'))throw Error('appearance format');const v=normalize(JSON.parse(src.trimEnd().slice(prefix.length,-1)));if(!v)throw Error('appearance schema');return v;}
+ return {palettes,photoLimits,sections,defaults,choices,keys,validate,normalize,changes,merge,serialize,parse,copy};
 });

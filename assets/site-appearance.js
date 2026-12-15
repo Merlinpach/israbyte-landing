@@ -2,7 +2,7 @@
 (function(){
  const spec=window.IsrabyteAppearanceSpec,root=document.documentElement;
  if(!spec)return;
- const defaultState=spec.validate(israbyteAppearance)?israbyteAppearance:spec.defaults;
+ const defaultState=spec.normalize(israbyteAppearance)||spec.defaults;
  const photoKeys=['businessImage','equipmentImage','homeImage'];
  const sectionEls=Object.fromEntries(spec.sections.map(id=>[id,document.getElementById(id)]));
  const main=document.querySelector('main'),contact=document.getElementById('contact');
@@ -26,9 +26,10 @@
  function apply(state){
   if(!spec.validate(state))return;
   const p=spec.palettes[state.palette],s=root.style;
-  root.dataset.palette=state.palette;root.dataset.motion=state.motion;root.dataset.spacing=state.spacing;root.dataset.corners=state.corners;root.dataset.heroLayout=state.heroLayout;
+  root.dataset.palette=state.palette;root.dataset.logoFace=p.face;root.dataset.motion=state.motion;root.dataset.spacing=state.spacing;root.dataset.corners=state.corners;root.dataset.heroLayout=state.heroLayout;
   for(const [name,v] of Object.entries({'--bg-dark':p.dark,'--bg-metallic':p.metal,'--bg-card':p.card,'--blue-primary':p.primary,'--blue-cyan':p.cyan,'--blue-gradient':'linear-gradient(135deg,'+p.primary+' 0%,'+p.cyan+' 100%)'})){s.setProperty(name,v);}
   s.setProperty('--border-glow','color-mix(in srgb, '+p.cyan+' 35%, transparent)');
+  s.setProperty('--brand-palette-light',p.light);s.setProperty('--brand-palette-depth',p.depth);
   if(!document.body.dataset.servicePage){
    // Move real DOM nodes, preserving document reading and keyboard order.
    if(contact&&spec.sections.every(id=>sectionEls[id]?.parentElement===main)){

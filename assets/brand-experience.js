@@ -2,20 +2,57 @@
 'use strict';
 (() => {
   const disclosures=[...document.querySelectorAll('[data-brand-disclosure]')];
-  const closeOthers=(current)=>disclosures.forEach(item=>{if(item!==current)item.open=false;});
+  const portal=document.getElementById('brand-portal');
+  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  const stageClasses=['portal-diving','portal-arrive','portal-returning','portal-resurfacing'];
+  let stageTimer=0,stageBusy=false,stageTarget=false;
+  const animated=()=>!motionPreference.matches&&!['off','subtle'].includes(document.documentElement.dataset.motion);
+  const clearStage=()=>{clearTimeout(stageTimer);stageTimer=0;stageBusy=false;portal?.classList.remove(...stageClasses);};
+  function setPortal(open,instant=false){
+    if(!portal)return;
+    if(instant||!animated()){
+      clearStage();portal.open=open;return;
+    }
+    if(stageBusy){
+      if(stageTarget===open)return;
+      // A new keyboard/outside action can always cancel an in-progress transition.
+      clearStage();
+    }
+    if(portal.open===open)return;
+    stageBusy=true;stageTarget=open;
+    portal.classList.add(open?'portal-diving':'portal-returning');
+    stageTimer=setTimeout(()=>{
+      portal.classList.remove(open?'portal-diving':'portal-returning');
+      portal.open=open;
+      portal.classList.add(open?'portal-arrive':'portal-resurfacing');
+      stageTimer=setTimeout(clearStage,open?570:490);
+    },open?280:340);
+  }
+  const closeDisclosure=(item,instant=false)=>{if(item===portal)setPortal(false,instant);else item.open=false;};
+  const closeOthers=(current)=>disclosures.forEach(item=>{if(item!==current)closeDisclosure(item,true);});
   disclosures.forEach(item=>{
+    if(item===portal){
+      item.querySelector('summary').addEventListener('click',event=>{
+        event.preventDefault();if(stageBusy)return;
+        if(!item.open)closeOthers(item);
+        setPortal(!item.open);
+      });
+    }
     item.addEventListener('toggle',()=>{if(item.open)closeOthers(item);});
-    item.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{item.open=false;}));
+    item.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>closeDisclosure(item,true)));
     item.addEventListener('keydown',event=>{
-      if(event.key==='Escape'&&item.open){event.preventDefault();item.open=false;item.querySelector('summary').focus();}
+      if(event.key==='Escape'&&(item.open||(item===portal&&stageBusy))){event.preventDefault();closeDisclosure(item);item.querySelector('summary').focus();}
     });
   });
   document.addEventListener('click',event=>disclosures.forEach(item=>{
-    if(item.open&&!item.contains(event.target)&&!event.target.closest('[data-open-brand]'))item.open=false;
+    if((item.open||(item===portal&&stageBusy&&stageTarget))&&!item.contains(event.target)&&!event.target.closest('[data-open-brand]'))closeDisclosure(item);
   }));
   document.querySelectorAll('[data-open-brand]').forEach(a=>a.addEventListener('click',()=>{
-    const portal=document.getElementById('brand-portal');if(portal){portal.open=true;portal.querySelector('summary').focus({preventScroll:true});}
+    if(portal){closeOthers(portal);setPortal(true);portal.querySelector('summary').focus({preventScroll:true});}
   }));
+  function syncPortalMotion(){if(stageBusy&&!animated())setPortal(stageTarget,true);}
+  document.addEventListener('israbyte:appearance',syncPortalMotion);
+  motionPreference.addEventListener?.('change',syncPortalMotion);
   // Smooth, limited pointer parallax for decorative tracks only. Never affects text,
   // the clickable logo itself or the accessibility layout.
   const hero=document.querySelector('.hero-home'), root=document.documentElement;
