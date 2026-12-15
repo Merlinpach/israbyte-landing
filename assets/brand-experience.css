@@ -817,3 +817,78 @@ html[data-logo-face="white"] #brand-portal .portal-logo-disc img.portal-logo-whi
 #brand-portal .portal-trigger,#brand-portal[open] .portal-trigger{
  grid-template:minmax(0,1fr) / minmax(0,1fr);justify-content:stretch;align-content:stretch;
 }
+
+/* Language choreography. Unique view-transition names are assigned only to
+   visible parts during a language change. The browser interpolates their real
+   positions; old and new text dissolve while they travel. */
+html[data-language-motion]::view-transition-group(*){
+ animation-duration:var(--language-motion-ms,650ms);
+ animation-timing-function:cubic-bezier(.23,.76,.19,1);
+}
+html[data-language-motion]::view-transition-old(root),
+html[data-language-motion]::view-transition-new(root){animation-duration:var(--language-motion-ms,650ms)}
+html[data-language-motion]::view-transition-old(ib-hero-logo),
+html[data-language-motion]::view-transition-new(ib-hero-logo),
+html[data-language-motion]::view-transition-old(ib-header-logo),
+html[data-language-motion]::view-transition-new(ib-header-logo),
+html[data-language-motion]::view-transition-old(ib-service-logo),
+html[data-language-motion]::view-transition-new(ib-service-logo){
+ animation-duration:var(--language-motion-ms,650ms);
+ animation-timing-function:ease-in-out;
+}
+html[data-language-motion]::view-transition-group(ib-hero-logo){z-index:4}
+html[data-language-motion]::view-transition-group(ib-hero-copy),
+html[data-language-motion]::view-transition-group(ib-detail-copy),
+html[data-language-motion]::view-transition-group(ib-detail-card){z-index:3}
+html[data-language-motion]::view-transition-group(ib-header-logo),
+html[data-language-motion]::view-transition-group(ib-header-nav),
+html[data-language-motion]::view-transition-group(ib-mobile-menu),
+html[data-language-motion]::view-transition-group(ib-language-switch){z-index:10}
+html[data-language-motion="mirror"]::view-transition-old(ib-hero-copy),
+html[data-language-motion="mirror"]::view-transition-old(ib-detail-copy),
+html[data-language-motion="mirror"]::view-transition-old(ib-detail-card){
+ animation:ib-language-text-out var(--language-motion-ms,650ms) ease both;
+ mix-blend-mode:normal;
+}
+html[data-language-motion="mirror"]::view-transition-new(ib-hero-copy),
+html[data-language-motion="mirror"]::view-transition-new(ib-detail-copy),
+html[data-language-motion="mirror"]::view-transition-new(ib-detail-card){
+ animation:ib-language-text-in var(--language-motion-ms,650ms) ease both;
+ mix-blend-mode:normal;
+}
+html[data-language-motion]::view-transition-old(ib-header-nav),
+html[data-language-motion]::view-transition-new(ib-header-nav),
+html[data-language-motion]::view-transition-old(ib-language-switch),
+html[data-language-motion]::view-transition-new(ib-language-switch),
+html[data-language-motion]::view-transition-old(ib-mobile-menu),
+html[data-language-motion]::view-transition-new(ib-mobile-menu){animation-duration:var(--language-motion-ms,650ms)}
+html[data-language-motion="translate"]::view-transition-old(ib-hero-copy),
+html[data-language-motion="translate"]::view-transition-new(ib-hero-copy),
+html[data-language-motion="translate"]::view-transition-old(ib-detail-copy),
+html[data-language-motion="translate"]::view-transition-new(ib-detail-copy),
+html[data-language-motion="translate"]::view-transition-old(ib-detail-card),
+html[data-language-motion="translate"]::view-transition-new(ib-detail-card){animation-duration:var(--language-motion-ms,280ms)}
+@keyframes ib-language-text-out{0%{opacity:1}15%{opacity:.95}48%,100%{opacity:0}}
+@keyframes ib-language-text-in{0%,32%{opacity:0}85%,100%{opacity:1}}
+
+/* The phone has a stacked hero: preserve its vertical order and add a quiet,
+   directional drift to the text instead of sliding it across the brand. */
+@media(max-width:960px){
+ html[dir="rtl"][data-language-motion="mirror"]::view-transition-old(ib-hero-copy),
+ html[dir="rtl"][data-language-motion="mirror"]::view-transition-old(ib-detail-copy){animation-name:ib-language-mobile-old-rtl}
+ html[dir="rtl"][data-language-motion="mirror"]::view-transition-new(ib-hero-copy),
+ html[dir="rtl"][data-language-motion="mirror"]::view-transition-new(ib-detail-copy){animation-name:ib-language-mobile-new-rtl}
+ html[dir="ltr"][data-language-motion="mirror"]::view-transition-old(ib-hero-copy),
+ html[dir="ltr"][data-language-motion="mirror"]::view-transition-old(ib-detail-copy){animation-name:ib-language-mobile-old-ltr}
+ html[dir="ltr"][data-language-motion="mirror"]::view-transition-new(ib-hero-copy),
+ html[dir="ltr"][data-language-motion="mirror"]::view-transition-new(ib-detail-copy){animation-name:ib-language-mobile-new-ltr}
+}
+@keyframes ib-language-mobile-old-rtl{0%{opacity:1;transform:translateX(0)}48%,100%{opacity:0;transform:translateX(30px)}}
+@keyframes ib-language-mobile-new-rtl{0%,32%{opacity:0;transform:translateX(-30px)}85%,100%{opacity:1;transform:translateX(0)}}
+@keyframes ib-language-mobile-old-ltr{0%{opacity:1;transform:translateX(0)}48%,100%{opacity:0;transform:translateX(-30px)}}
+@keyframes ib-language-mobile-new-ltr{0%,32%{opacity:0;transform:translateX(30px)}85%,100%{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){
+ html[data-language-motion]::view-transition-group(*),
+ html[data-language-motion]::view-transition-old(*),
+ html[data-language-motion]::view-transition-new(*){animation-duration:0s!important}
+}
