@@ -12,15 +12,27 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script>document.documentElement.classList.add('premium-loading');setTimeout(()=>document.documentElement.classList.remove('premium-loading'),1500);</script>
   <link rel="stylesheet" href="/assets/premium.css">
+  <link rel="stylesheet" href="/assets/brand-experience.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
 </head>
 <body>
 
   <header>
     <div class="container nav-wrap">
-      <a href="#" class="brand">
-        <img class="brand-logo" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
-      </a>
+      <details class="brand-disclosure" data-brand-disclosure>
+        <summary class="brand brand-trigger">
+          <img class="brand-logo" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
+          <span class="brand-chevron" aria-hidden="true"></span>
+        </summary>
+        <nav class="brand-menu" aria-label="Israbyte IT">
+            <a href="/"><span data-i18n="home">דף הבית</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/business/"><span data-i18n="s1_title">תמיכת IT לעסקים (B2B)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/equipment/"><span data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/home/"><span data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="#plans"><span data-i18n="nav_plans">מסלולי שירות</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="#contact"><span data-i18n="nav_contact">יצירת קשר</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
 
       <nav class="nav-links" id="site-nav" aria-label="Main navigation">
         <a href="#services" data-i18n="nav_services">שירותים</a>
@@ -40,7 +52,7 @@
 
   <main>
     <!-- Hero -->
-    <section class="hero">
+    <section class="hero hero-home">
       <canvas class="network-canvas" aria-hidden="true"></canvas>
       <div class="container hero-grid">
         <div>
@@ -63,7 +75,33 @@
           </div>
         </div>
 
-        <div class="hero-card">
+        <div class="hero-card hero-brand-stage">
+          <details class="brand-portal" id="brand-portal" data-brand-disclosure>
+            <summary class="portal-trigger">
+              <span class="portal-orbit" aria-hidden="true">
+                <span class="orbit-track orbit-track-outer"></span>
+                <span class="orbit-track orbit-track-middle"></span>
+                <span class="orbit-track orbit-track-inner"></span>
+                <span class="orbit-signal"></span>
+              </span>
+              <span class="portal-logo-disc">
+                <img class="portal-logo-vertical" src="/assets/israbyte-brand-vertical.png" alt="Israbyte IT" width="296" height="326">
+                <img class="portal-logo-horizontal" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
+              </span>
+              <span class="portal-menu-label"><span data-i18n="menu">תפריט</span><span class="portal-plus" aria-hidden="true"></span></span>
+            </summary>
+            <nav class="portal-menu" aria-label="Israbyte IT">
+            <a href="/services/business/"><span data-i18n="s1_title">תמיכת IT לעסקים (B2B)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/equipment/"><span data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/home/"><span data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="#plans"><span data-i18n="nav_plans">מסלולי שירות</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="#contact"><span data-i18n="nav_contact">יצירת קשר</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            </nav>
+          </details>
+        </div>
+      </div>
+      <div class="container hero-metrics">
+        <div class="hero-metrics-inner">
           <div class="hero-card-header">
             <strong style="font-size: 16px;" data-i18n="card_title">Israbyte Managed IT</strong>
             <span class="status-dot" data-i18n="card_status">זמינות מיידית</span>
@@ -93,20 +131,28 @@
     <!-- Services -->
     <section id="services" class="section-light">
       <div class="container">
+        <div class="service-section-intro">
         <div class="section-head">
           <div class="section-kicker" data-i18n="srv_kicker">תחומי התמחות</div>
-          <h2 data-i18n="srv_title">מעטפת טכנולוגית מלאה תחת קורת גג אחת</h2>
+          <h2 id="services-title" data-i18n="srv_title">מעטפת טכנולוגית מלאה תחת קורת גג אחת</h2>
           <p data-i18n="srv_subtitle">פתרונות מחשוב אמינים לעסקים, מפעלים, משרדים ולקוחות פרטיים — מייעוץ ואספקת חומרה ועד תחזוקה שוטפת.</p>
         </div>
-
-        <div class="grid-3">
-          <!-- Card 1 -->
-          <div class="service-card">
-            <div>
-              <div class="icon-box">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <a class="service-brand" href="#brand-portal" data-open-brand><img src="/assets/israbyte-brand-color.png" alt="Israbyte IT" width="376" height="80"></a>
+        </div>
+        <div class="service-explorer">
+          <div class="service-tabs" hidden aria-labelledby="services-title">
+          <button type="button" class="service-tab" id="service-tab-1" data-service-tab="1" aria-controls="service-panel-1"><span data-i18n="s1_title">תמיכת IT לעסקים (B2B)</span><span class="service-tab-indicator" aria-hidden="true"></span></button>
+          <button type="button" class="service-tab" id="service-tab-2" data-service-tab="2" aria-controls="service-panel-2"><span data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</span><span class="service-tab-indicator" aria-hidden="true"></span></button>
+          <button type="button" class="service-tab" id="service-tab-3" data-service-tab="3" aria-controls="service-panel-3"><span data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</span><span class="service-tab-indicator" aria-hidden="true"></span></button>
+          </div>
+          <div class="service-panels">
+            <article class="service-card service-panel" id="service-panel-1" data-service-panel="1" aria-labelledby="service-title-1">
+              <div class="service-art" aria-hidden="true">
+                <img class="service-default-photo" src="/assets/premium-server.webp" alt="" loading="lazy" decoding="async" width="1100" height="620">
               </div>
-              <h3 data-i18n="s1_title">תמיכת IT לעסקים (B2B)</h3>
+              <div class="service-panel-copy">
+            <div>
+              <h3 id="service-title-1" data-i18n="s1_title">תמיכת IT לעסקים (B2B)</h3>
               <p data-i18n="s1_desc">ניהול ותחזוקה שוטפת של תשתיות המחשוב בארגון כדי שתוכלו להתמקד בצמיחת העסק.</p>
             </div>
             <ul class="check-list">
@@ -119,15 +165,15 @@
               <a class="service-link service-details" href="/services/business/" data-i18n="more">פרטים נוספים</a>
               <a class="service-link" href="#quote" data-service="s1_title" data-i18n="service_cta">פרטים והצעת מחיר</a>
             </div>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="service-card">
-            <div>
-              <div class="icon-box">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
               </div>
-              <h3 data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</h3>
+            </article>
+            <article class="service-card service-panel" id="service-panel-2" data-service-panel="2" aria-labelledby="service-title-2">
+              <div class="service-art" aria-hidden="true">
+                <img class="service-default-photo" src="/assets/service-equipment.webp" alt="" loading="lazy" decoding="async" width="1100" height="620">
+              </div>
+              <div class="service-panel-copy">
+            <div>
+              <h3 id="service-title-2" data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</h3>
               <p data-i18n="s2_desc">התאמה אישית, הרכבה ואספקה של תחנות עבודה, שרתים, מסכים וציוד היקפי ממיטב היצרנים.</p>
             </div>
             <ul class="check-list">
@@ -140,15 +186,15 @@
               <a class="service-link service-details" href="/services/equipment/" data-i18n="more">פרטים נוספים</a>
               <a class="service-link" href="#quote" data-service="s2_title" data-i18n="service_cta">פרטים והצעת מחיר</a>
             </div>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="service-card">
-            <div>
-              <div class="icon-box">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
               </div>
-              <h3 data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</h3>
+            </article>
+            <article class="service-card service-panel" id="service-panel-3" data-service-panel="3" aria-labelledby="service-title-3">
+              <div class="service-art" aria-hidden="true">
+                <img class="service-default-photo" src="/assets/service-home.webp" alt="" loading="lazy" decoding="async" width="1100" height="620">
+              </div>
+              <div class="service-panel-copy">
+            <div>
+              <h3 id="service-title-3" data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</h3>
               <p data-i18n="s3_desc">טיפול מהיר, אמין ושקוף בכל תקלת מחשב או רשת ביתית — מרחוק או בבית הלקוח.</p>
             </div>
             <ul class="check-list">
@@ -161,6 +207,8 @@
               <a class="service-link service-details" href="/services/home/" data-i18n="more">פרטים נוספים</a>
               <a class="service-link" href="#quote" data-service="s3_title" data-i18n="service_cta">פרטים והצעת מחיר</a>
             </div>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -320,6 +368,7 @@
   <script src="/assets/site-appearance.js" defer></script>
   <script src="/assets/site.js" defer></script>
   <script src="/assets/premium.js" defer></script>
+  <script src="/assets/brand-experience.js" defer></script>
 </body>
 </html>
 

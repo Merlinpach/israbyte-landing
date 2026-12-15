@@ -9,9 +9,10 @@
  const nav=document.getElementById('site-nav');
  function cardPhoto(card,src){
   if(!card)return;
-  let img=card.querySelector(':scope > .service-photo');
+  const holder=card.querySelector('.service-art')||card;
+  let img=holder.querySelector(':scope > .service-photo');
   if(!src){img?.remove();return;}
-  if(!img){img=document.createElement('img');img.className='service-photo';img.alt='';img.loading='lazy';img.decoding='async';card.prepend(img);}
+  if(!img){img=document.createElement('img');img.className='service-photo';img.alt='';img.loading='lazy';img.decoding='async';holder.prepend(img);}
   if(img.getAttribute('src')!==src)img.src=src;
  }
  function heroPhoto(src){
