@@ -722,3 +722,40 @@ html[dir="rtl"] .service-link::after { content:"←"; }
   .reveal-wait { opacity:1; translate:none; }
   .network-canvas { opacity:.4; }
 }
+
+/* Service detail pages */
+.service-actions{display:flex;flex-wrap:wrap;gap:12px 18px;border-top:1px solid #E2E8F0;margin-top:20px;padding-top:12px}
+.service-actions .service-link{margin:0;padding:0;border:0;font-size:13px}
+.service-actions .service-link:not(.service-details){color:#475569}
+.service-details{font-weight:800}
+.detail-hero{padding:76px 0 88px}
+.detail-hero-grid{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);gap:56px;align-items:center}
+.detail-hero h1{font-size:clamp(34px,4.4vw,56px);margin-top:23px}
+.breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:#94A3B8}
+.breadcrumbs a{color:#BAE6FD;text-decoration:none}
+.breadcrumbs a:hover{text-decoration:underline}
+.detail-summary{border:1px solid var(--border-glow);border-radius:24px;background:linear-gradient(145deg,rgba(19,28,46,.97),rgba(8,14,26,.96));padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.detail-summary h2{font-size:19px;line-height:1.4;margin-bottom:22px;color:#E2E8F0}
+.detail-list{list-style:none;display:grid;gap:12px}
+.detail-list li{position:relative;padding:16px;padding-inline-start:40px;background:rgba(255,255,255,.04);border:1px solid var(--border-dark);border-radius:12px;font-size:15px;color:#E2E8F0}
+.detail-list li::before{content:"✓";position:absolute;inset-inline-start:15px;color:var(--blue-cyan);font-weight:800}
+.step-card{padding:26px;border:1px solid #DCE5F0;border-radius:18px;background:#fff}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;background:#E7F1FF;color:#0052C9;font-size:15px;font-weight:800;border-radius:12px;margin-bottom:18px}
+.step-card h3,.related-card h3{font-size:20px;line-height:1.35;margin-bottom:10px;color:#0F172A}
+.step-card p,.related-card p{color:#475569;font-size:15px;line-height:1.7}
+.faq-grid{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:48px}
+.faq-list{display:grid;gap:12px}
+.faq-list details{border:1px solid var(--border-dark);background:var(--bg-card);border-radius:14px;overflow:hidden}
+.faq-list summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px;font-weight:700;color:#F8FAFC;list-style:none}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";color:var(--blue-cyan);font-size:23px;line-height:1}
+.faq-list details[open] summary::after{content:"−"}
+.faq-list details p{padding:0 20px 20px;color:#CBD5E1}
+.faq-list summary:focus-visible{outline:3px solid var(--blue-cyan);outline-offset:-3px}
+.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.related-card{display:flex;flex-direction:column;padding:28px;border:1px solid #DCE5F0;background:#fff;border-radius:18px;text-decoration:none;box-shadow:0 10px 24px rgba(15,23,42,.04);transition:border-color .2s,transform .2s}
+.related-card:hover{border-color:#0066FF;transform:translateY(-3px)}
+.related-card .service-link{margin-top:auto;padding-top:12px;border-top:0}
+.related-card p{margin-bottom:20px}
+@media(max-width:960px){.detail-hero{padding:54px 0 64px}.detail-hero-grid,.faq-grid,.related-grid{grid-template-columns:1fr;gap:28px}}
+@media(max-width:520px){.detail-hero h1{font-size:34px}.detail-summary,.step-card,.related-card{padding:22px}.service-actions .service-link{font-size:14px}}
