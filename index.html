@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#070B12">
   <link rel="stylesheet" href="/assets/site.css">
-  <script>document.documentElement.classList.add('premium-loading');setTimeout(()=>document.documentElement.classList.remove('premium-loading'),1500);</script>
+  <script src="/assets/preload.js"></script>
   <link rel="stylesheet" href="/assets/premium.css">
   <link rel="stylesheet" href="/assets/brand-experience.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
@@ -312,7 +312,7 @@
         </div>
         <form class="quote-form" id="quote-form">
           <label for="quote-service" data-i18n="quote_service">איזה שירות דרוש לכם?</label>
-          <select id="quote-service" name="service" required>
+          <select id="quote-service"  required>
             <option value="" disabled selected data-i18n="quote_choose">בחרו שירות</option>
             <option value="s1_title" data-i18n="s1_title">תמיכת IT לעסקים (B2B)</option>
             <option value="s2_title" data-i18n="s2_title">אספקת מחשבים וציוד</option>
@@ -322,8 +322,8 @@
             <option value="p3_title" data-i18n="p3_title">קריאה חד-פעמית / פרויקט</option>
           </select>
           <label for="quote-details" data-i18n="quote_details">תיאור קצר (אופציונלי)</label>
-          <textarea id="quote-details" name="details" rows="4" maxlength="600" data-i18n-placeholder="quote_placeholder" placeholder="למשל: 10 עמדות עבודה ותמיכה שוטפת"></textarea>
-          <button class="btn btn-wa" type="submit" data-i18n="quote_send">הכנת הודעה ב-WhatsApp</button>
+          <textarea id="quote-details"  rows="4" maxlength="600" data-i18n-placeholder="quote_placeholder" placeholder="למשל: 10 עמדות עבודה ותמיכה שוטפת"></textarea>
+          <button class="btn btn-wa" type="submit" data-i18n="quote_send" disabled>הכנת הודעה ב-WhatsApp</button>
         </form>
       </div>
     </section>

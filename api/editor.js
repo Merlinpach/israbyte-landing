@@ -104,6 +104,8 @@ async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store, max-age=0');
  res.setHeader('X-Content-Type-Options','nosniff');
  res.setHeader('X-Robots-Tag','noindex, nofollow');
+ res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+ res.setHeader('Referrer-Policy','no-referrer');
  const cfg=config();
  if(!cfg)return send(res,503,{state:'disabled',error:'Подключение ещё не настроено.'});
  const signedIn=verifySession(cookieValue(req),cfg.key);
