@@ -36,7 +36,11 @@
   Object.entries(spec.palettes).forEach(([k,p])=>{
    const b=document.createElement('button');b.type='button';b.className='palette-option';b.dataset.palette=k;b.setAttribute('aria-pressed',String(draft.palette===k));
    const swatches=document.createElement('span');swatches.className='palette-swatches';
-   for(const color of [p.dark,p.primary,p.cyan]){const sw=document.createElement('span');sw.style.background=color;swatches.append(sw);}
+   swatches.style.setProperty('--sample-dark',p.dark);
+   swatches.style.setProperty('--sample-primary',p.primary);
+   swatches.style.setProperty('--sample-cyan',p.cyan);
+   const orbit=document.createElement('span');orbit.className='palette-sample-orbit';
+   const light=document.createElement('span');light.className='palette-sample-light';swatches.append(orbit,light);
    const title=document.createElement('span');title.textContent=p.label;b.append(swatches,title);
    b.addEventListener('click',()=>{draft.palette=k;renderPalettes();changed();});
    host.append(b);

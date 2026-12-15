@@ -189,3 +189,121 @@ html[data-motion="off"] .service-panel:hover .service-default-photo{transform:no
  .service-panel-copy .service-actions{align-items:flex-start}
 }
 @media(max-width:360px){.portal-trigger,.hero-brand-stage .brand-portal{min-height:295px}.brand-portal[open]{min-height:0}.portal-logo-disc{width:165px}.brand-trigger .brand-logo{width:97px}}
+
+/* Brand experience v2: tinted surfaces, motion depth, and an unobstructed mark.
+   The editor's established palette tokens now drive every new visual treatment. */
+:root{
+ --brand-light:color-mix(in srgb,var(--blue-cyan) 12%,#f5f8fa);
+ --brand-light-deep:color-mix(in srgb,var(--blue-primary) 16%,#eaf1f6);
+ --brand-surface:color-mix(in srgb,var(--blue-cyan) 5%,white);
+ --brand-ink:color-mix(in srgb,var(--bg-dark) 88%,#172c3a);
+ --brand-strong:color-mix(in srgb,var(--blue-primary) 78%,#081420);
+ --brand-glow:color-mix(in srgb,var(--blue-cyan) 72%,#fff);
+ --brand-night:color-mix(in srgb,var(--blue-primary) 30%,var(--bg-dark));
+}
+.hero.hero-home,html[data-palette] .hero.hero-home{background:var(--bg-dark)}
+.hero.hero-home::after,html[dir="rtl"] .hero.hero-home::after{
+ background:radial-gradient(ellipse at 75% 35%,color-mix(in srgb,var(--blue-primary) 34%,var(--bg-dark)),transparent 59%),radial-gradient(ellipse at 15% 100%,color-mix(in srgb,var(--blue-cyan) 12%,var(--bg-dark)),transparent 45%);
+ background-image:radial-gradient(ellipse at 75% 35%,color-mix(in srgb,var(--blue-primary) 34%,var(--bg-dark)),transparent 59%),radial-gradient(ellipse at 15% 100%,color-mix(in srgb,var(--blue-cyan) 12%,var(--bg-dark)),transparent 45%);
+ transform:none;
+}
+html[dir="rtl"] .hero.hero-home::after{background-image:radial-gradient(ellipse at 25% 35%,color-mix(in srgb,var(--blue-primary) 34%,var(--bg-dark)),transparent 59%),radial-gradient(ellipse at 85% 100%,color-mix(in srgb,var(--blue-cyan) 12%,var(--bg-dark)),transparent 45%)}
+.hero.hero-home::before,html[dir="rtl"] .hero.hero-home::before{background:linear-gradient(0deg,var(--bg-dark),transparent 34%);z-index:-1}
+.hero.hero-home[data-photo="yes"]::before{background:linear-gradient(90deg,#050709d9,#0507098c 65%,#050709ab),linear-gradient(0deg,var(--bg-dark),transparent 30%)}
+html[dir="rtl"] .hero.hero-home[data-photo="yes"]::before{background:linear-gradient(270deg,#050709d9,#0507098c 65%,#050709ab),linear-gradient(0deg,var(--bg-dark),transparent 30%)}
+.hero-home .gradient-text{background-image:linear-gradient(118deg,var(--brand-glow),var(--blue-cyan) 53%,var(--brand-glow))}
+.hero-home .hero-traces{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:.8}
+.hero-traces span{position:absolute;inset:-12%;pointer-events:none;transform:translate3d(var(--trace-x,0px),var(--trace-y,0px),0);will-change:transform}
+.hero-traces span:first-child{background:repeating-linear-gradient(124deg,transparent 0 116px,color-mix(in srgb,var(--blue-cyan) 12%,transparent) 117px,transparent 119px 248px);mask-image:radial-gradient(ellipse at 58% 38%,#000 6%,transparent 78%)}
+.hero-traces span:nth-child(2){inset:-16%;transform:translate3d(calc(var(--trace-x,0px) * -.55),calc(var(--trace-y,0px) * -.55),0);background:repeating-linear-gradient(34deg,transparent 0 188px,color-mix(in srgb,var(--blue-cyan) 13%,transparent) 189px,color-mix(in srgb,var(--blue-primary) 5%,transparent) 190px,transparent 192px 346px);mask-image:linear-gradient(160deg,transparent 12%,#000 42%,transparent 80%)}
+.portal-trigger::before{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--blue-cyan) 21%,transparent),color-mix(in srgb,var(--blue-primary) 12%,transparent) 31%,transparent 67%);inset:0}
+.portal-orbit{translate:calc(var(--trace-x,0px) * .19) calc(var(--trace-y,0px) * .19)}
+.orbit-track-outer{border-color:color-mix(in srgb,var(--blue-cyan) 23%,transparent);border-inline-start-color:color-mix(in srgb,var(--blue-cyan) 70%,transparent);border-block-end-color:color-mix(in srgb,var(--blue-cyan) 52%,transparent)}
+.orbit-track-middle{border-color:color-mix(in srgb,var(--brand-glow) 30%,transparent)}
+.orbit-track-inner{border-color:color-mix(in srgb,var(--blue-cyan) 58%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--blue-cyan) 19%,transparent),inset 0 0 36px color-mix(in srgb,var(--blue-cyan) 13%,transparent)}
+.orbit-signal{border-top-color:var(--brand-glow);border-inline-end-color:color-mix(in srgb,var(--blue-primary) 60%,transparent);filter:drop-shadow(0 0 8px var(--blue-cyan))}
+.portal-logo-disc{transform:none;border-color:color-mix(in srgb,var(--brand-glow) 35%,transparent);box-shadow:0 0 0 10px #0005,0 20px 65px #000a,0 0 56px color-mix(in srgb,var(--blue-cyan) 22%,transparent)}
+.portal-trigger:hover .portal-logo-disc,.portal-trigger:focus-visible .portal-logo-disc{transform:scale(1.045);border-color:var(--brand-glow);box-shadow:0 0 0 10px #0005,0 25px 65px #0009,0 0 60px color-mix(in srgb,var(--blue-cyan) 48%,transparent)}
+.brand-portal[open]{background:linear-gradient(160deg,var(--brand-night),var(--bg-dark));border-color:color-mix(in srgb,var(--blue-cyan) 37%,transparent)}
+.brand-portal[open] .portal-trigger{justify-content:center;padding:21px 24px}
+.brand-portal[open] .portal-logo-disc{width:clamp(175px,20vw,238px)}
+.brand-portal[open] .portal-trigger:hover .portal-logo-disc{transform:none;box-shadow:none}
+.brand-menu a:hover,.portal-menu a:hover,.brand-menu a:focus-visible,.portal-menu a:focus-visible{background:color-mix(in srgb,var(--blue-primary) 30%,var(--bg-dark));color:var(--brand-glow)}
+.brand-menu-arrow{color:var(--brand-glow)}
+.hero-metrics-inner{background:linear-gradient(120deg,#ffffff08,color-mix(in srgb,var(--blue-primary) 13%,transparent));border-color:color-mix(in srgb,var(--blue-cyan) 23%,transparent)}
+.hero-metrics .metric-val{color:var(--brand-glow)}
+/* Thin double capsule tracks echo the large circular logo, without extra controls. */
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn{position:relative;isolation:isolate;border-radius:999px;outline-offset:6px}
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn::before,
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn::after{content:"";pointer-events:none;position:absolute;border-radius:inherit;inset:-4px;border:1px solid color-mix(in srgb,var(--blue-cyan) 34%,transparent);transition:opacity .35s,border-color .35s,box-shadow .35s;z-index:-1}
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn::after{inset:-8px;border-style:dashed;opacity:0}
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn:is(:hover,:focus-visible)::before{border-color:var(--brand-glow);box-shadow:0 0 14px color-mix(in srgb,var(--blue-cyan) 46%,transparent)}
+:is(.hero-home .cta-group,.quote-form,.cta-box) .btn:is(:hover,:focus-visible)::after{opacity:.85;animation:button-halo 1.8s ease-out infinite}
+@keyframes button-halo{0%,100%{opacity:.4}45%{opacity:.95;border-color:var(--brand-glow)}}
+.hero-home .cta-group{gap:18px;row-gap:21px}
+.hero-home .btn-wa,.quote-form .btn-wa,.cta-box .btn-wa{background:linear-gradient(135deg,var(--brand-strong),var(--blue-primary));color:white}
+/* Tinted architectural backdrop, with the genuine colored wordmark integrated in the surface. */
+#services{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 85% 12%,var(--brand-light-deep),transparent 65%),linear-gradient(145deg,var(--brand-surface),var(--brand-light))}
+html[dir="rtl"] #services{background:radial-gradient(ellipse at 15% 12%,var(--brand-light-deep),transparent 65%),linear-gradient(215deg,var(--brand-surface),var(--brand-light))}
+#services::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:repeating-linear-gradient(130deg,transparent 0 182px,color-mix(in srgb,var(--blue-primary) 6%,transparent) 183px,transparent 185px 330px);mask-image:linear-gradient(#000,transparent 72%)}
+.service-section-intro{position:relative;align-items:center;gap:clamp(25px,5vw,70px);margin-bottom:42px}
+.service-section-intro .section-head{flex:1;min-width:0;max-width:720px}
+.service-brand{display:grid;place-items:center;position:relative;isolation:isolate;width:clamp(240px,30vw,390px);min-height:160px;flex:none;padding:20px 0;background:transparent;border:0;border-radius:0;box-shadow:none;outline-offset:6px}
+.service-brand img{width:100%;max-width:365px;height:auto;mix-blend-mode:multiply;opacity:.94;transition:transform .35s var(--premium-ease)}
+.service-brand-orbit{position:absolute;inset:0;z-index:-1;pointer-events:none;display:grid;place-items:center}
+.service-brand-orbit::before,.service-brand-orbit::after{content:"";position:absolute;width:104%;height:83%;border:1px solid color-mix(in srgb,var(--blue-primary) 14%,transparent);border-radius:50%;transform:rotate(-17deg)}
+.service-brand-orbit::after{width:93%;height:95%;transform:rotate(14deg);border-style:dashed}
+.service-brand:hover{box-shadow:none;border:0}
+.service-brand:hover img{transform:scale(1.025)}
+.service-brand:focus-visible{outline:2px solid var(--blue-primary)}
+.service-explorer{border-color:color-mix(in srgb,var(--blue-primary) 24%,#fff);border-radius:22px;background:var(--brand-surface);box-shadow:0 25px 70px color-mix(in srgb,var(--blue-primary) 13%,transparent)}
+.service-tabs{background:var(--brand-light-deep);border-bottom-color:color-mix(in srgb,var(--blue-primary) 22%,white)}
+.service-tab{background:var(--brand-light);color:var(--brand-ink);border-color:color-mix(in srgb,var(--blue-primary) 18%,white)}
+.service-tab:hover{background:var(--brand-light-deep)}
+.service-tab[aria-selected="true"]{background:linear-gradient(145deg,var(--brand-night),var(--bg-dark));color:#fff}
+.service-tab[aria-selected="true"]::after{background:var(--blue-cyan)}
+.service-tab[aria-selected="true"] .service-tab-indicator{color:var(--brand-glow)}
+.service-tab:focus-visible{outline-color:var(--blue-primary)}
+#services .service-panel{background:var(--brand-surface)}
+.service-panel-copy h3{color:var(--brand-ink)}
+.service-panel-copy .check-list{border-color:color-mix(in srgb,var(--blue-primary) 16%,white)}
+.service-panel-copy .service-actions .service-details{background:var(--brand-strong);color:white;border-radius:999px}
+.service-panel-copy .service-actions .service-details:hover{background:var(--blue-primary)}
+/* The request form is now a colored, branded dark surface rather than a white area. */
+#quote.quote-section{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 5% 75%,color-mix(in srgb,var(--blue-primary) 58%,var(--bg-dark)),transparent 66%),linear-gradient(120deg,var(--brand-night),var(--bg-dark) 75%);border:0;color:#fff}
+html[dir="rtl"] #quote.quote-section{background:radial-gradient(ellipse at 95% 75%,color-mix(in srgb,var(--blue-primary) 58%,var(--bg-dark)),transparent 66%),linear-gradient(240deg,var(--brand-night),var(--bg-dark) 75%)}
+.quote-brand-backdrop{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}
+.quote-brand-backdrop::before{content:"";position:absolute;inset-inline-start:-5%;bottom:-6%;width:min(73%,820px);height:72%;background:url('/assets/israbyte-brand-vertical.png') center/contain no-repeat;mix-blend-mode:screen;opacity:.09;transform:rotate(-9deg)}
+.quote-brand-backdrop::after{content:"";position:absolute;inset-inline-start:-15%;bottom:-70%;width:min(88%,1080px);aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,var(--blue-cyan) 26%,transparent);box-shadow:0 0 0 32px color-mix(in srgb,var(--blue-cyan) 6%,transparent),0 0 0 70px color-mix(in srgb,var(--blue-cyan) 5%,transparent)}
+#quote .quote-grid{align-items:center}
+#quote .section-head h2{color:#fff}
+#quote .section-head p{color:#e1e9f0}
+#quote .section-head .quote-note{color:#c0d4e0}
+#quote .quote-form{background:linear-gradient(145deg,#ffffff13,#ffffff07);border-color:color-mix(in srgb,var(--brand-glow) 42%,transparent);box-shadow:0 22px 55px #0004,inset 0 1px 0 #ffffff18;backdrop-filter:blur(10px)}
+#quote .quote-form label{color:white}
+#quote .quote-form select,#quote .quote-form textarea{background:var(--brand-surface);border-color:color-mix(in srgb,var(--blue-primary) 34%,white);color:var(--brand-ink)}
+#quote .quote-form .btn{margin-top:12px}
+html[data-motion="off"] .hero-traces span,html[data-motion="subtle"] .hero-traces span{transform:none;will-change:auto}
+html[data-motion="off"] .portal-orbit,html[data-motion="subtle"] .portal-orbit{translate:none}
+html[data-motion="off"] .portal-trigger:hover .portal-logo-disc{transform:none}
+html[data-motion="off"] .btn::after,html[data-motion="subtle"] .btn::after{animation:none!important}
+html[data-motion="off"] .service-brand:hover img{transform:none}
+@media(prefers-reduced-motion:reduce){
+ .hero-traces span{transform:none;will-change:auto}.portal-orbit{translate:none}.portal-trigger:hover .portal-logo-disc{transform:none}
+ :is(.hero-home .cta-group,.quote-form,.cta-box) .btn::after{animation:none!important}.service-brand:hover img{transform:none}
+}
+@media(max-width:960px){
+ .service-brand{width:clamp(190px,29vw,300px);min-height:130px}
+ .service-section-intro{gap:24px}
+ .quote-brand-backdrop::before{inset-inline-start:-5%;bottom:25%;height:65%;width:85%;opacity:.07}
+}
+@media(max-width:640px){
+ .hero-home .cta-group{gap:15px;row-gap:19px}.hero-home .hero-traces{opacity:.55}
+ .service-section-intro{display:grid;gap:16px;margin-bottom:23px}
+ .service-brand{display:grid;justify-self:start;width:min(64%,240px);min-height:68px;padding:8px 0}
+ .service-brand-orbit::before,.service-brand-orbit::after{height:100%}
+ .service-explorer{border-radius:16px}
+ .brand-portal[open] .portal-trigger{padding:16px;min-height:74px}
+ .brand-portal[open] .portal-logo-disc{width:174px}
+ .quote-brand-backdrop::before{bottom:22%;width:100%;height:55%;opacity:.10}
+}
