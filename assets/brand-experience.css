@@ -540,3 +540,112 @@ html[data-motion="off"] .portal-trigger:hover .portal-logo-disc{transform:none}
  #contact .cta-box .cta-group{justify-content:flex-end}
 }
 @media(max-width:960px){#contact .cta-box{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}}
+
+/* Independent logo finishes and a glass capsule with genuine blue light beneath it. */
+header .brand-trigger{
+ border:1px solid #6fa5c94d;border-radius:999px;padding:10px 14px;
+ background:linear-gradient(145deg,#e1e9edcf 1%,#f4f7f8d9 43%,#b4c9d5bf 100%);
+ box-shadow:inset 0 1px 0 #ffffff9e,inset 0 -2px 9px #0071bc32,0 0 0 4px #0071bc10,0 6px 16px #0005;
+}
+header .brand-trigger::before{
+ inset:-4px;border-radius:inherit;width:auto;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 36% 125% at 18% 100%,#2995cc9c,transparent 100%),radial-gradient(ellipse 34% 125% at 83% 100%,#0071bc94,transparent 100%);
+ background-size:180% 100%;background-position:0 50%;filter:blur(6px);opacity:.76;
+ animation:ib-glass-light 6.4s ease-in-out infinite alternate;
+}
+header .brand-trigger::after{
+ content:"";position:absolute;z-index:-1;inset:1px;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(148deg,#ffffffb5,#e1e1e171 45%,#a9c6d56b);
+ box-shadow:inset 0 1px 1px #ffffff82,inset 0 -1px 1px #2995cc5e;
+}
+header .brand-trigger .brand-logo{position:relative;z-index:1;flex-shrink:0}
+header .brand-chevron{position:relative;z-index:1;border-color:#2b4c60}
+header .brand-trigger:hover{box-shadow:inset 0 1px 0 #ffffffaf,inset 0 -2px 9px #0071bc60,0 0 19px #2995cc45}
+html[data-header-logo-face="white"] header .brand-trigger{
+ background:linear-gradient(145deg,#182631cc,#04080be8 62%,#102b3ad9);
+ border-color:#2995cc80;box-shadow:inset 0 1px 0 #ffffff21,inset 0 -3px 9px #0071bc44,0 6px 17px #0007;
+}
+html[data-header-logo-face="white"] header .brand-trigger::after{background:linear-gradient(160deg,#ffffff0c,#00000055);box-shadow:inset 0 1px 0 #ffffff30}
+html[data-header-logo-face="white"] header .brand-trigger .brand-logo{mix-blend-mode:screen}
+html[data-header-logo-face="white"] header .brand-chevron{border-color:#a4d3eb}
+html[data-header-logo-face="white"] header .brand-trigger:hover{box-shadow:inset 0 1px 0 #ffffff33,0 0 22px #2995cc63}
+@keyframes ib-glass-light{0%{background-position:0 50%;opacity:.4;transform:translateX(-2px)}45%{opacity:.8}100%{background-position:100% 50%;opacity:.58;transform:translateX(2px)}}
+.portal-logo-white{mix-blend-mode:screen}
+html[data-menu-logo-face="white"] .brand-portal[open] .portal-logo-horizontal{mix-blend-mode:screen}
+html[data-menu-logo-face]:not([data-menu-logo-face="white"]) .brand-portal[open] .portal-logo-disc{
+ background:linear-gradient(145deg,#f6f9fb,#d9e1e5 55%,#bcd1dc);
+ border:1px solid #d8e9f3;box-shadow:inset 0 1px 0 white,0 0 18px #2995cc4a;
+}
+
+/* A continuous, dimensional service surface instead of an isolated white text card. */
+#services .service-explorer{
+ background:linear-gradient(135deg,#172a36,#090f14 68%);padding:8px;
+ border:1px solid color-mix(in srgb,var(--blue-cyan) 35%,#16222b);
+ border-radius:clamp(18px,2.5vw,30px);
+ box-shadow:0 24px 60px #08283f25,0 2px 5px #0b30402c,inset 0 1px 0 #ffffff12;overflow:hidden;
+}
+#services .service-tabs{
+ gap:8px;padding:3px 3px 10px;background:transparent;border:0;
+}
+#services .service-tab{
+ min-height:64px;padding:16px 20px;border-radius:17px;border:1px solid #ffffff16;
+ background:linear-gradient(135deg,#ffffff0c,#ffffff03);color:#d4e2ea;
+ font-size:clamp(14px,1.22vw,17px);line-height:1.45;font-weight:600;
+}
+#services .service-tab:hover{background:color-mix(in srgb,var(--blue-primary) 22%,#15232e);color:#fff;border-color:#2995cc70}
+#services .service-tab[aria-selected="true"]{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--blue-primary) 65%,#101b25),#142b3a 95%);
+ color:#fff;border:1px solid #2995cc9c;box-shadow:inset 0 1px 0 #ffffff29,0 2px 12px #0071bc25;
+}
+#services .service-tab[aria-selected="true"]::after{height:1px;inset:auto 18px 0;border-radius:999px;background:linear-gradient(90deg,transparent,#91d0ee,transparent)}
+#services .service-tab:focus-visible{outline:2px solid #91d0ee;outline-offset:-4px}
+#services .service-panels{border-radius:21px;overflow:hidden;border:1px solid #ffffff15}
+#services .service-panel{
+ background:radial-gradient(ellipse at 35% 10%,color-mix(in srgb,var(--blue-primary) 20%,#1c303c),transparent 70%),linear-gradient(145deg,#13232e,#0c141b 80%);
+ color:#e4edf3;min-height:440px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#services .service-art::after{background:linear-gradient(90deg,#0b18225e,transparent 30%),linear-gradient(0deg,#09111944,transparent 50%)}
+html[dir="rtl"] #services .service-art::after{background:linear-gradient(270deg,#0b18225e,transparent 30%),linear-gradient(0deg,#09111944,transparent 50%)}
+#services .service-panel-copy{padding:clamp(27px,3.6vw,54px);position:relative}
+#services .service-panel-copy::before{
+ content:"";position:absolute;inset-block:13% 13%;inset-inline-start:0;width:1px;pointer-events:none;
+ background:linear-gradient(transparent,color-mix(in srgb,var(--blue-cyan) 55%,transparent),transparent);
+}
+#services .service-panel-copy h3{font-size:clamp(27px,2.7vw,39px);line-height:1.23;color:#f2f7fa;letter-spacing:-.025em;margin-bottom:17px;font-weight:700}
+#services .service-panel-copy p{color:#c1d3de;line-height:1.78;font-size:clamp(15px,1.3vw,17px);margin-bottom:20px}
+#services .service-panel-copy .check-list{border-top:1px solid #93bbd02e;gap:13px;padding-top:22px}
+#services .service-panel-copy .check-list li{color:#e0eaf1;font-size:clamp(14px,1.2vw,16px);line-height:1.58;gap:12px;align-items:flex-start}
+#services .service-panel-copy .check-list li::before{
+ width:21px;height:21px;display:grid;place-items:center;flex:0 0 21px;margin-top:2px;
+ background:#2995cc15;border:1px solid #2995cc48;border-radius:7px;color:#94d5f5;font-size:13px;font-weight:650;
+}
+#services .service-panel-copy .service-actions{border-top:1px solid #93bbd02e;gap:10px;margin-top:27px;padding-top:21px}
+#services .service-panel-copy .service-actions a{
+ border-radius:999px;min-height:45px;padding:12px 18px;font-size:14px;line-height:1.4;transition:background .25s,color .25s,box-shadow .25s;
+}
+#services .service-panel-copy .service-actions .service-details{
+ background:linear-gradient(145deg,#0071bc,#005287);color:#fff;border:1px solid #2995cc85;box-shadow:inset 0 1px 0 #ffffff21,0 4px 15px #0071bc26;
+}
+#services .service-panel-copy .service-actions .service-link:not(.service-details){
+ color:#d2e8f5;background:#ffffff08;border:1px solid #6c9db349;font-weight:600;
+}
+#services .service-panel-copy .service-actions a:hover{background:#206083;box-shadow:0 0 18px #2995cc36;text-decoration:none;color:white}
+@media(max-width:960px){
+ #services .service-tab{padding:14px 13px;font-size:14px}
+ #services .service-panel-copy{padding:27px 24px}
+}
+@media(max-width:640px){
+ header .brand-trigger{padding:9px 10px;border-radius:999px}
+ #services .service-explorer{padding:6px;border-radius:20px}
+ #services .service-tabs{padding:1px 1px 6px;gap:5px}
+ #services .service-tab{min-height:45px;border-radius:12px;padding:12px 13px}
+ #services .service-panels{border-radius:15px}
+ #services .service-panel{min-height:0}
+ #services .service-panel-copy{padding:25px 21px}
+ #services .service-panel-copy::before{display:none}
+ #services .service-panel-copy h3{font-size:27px}
+ #services .service-panel-copy .service-actions a{width:100%;justify-content:center}
+}
+html[data-motion="off"] header .brand-trigger::before{animation:none!important}
+html[data-motion="subtle"] header .brand-trigger::before{animation-duration:13s}
+@media(prefers-reduced-motion:reduce){header .brand-trigger::before{animation:none!important}}

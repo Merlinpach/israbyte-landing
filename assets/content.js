@@ -117,7 +117,14 @@ const translations = {
     "hq1": "האם ניתן לקבל תמיכה בבית הלקוח?",
     "ha1": "כן. ניתן לתאם טיפול מרחוק או ביקור באתר לפי סוג התקלה והצורך.",
     "hq2": "אפשר להתייעץ לפני רכישת מחשב חדש?",
-    "ha2": "כן. נוכל לעזור בבחירת המחשב או הציוד בהתאם לצרכים ולתקציב שלכם."
+    "ha2": "כן. נוכל לעזור בבחירת המחשב או הציוד בהתאם לצרכים ולתקציב שלכם.",
+    "ft_brand": "Israbyte IT | ישראבייט",
+    "ft_mobile": "+972-54-2653361",
+    "ft_office": "+972-8-3740325",
+    "ft_email": "pasha@israbyte.net",
+    "ft_telegram": "merlinpach",
+    "ft_website": "www.israbyte.net",
+    "ft_copyright": "© 2026 Israbyte IT. All rights reserved."
   },
   "ru": {
     "dir": "ltr",
@@ -236,7 +243,14 @@ const translations = {
     "hq1": "Можно вызвать специалиста на дом?",
     "ha1": "Да. В зависимости от проблемы можно согласовать удалённую помощь или выезд.",
     "hq2": "Можно проконсультироваться перед покупкой компьютера?",
-    "ha2": "Да. Поможем выбрать компьютер или оборудование с учётом задач и бюджета."
+    "ha2": "Да. Поможем выбрать компьютер или оборудование с учётом задач и бюджета.",
+    "ft_brand": "Israbyte IT | ישראבייט",
+    "ft_mobile": "+972-54-2653361",
+    "ft_office": "+972-8-3740325",
+    "ft_email": "pasha@israbyte.net",
+    "ft_telegram": "merlinpach",
+    "ft_website": "www.israbyte.net",
+    "ft_copyright": "© 2026 Israbyte IT. All rights reserved."
   },
   "en": {
     "dir": "ltr",
@@ -355,6 +369,13 @@ const translations = {
     "hq1": "Can I get support at home?",
     "ha1": "Yes. Remote assistance or an on-site visit can be arranged, depending on the issue.",
     "hq2": "Can I get advice before buying a computer?",
-    "ha2": "Yes. We can help you select a computer or hardware according to your requirements and budget."
+    "ha2": "Yes. We can help you select a computer or hardware according to your requirements and budget.",
+    "ft_brand": "Israbyte IT | ישראבייט",
+    "ft_mobile": "+972-54-2653361",
+    "ft_office": "+972-8-3740325",
+    "ft_email": "pasha@israbyte.net",
+    "ft_telegram": "merlinpach",
+    "ft_website": "www.israbyte.net",
+    "ft_copyright": "© 2026 Israbyte IT. All rights reserved."
   }
 };

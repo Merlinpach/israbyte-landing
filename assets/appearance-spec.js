@@ -17,8 +17,10 @@
  const legacyPalettes={teal:'ice',violet:'graphite',amber:'steel'};
  const photoLimits={heroImage:200000,businessImage:90000,equipmentImage:90000,homeImage:90000};
  const sections=['services','plans','quote'];
- const defaults={palette:'original',motion:'normal',spacing:'normal',corners:'normal',heroLayout:'split',sectionOrder:sections.slice(),heroImage:'',businessImage:'',equipmentImage:'',homeImage:''};
- const choices={palette:Object.keys(palettes),motion:['normal','subtle','off'],spacing:['compact','normal','spacious'],corners:['sharp','normal','soft'],heroLayout:['split','reverse','center']};
+ const logoChoices=['color','gradient','black','white'];
+ const logoKeys=['logoFace','headerLogoFace','menuLogoFace'];
+ const defaults={palette:'original',logoFace:'color',headerLogoFace:'gradient',menuLogoFace:'white',motion:'normal',spacing:'normal',corners:'normal',heroLayout:'split',sectionOrder:sections.slice(),heroImage:'',businessImage:'',equipmentImage:'',homeImage:''};
+ const choices={palette:Object.keys(palettes),logoFace:logoChoices,headerLogoFace:logoChoices,menuLogoFace:logoChoices,motion:['normal','subtle','off'],spacing:['compact','normal','spacious'],corners:['sharp','normal','soft'],heroLayout:['split','reverse','center']};
  const keys=Object.keys(defaults);
  function isPhoto(v,k){
   if(v==='')return true;
@@ -38,7 +40,7 @@
  }
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const copy=x=>JSON.parse(JSON.stringify(x));
- function normalize(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;const next=Object.hasOwn(legacyPalettes,value.palette)?{...value,palette:legacyPalettes[value.palette]}:value;return validate(next)?copy(next):null;}
+ function normalize(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;const next={...value,palette:legacyPalettes[value.palette]||value.palette};if(logoKeys.every(k=>!Object.hasOwn(next,k))){for(const k of logoKeys)next[k]=defaults[k];if(next.palette==='noir')next.logoFace='white';}return validate(next)?copy(next):null;}
  function changes(base,draft){return keys.filter(k=>!equal(base[k],draft[k])).length;}
  function merge(base,draft,current){
   const next=copy(current),conflicts=[];let changed=0;

@@ -12,6 +12,16 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
         if (dict[key]) el.textContent = dict[key];
       });
 
+      const mobile=dict.ft_mobile||'+972-54-2653361',office=dict.ft_office||'+972-8-3740325';
+      const tel=v=>'+'+v.replace(/\D/g,'');
+      if(/^\+[1-9][0-9 ()-]{6,24}$/.test(mobile)&&/^\d{7,15}$/.test(mobile.replace(/\D/g,''))){
+        document.querySelectorAll('[data-contact="ft_mobile"]').forEach(a=>a.href='tel:'+tel(mobile));
+        document.querySelectorAll('[data-contact="whatsapp"]').forEach(a=>{const u=new URL(a.href);u.pathname='/'+mobile.replace(/\D/g,'');a.href=u.href;});
+      }
+      if(/^\+[1-9][0-9 ()-]{6,24}$/.test(office)&&/^\d{7,15}$/.test(office.replace(/\D/g,'')))document.querySelectorAll('[data-contact="ft_office"]').forEach(a=>a.href='tel:'+tel(office));
+      if(/^[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(dict.ft_email||''))document.querySelectorAll('[data-contact="ft_email"]').forEach(a=>a.href='mailto:'+dict.ft_email);
+      if(/^[A-Za-z0-9_]{5,32}$/.test(dict.ft_telegram||''))document.querySelectorAll('[data-contact="telegram"]').forEach(a=>a.href='https://t.me/'+dict.ft_telegram);
+
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.getAttribute('data-lang') === lang;
         btn.classList.toggle('active', active);
@@ -73,7 +83,7 @@ document.getElementById('quote-form').addEventListener('submit', e=>{
   if(!service) { serviceSelect.reportValidity(); return; }
   const details=document.getElementById('quote-details').value.trim();
   const msg=[dict.quote_greeting,dict.quote_subject+': '+service,details?dict.quote_message+': '+details:''].filter(Boolean).join('\n');
-  window.open('https://wa.me/972542653361?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+  window.open('https://wa.me/'+(dict.ft_mobile||'+972-54-2653361').replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
 });
 
 /* Scroll and section navigation */
