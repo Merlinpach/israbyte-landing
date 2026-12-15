@@ -5,7 +5,7 @@
  else root.IsrabyteAppearanceSpec=spec;
 })(typeof globalThis==='object'?globalThis:this,function(){
  const palettes={
-  original:{label:'Israbyte · синий',primary:'#0066FF',cyan:'#00C2FF',dark:'#070B12',metal:'#0E1522',card:'#131C2E'},
+  original:{label:'Israbyte · синий',primary:'#0071BC',cyan:'#2995CC',dark:'#08090A',metal:'#202326',card:'#333333'},
   teal:{label:'Океан · бирюзовый',primary:'#087D8C',cyan:'#53E1D7',dark:'#051317',metal:'#0B2228',card:'#15323A'},
   violet:{label:'Графит · фиолетовый',primary:'#7853D7',cyan:'#C3A6FF',dark:'#110C1B',metal:'#1B152B',card:'#2B2341'},
   amber:{label:'Графит · янтарный',primary:'#A65A13',cyan:'#FFD08A',dark:'#110E0B',metal:'#231B14',card:'#33291F'}
