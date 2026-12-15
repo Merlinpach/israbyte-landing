@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Israbyte IT | ישראבייט — פתרונות מחשוב לעסקים ולבית</title>
+  <meta name="description" content="Israbyte IT (ישראבייט) — תמיכת IT לעסקים (SLA GOLD, Help Desk), אספקה והרכבת מחשבים וציוד, ותמיכה ללקוחות פרטיים בכל רחבי ישראל." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070B12;
+      --bg-metallic: #0E1522;
+      --bg-card: #131C2E;
+      --bg-light: #F8FAFC;
+      --blue-primary: #0066FF;
+      --blue-cyan: #00C2FF;
+      --blue-gradient: linear-gradient(135deg, #0066FF 0%, #00C2FF 100%);
+      --text-white: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dark: #0F172A;
+      --text-dark-muted: #475569;
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 194, 255, 0.35);
+      --whatsapp: #25D366;
+      --telegram: #24A1DE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Heebo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    html[lang="ru"] body,
+    html[lang="en"] body {
+      font-family: 'Inter', 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 18, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-white);
+      direction: ltr;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--blue-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(0, 102, 255, 0.45);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--blue-cyan);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-white);
+    }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      background: var(--bg-metallic);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 3px;
+      direction: ltr;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--blue-gradient);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, 0.35);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 88px 0 96px;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(0, 102, 255, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 75%, rgba(0, 194, 255, 0.12), transparent 45%),
+        linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-metallic) 100%);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 102, 255, 0.14);
+      border: 1px solid rgba(0, 194, 255, 0.28);
+      color: var(--blue-cyan);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .gradient-text {
+      background: var(--blue-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 32px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-wa {
+      background: var(--whatsapp);
+      color: #062110;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.28);
+    }
+
+    .btn-tg {
+      background: var(--telegram);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(36, 161, 222, 0.28);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-white);
+      border: 1px solid var(--border-dark);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--blue-cyan);
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, rgba(19, 28, 46, 0.92), rgba(11, 15, 23, 0.96));
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #4ADE80;
+      font-weight: 600;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 10px #4ADE80;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .metric-label {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue-cyan);
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    section {
+      padding: 84px 0;
+    }
+
+    .section-light {
+      background: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 48px;
+    }
+
+    .section-kicker {
+      color: var(--blue-primary);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .section-dark .section-kicker {
+      color: var(--blue-cyan);
+    }
+
+    .section-head h2 {
+      font-size: clamp(26px, 3.4vw, 38px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      font-size: 16px;
+      color: var(--text-dark-muted);
+    }
+
+    .section-dark .section-head p {
+      color: var(--text-muted);
+    }
+
+    /* Cards Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .service-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0, 102, 255, 0.1);
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 102, 255, 0.08);
+      color: var(--blue-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .service-card h3 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+    }
+
+    .service-card p {
+      font-size: 15px;
+      color: var(--text-dark-muted);
+      margin-bottom: 18px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .check-list li {
+      font-size: 14px;
+      color: #334155;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .check-list li::before {
+      content: "✓";
+      color: var(--blue-primary);
+      font-weight: 800;
+    }
+
+    /* Dark Plans Section */
+    .section-dark {
+      background: var(--bg-metallic);
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .plan-card.featured {
+      border-color: var(--blue-cyan);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.12) 0%, var(--bg-card) 100%);
+      box-shadow: 0 20px 50px rgba(0, 102, 255, 0.16);
+    }
+
+    .plan-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(0, 194, 255, 0.14);
+      color: var(--blue-cyan);
+      margin-bottom: 14px;
+    }
+
+    .plan-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .plan-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .plan-list {
+      list-style: none;
+      display: grid;
+      gap: 11px;
+      margin-bottom: 26px;
+    }
+
+    .plan-list li {
+      font-size: 14px;
+      color: #E2E8F0;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .plan-list li::before {
+      content: "•";
+      color: var(--blue-cyan);
+      font-weight: 900;
+    }
+
+    .plan-actions {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 11px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* SLA Banner */
+    .sla-strip {
+      margin-top: 40px;
+      background: rgba(7, 11, 18, 0.65);
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .sla-item strong {
+      display: block;
+      font-size: 18px;
+      color: var(--blue-cyan);
+      margin-bottom: 4px;
+    }
+
+    .sla-item span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Contact / CTA Section */
+    .cta-box {
+      background: linear-gradient(135deg, #0E1522 0%, #13223B 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .cta-box h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .cta-box p {
+      color: var(--text-muted);
+      max-width: 560px;
+      font-size: 16px;
+    }
+
+    /* Footer */
+    footer {
+      background: #05080E;
+      border-top: 1px solid var(--border-dark);
+      padding: 48px 0 36px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-dark);
+      margin-bottom: 20px;
+    }
+
+    .footer-meta p {
+      margin-top: 6px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a {
+      color: var(--text-white);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--blue-cyan);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .sla-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .sla-strip,
+      .plan-actions {
+        grid-template-columns: 1fr;
+      }
+      .cta-box {
+        padding: 28px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-mark">ib</div>
+        <div class="brand-text">
+          <span class="brand-name">israbyte</span>
+          <span class="brand-sub">IT Solutions</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#services" data-i18n="nav_services">שירותים</a>
+        <a href="#plans" data-i18n="nav_plans">מסלולי שירות</a>
+        <a href="#sla" data-i18n="nav_sla">אמנת שירות (SLA)</a>
+        <a href="#contact" data-i18n="nav_contact">יצירת קשר</a>
+      </nav>
+
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button class="lang-btn" data-lang="he">עב</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge" data-i18n="hero_badge">שירותי IT בפריסה ארצית • עסקים ופרטיים</div>
+          <h1>
+            <span data-i18n="hero_title_1">זה בית לכל בייט</span><br>
+            <span class="gradient-text" data-i18n="hero_title_2">בעסק שלך ובבית</span>
+          </h1>
+          <p data-i18n="hero_desc">
+            תמיכת מחשוב מנוהלת לעסקים עם SLA מחייב, אספקה והרכבת מחשבים וציוד קצה, ושירות מקצועי מהיר ללקוחות פרטיים בכל רחבי ישראל.
+          </p>
+          <div class="cta-group">
+            <a href="https://wa.me/972542653361?text=שלום%20Israbyte,%20אשמח%20לקבל%20פרטים%20והצעת%20מחיר" target="_blank" rel="noopener" class="btn btn-wa">
+              <span>WhatsApp</span>
+            </a>
+            <a href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg">
+              <span>Telegram</span>
+            </a>
+            <a href="#plans" class="btn btn-outline" data-i18n="hero_btn_plans">מסלולי שירות</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <strong style="font-size: 16px;" data-i18n="card_title">Israbyte Managed IT</strong>
+            <span class="status-dot" data-i18n="card_status">זמינות מיידית</span>
+          </div>
+          <div class="metric-list">
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="m1_label">מענה טלפוני והשתלטות מרחוק</span>
+              <span class="metric-val" data-i18n="m1_val">עד 3 שעות</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="m2_label">תקלה משביתת רשת / שרת</span>
+              <span class="metric-val" data-i18n="m2_val">עד 8 שעות עבודה</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="m3_label">תחזוקה יזומה שוטפת</span>
+              <span class="metric-val" data-i18n="m3_val">אחת לחודשיים</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label" data-i18n="m4_label">אזור פעילות</span>
+              <span class="metric-val" data-i18n="m4_val">כל ישראל</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="section-light">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="srv_kicker">תחומי התמחות</div>
+          <h2 data-i18n="srv_title">מעטפת טכנולוגית מלאה תחת קורת גג אחת</h2>
+          <p data-i18n="srv_subtitle">פתרונות מחשוב אמינים לעסקים, מפעלים, משרדים ולקוחות פרטיים — מייעוץ ואספקת חומרה ועד תחזוקה שוטפת.</p>
+        </div>
+
+        <div class="grid-3">
+          <!-- Card 1 -->
+          <div class="service-card">
+            <div>
+              <div class="icon-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <h3 data-i18n="s1_title">תמיכת IT לעסקים (B2B)</h3>
+              <p data-i18n="s1_desc">ניהול ותחזוקה שוטפת של תשתיות המחשוב בארגון כדי שתוכלו להתמקד בצמיחת העסק.</p>
+            </div>
+            <ul class="check-list">
+              <li data-i18n="s1_li1">הקמת רשתות תקשורת וניהול שרתים</li>
+              <li data-i18n="s1_li2">תמיכת Help Desk בהשתלטות מרחוק ובאתר הלקוח</li>
+              <li data-i18n="s1_li3">הטמעת פתרונות Microsoft, גיבויים ואבטחת מידע</li>
+              <li data-i18n="s1_li4">מיפוי ואפיון מלא של מערך המחשוב והרישוי</li>
+            </ul>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="service-card">
+            <div>
+              <div class="icon-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+              </div>
+              <h3 data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</h3>
+              <p data-i18n="s2_desc">התאמה אישית, הרכבה ואספקה של תחנות עבודה, שרתים, מסכים וציוד היקפי ממיטב היצרנים.</p>
+            </div>
+            <ul class="check-list">
+              <li data-i18n="s2_li1">מחשבים נייחים וניידים למשרד, לתעשייה ולבית</li>
+              <li data-i18n="s2_li2">מסכים, טאבלטים מוקשחים וציוד היקפי</li>
+              <li data-i18n="s2_li3">חיבור ציוד ייעודי ומערכות בקרה לעמדות מחשב</li>
+              <li data-i18n="s2_li4">הכנה מלאה לעבודה לפני מסירה (Plug & Play)</li>
+            </ul>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="service-card">
+            <div>
+              <div class="icon-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <h3 data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</h3>
+              <p data-i18n="s3_desc">טיפול מהיר, אמין ושקוף בכל תקלת מחשב או רשת ביתית — מרחוק או בבית הלקוח.</p>
+            </div>
+            <ul class="check-list">
+              <li data-i18n="s3_li1">אבחון ותיקון תקלות חומרה ותוכנה</li>
+              <li data-i18n="s3_li2">שדרוג ביצועים, התקנת מערכות הפעלה ותוכנות</li>
+              <li data-i18n="s3_li3">פתרון בעיות Wi-Fi, נתבים ורשת ביתית</li>
+              <li data-i18n="s3_li4">ייעוץ מקצועי לפני רכישת מחשב או ציוד</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans -->
+    <section id="plans" class="section-dark">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="pln_kicker">פורמטים של התקשרות</div>
+          <h2 data-i18n="pln_title">בחרו את מסלול השירות המתאים לכם</h2>
+          <p data-i18n="pln_subtitle">העלויות מותאמות אישית להיקף העמדות והצרכים שלכם. פנו אלינו לקבלת הצעת מחיר מסודרת.</p>
+        </div>
+
+        <div class="grid-3">
+          <!-- GOLD -->
+          <div class="plan-card featured">
+            <span class="plan-tag" data-i18n="p1_tag">מומלץ לעסקים</span>
+            <h3 data-i18n="p1_title">הסכם שירות שנתי GOLD</h3>
+            <p class="plan-desc" data-i18n="p1_desc">שקט תעשייתי מלא לעסק עם זמני תגובה מוגדרים ותחזוקה מונעת.</p>
+            <ul class="plan-list">
+              <li data-i18n="p1_li1">תמיכת Help Desk מרחוק + הגעה לאתר הלקוח</li>
+              <li data-i18n="p1_li2">טיפול יזום אחת לחודשיים (בדיקת דיסקים, עדכונים וגיבויים)</li>
+              <li data-i18n="p1_li3">ניהול שרתים, הרשאות משתמשים ואבטחת מידע</li>
+              <li data-i18n="p1_li4">עדיפות עליונה בתקלות משביתות רשת</li>
+            </ul>
+            <div class="plan-actions">
+              <a href="https://wa.me/972542653361?text=שלום,%20מתעניין%20בהסכם%20שירות%20GOLD" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
+              <a href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Telegram</a>
+            </div>
+          </div>
+
+          <!-- Hours Package -->
+          <div class="plan-card">
+            <span class="plan-tag" data-i18n="p2_tag">גמישות מלאה</span>
+            <h3 data-i18n="p2_title">בנק / חבילת שעות</h3>
+            <p class="plan-desc" data-i18n="p2_desc">פתרון חסכוני לעסקים ומשרדים הזקוקים לתמיכה שוטפת לפי צריכה בפועל.</p>
+            <ul class="plan-list">
+              <li data-i18n="p2_li1">חיוב מדויק לפי יחידות זמן של 10 דקות בתמיכה מרחוק</li>
+              <li data-i18n="p2_li2">שיחות ייעוץ קצרות ללא התחברות — ללא חיוב</li>
+              <li data-i18n="p2_li3">תקף לתמיכה מרחוק ולביקורי טכנאי באתר</li>
+              <li data-i18n="p2_li4">אפשרות למיפוי ודו"ח מצב מערכות ראשוני</li>
+            </ul>
+            <div class="plan-actions">
+              <a href="https://wa.me/972542653361?text=שלום,%20מתעניין%20בחבילת%20שעות%20תמיכה" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
+              <a href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Telegram</a>
+            </div>
+          </div>
+
+          <!-- On-Demand -->
+          <div class="plan-card">
+            <span class="plan-tag" data-i18n="p3_tag">לפי קריאה</span>
+            <h3 data-i18n="p3_title">קריאה חד-פעמית / פרויקט</h3>
+            <p class="plan-desc" data-i18n="p3_desc">מענה מיידי לתקלה נקודתית, רכישת ציוד או הקמת תשתית חדשה.</p>
+            <ul class="plan-list">
+              <li data-i18n="p3_li1">מתאים ללקוחות פרטיים ולעסקים ללא ריטיינר</li>
+              <li data-i18n="p3_li2">תיקון תקלות חומרה ותוכנה בבית או במשרד</li>
+              <li data-i18n="p3_li3">הקמת עמדות עבודה, שרתים או רשתות חדשות</li>
+              <li data-i18n="p3_li4">הצעת מחיר שקופה מראש לפני תחילת העבודה</li>
+            </ul>
+            <div class="plan-actions">
+              <a href="https://wa.me/972542653361?text=שלום,%20צריך%20קריאת%20שירות%20חד-פעמית" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
+              <a href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Telegram</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLA Strip -->
+        <div id="sla" class="sla-strip">
+          <div class="sla-item">
+            <strong data-i18n="sla1_t">עד 3 שעות</strong>
+            <span data-i18n="sla1_d">זמן מענה טלפוני והתחברות מרחוק</span>
+          </div>
+          <div class="sla-item">
+            <strong data-i18n="sla2_t">עד 8 שעות עבודה</strong>
+            <span data-i18n="sla2_d">הגעה לאתר בתקלת רשת או שרת משביתה</span>
+          </div>
+          <div class="sla-item">
+            <strong data-i18n="sla3_t">א׳–ה׳ 09:00–19:00</strong>
+            <span data-i18n="sla3_d">וביום ו׳ 09:00–12:00 זמינות מלאה</span>
+          </div>
+          <div class="sla-item">
+            <strong data-i18n="sla4_t">בכל רחבי ישראל</strong>
+            <span data-i18n="sla4_d">תמיכה מרחוק והגעה לבית העסק והלקוח</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section id="contact" class="section-light">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2 data-i18n="cta_title">צריכים ייעוץ, הצעת מחיר או תמיכה דחופה?</h2>
+            <p data-i18n="cta_desc">שלחו הודעה ישירה ב-WhatsApp או ב-Telegram ונחזור אליכם בהקדם עם פתרון מותאם.</p>
+          </div>
+          <div class="cta-group">
+            <a href="https://wa.me/972542653361?text=שלום%20Israbyte,%20אשמח%20לדבר" target="_blank" rel="noopener" class="btn btn-wa">WhatsApp</a>
+            <a href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg">Telegram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-meta">
+          <strong style="color: #fff; font-size: 17px;">Israbyte IT | ישראבייט</strong>
+          <p data-i18n="ft_slogan">זה בית לכל בייט בעסק שלך ובבית</p>
+          <p data-i18n="ft_reg">ע.מ. 323722397 • פבל צ'צ'ולין • ת.ד. 584, ירוחם 8055402</p>
+        </div>
+        <div class="footer-links" dir="ltr">
+          <a href="tel:+972542653361">Mobile / WhatsApp: +972-54-2653361</a>
+          <a href="tel:+97283740325">Office: +972-8-3740325</a>
+          <a href="mailto:pasha@israbyte.net">Email: pasha@israbyte.net</a>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px;">
+        <span>© 2026 Israbyte IT. All rights reserved.</span>
+        <span>www.israbyte.net</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      he: {
+        dir: "rtl",
+        title: "Israbyte IT | ישראבייט — פתרונות מחשוב לעסקים ולבית",
+        nav_services: "שירותים",
+        nav_plans: "מסלולי שירות",
+        nav_sla: "אמנת שירות (SLA)",
+        nav_contact: "יצירת קשר",
+        hero_badge: "שירותי IT בפריסה ארצית • עסקים ופרטיים",
+        hero_title_1: "זה בית לכל בייט",
+        hero_title_2: "בעסק שלך ובבית",
+        hero_desc: "תמיכת מחשוב מנוהלת לעסקים עם SLA מחייב, אספקה והרכבת מחשבים וציוד קצה, ושירות מקצועי מהיר ללקוחות פרטיים בכל רחבי ישראל.",
+        hero_btn_plans: "מסלולי שירות",
+        card_title: "Israbyte Managed IT",
+        card_status: "זמינות מיידית",
+        m1_label: "מענה טלפוני והשתלטות מרחוק",
+        m1_val: "עד 3 שעות",
+        m2_label: "תקלה משביתת רשת / שרת",
+        m2_val: "עד 8 שעות עבודה",
+        m3_label: "תחזוקה יזומה שוטפת",
+        m3_val: "אחת לחודשיים",
+        m4_label: "אזור פעילות",
+        m4_val: "כל ישראל",
+        srv_kicker: "תחומי התמחות",
+        srv_title: "מעטפת טכנולוגית מלאה תחת קורת גג אחת",
+        srv_subtitle: "פתרונות מחשוב אמינים לעסקים, מפעלים, משרדים ולקוחות פרטיים — מייעוץ ואספקת חומרה ועד תחזוקה שוטפת.",
+        s1_title: "תמיכת IT לעסקים (B2B)",
+        s1_desc: "ניהול ותחזוקה שוטפת של תשתיות המחשוב בארגון כדי שתוכלו להתמקד בצמיחת העסק.",
+        s1_li1: "הקמת רשתות תקשורת וניהול שרתים",
+        s1_li2: "תמיכת Help Desk בהשתלטות מרחוק ובאתר הלקוח",
+        s1_li3: "הטמעת פתרונות Microsoft, גיבויים ואבטחת מידע",
+        s1_li4: "מיפוי ואפיון מלא של מערך המחשוב והרישוי",
+        s2_title: "אספקה והרכבת מחשבים וציוד",
+        s2_desc: "התאמה אישית, הרכבה ואספקה של תחנות עבודה, שרתים, מסכים וציוד היקפי ממיטב היצרנים.",
+        s2_li1: "מחשבים נייחים וניידים למשרד, לתעשייה ולבית",
+        s2_li2: "מסכים, טאבלטים מוקשחים וציוד היקפי",
+        s2_li3: "חיבור ציוד ייעודי ומערכות בקרה לעמדות מחשב",
+        s2_li4: "הכנה מלאה לעבודה לפני מסירה (Plug & Play)",
+        s3_title: "שירות ללקוחות פרטיים (B2C)",
+        s3_desc: "טיפול מהיר, אמין ושקוף בכל תקלת מחשב או רשת ביתית — מרחוק או בבית הלקוח.",
+        s3_li1: "אבחון ותיקון תקלות חומרה ותוכנה",
+        s3_li2: "שדרוג ביצועים, התקנת מערכות הפעלה ותוכנות",
+        s3_li3: "פתרון בעיות Wi-Fi, נתבים ורשת ביתית",
+        s3_li4: "ייעוץ מקצועי לפני רכישת מחשב או ציוד",
+        pln_kicker: "פורמטים של התקשרות",
+        pln_title: "בחרו את מסלול השירות המתאים לכם",
+        pln_subtitle: "העלויות מותאמות אישית להיקף העמדות והצרכים שלכם. פנו אלינו לקבלת הצעת מחיר מסודרת.",
+        p1_tag: "מומלץ לעסקים",
+        p1_title: "הסכם שירות שנתי GOLD",
+        p1_desc: "שקט תעשייתי מלא לעסק עם זמני תגובה מוגדרים ותחזוקה מונעת.",
+        p1_li1: "תמיכת Help Desk מרחוק + הגעה לאתר הלקוח",
+        p1_li2: "טיפול יזום אחת לחודשיים (בדיקת דיסקים, עדכונים וגיבויים)",
+        p1_li3: "ניהול שרתים, הרשאות משתמשים ואבטחת מידע",
+        p1_li4: "עדיפות עליונה בתקלות משביתות רשת",
+        p2_tag: "גמישות מלאה",
+        p2_title: "בנק / חבילת שעות",
+        p2_desc: "פתרון חסכוני לעסקים ומשרדים הזקוקים לתמיכה שוטפת לפי צריכה בפועל.",
+        p2_li1: "חיוב מדויק לפי יחידות זמן של 10 דקות בתמיכה מרחוק",
+        p2_li2: "שיחות ייעוץ קצרות ללא התחברות — ללא חיוב",
+        p2_li3: "תקף לתמיכה מרחוק ולביקורי טכנאי באתר",
+        p2_li4: "אפשרות למיפוי ודו\"ח מצב מערכות ראשוני",
+        p3_tag: "לפי קריאה",
+        p3_title: "קריאה חד-פעמית / פרויקט",
+        p3_desc: "מענה מיידי לתקלה נקודתית, רכישת ציוד או הקמת תשתית חדשה.",
+        p3_li1: "מתאים ללקוחות פרטיים ולעסקים ללא ריטיינר",
+        p3_li2: "תיקון תקלות חומרה ותוכנה בבית או במשרד",
+        p3_li3: "הקמת עמדות עבודה, שרתים או רשתות חדשות",
+        p3_li4: "הצעת מחיר שקופה מראש לפני תחילת העבודה",
+        sla1_t: "עד 3 שעות",
+        sla1_d: "זמן מענה טלפוני והתחברות מרחוק",
+        sla2_t: "עד 8 שעות עבודה",
+        sla2_d: "הגעה לאתר בתקלת רשת או שרת משביתה",
+        sla3_t: "א׳–ה׳ 09:00–19:00",
+        sla3_d: "וביום ו׳ 09:00–12:00 זמינות מלאה",
+        sla4_t: "בכל רחבי ישראל",
+        sla4_d: "תמיכה מרחוק והגעה לבית העסק והלקוח",
+        cta_title: "צריכים ייעוץ, הצעת מחיר או תמיכה דחופה?",
+        cta_desc: "שלחו הודעה ישירה ב-WhatsApp או ב-Telegram ונחזור אליכם בהקדם עם פתרון מותאם.",
+        ft_slogan: "זה בית לכל בייט בעסק שלך ובבית",
+        ft_reg: "ע.מ. 323722397 • פבל צ'צ'ולין • ת.ד. 584, ירוחם 8055402"
+      },
+      ru: {
+        dir: "ltr",
+        title: "Israbyte IT — IT-поддержка бизнеса, поставка ПК и помощь дома по всему Израилю",
+        nav_services: "Услуги",
+        nav_plans: "Форматы работы",
+        nav_sla: "Стандарты SLA",
+        nav_contact: "Контакты",
+        hero_badge: "IT-услуги по всему Израилю • Бизнес и частные клиенты",
+        hero_title_1: "Дом для каждого байта",
+        hero_title_2: "в вашем бизнесе и дома",
+        hero_desc: "Комплексная IT-поддержка компаний по SLA, поставка и сборка компьютеров и оборудования, а также оперативная помощь частным клиентам по всей стране.",
+        hero_btn_plans: "Форматы обслуживания",
+        card_title: "Israbyte Managed IT",
+        card_status: "На связи",
+        m1_label: "Реакция по телефону и Help Desk",
+        m1_val: "до 3 часов",
+        m2_label: "Критичный сбой сети / сервера",
+        m2_val: "выезд до 8 раб. часов",
+        m3_label: "Плановая профилактика систем",
+        m3_val: "раз в 2 месяца",
+        m4_label: "География работы",
+        m4_val: "Весь Израиль",
+        srv_kicker: "Направления работы",
+        srv_title: "Полная IT-инфраструктура в одних руках",
+        srv_subtitle: "Надежные технологические решения для офисов, заводов и домашних пользователей — от подбора оборудования до регулярного сопровождения.",
+        s1_title: "IT-поддержка бизнеса (B2B)",
+        s1_desc: "Системное администрирование и обслуживание корпоративной сети, чтобы вы фокусировались на бизнесе.",
+        s1_li1: "Проектирование сетей и администрирование серверов",
+        s1_li2: "Удаленный Help Desk и выезд инженера на объект",
+        s1_li3: "Внедрение решений Microsoft, бэкапов и киберзащиты",
+        s1_li4: "IT-аудит, картирование сети и проверка лицензий",
+        s2_title: "Поставка и сборка ПК и оборудования",
+        s2_desc: "Подбор, сборка и поставка рабочих станций, серверов, мониторов и периферии под ваши задачи.",
+        s2_li1: "Офисные, промышленные и домашние компьютеры и ноутбуки",
+        s2_li2: "Мониторы, защищенные планшеты и периферия",
+        s2_li3: "Подключение и настройка спец. оборудования к ПК",
+        s2_li4: "Полная настройка ПО перед передачей (Plug & Play)",
+        s3_title: "Помощь частным клиентам (B2C)",
+        s3_desc: "Быстрое и понятное решение любых проблем с компьютером или домашней сетью — удаленно или с выездом.",
+        s3_li1: "Диагностика и ремонт аппаратных и программных сбоев",
+        s3_li2: "Апгрейд, установка Windows, Office и нужных программ",
+        s3_li3: "Настройка Wi-Fi, роутеров и домашней сети",
+        s3_li4: "Консультации и подбор техники перед покупкой",
+        pln_kicker: "Форматы обслуживания",
+        pln_title: "Выберите удобный формат сотрудничества",
+        pln_subtitle: "Стоимость рассчитывается индивидуально под количество рабочих мест и задачи. Напишите нам для получения предложения.",
+        p1_tag: "Выбор бизнеса",
+        p1_title: "Годовой договор SLA GOLD",
+        p1_desc: "Полное сопровождение IT-инфраструктуры компании с гарантированным временем реакции.",
+        p1_li1: "Удаленный Help Desk + выезды инженера на объект",
+        p1_li2: "Плановая профилактика раз в 2 месяца (диски, обновления, бэкапы)",
+        p1_li3: "Управление серверами, правами доступа и безопасностью",
+        p1_li4: "Высший приоритет при критических авариях сети",
+        p2_tag: "Гибкий формат",
+        p2_title: "Пакет часов поддержки",
+        p2_desc: "Оптимально для компаний, которым нужна регулярная помощь по факту обращения.",
+        p2_li1: "Поминутная точность: тарификация блоками по 10 минут",
+        p2_li2: "Короткие консультации без подключения — бесплатно",
+        p2_li3: "Действует и на удаленную помощь, и на выезд к клиенту",
+        p2_li4: "Возможность первичного IT-аудита и отчета по системе",
+        p3_tag: "По запросу",
+        p3_title: "Разовый выезд / Проект",
+        p3_desc: "Оперативное решение разовой задачи, поставка техники или запуск нового офиса.",
+        p3_li1: "Подходит частным клиентам и бизнесу без абонплаты",
+        p3_li2: "Ремонт и настройка техники дома или в офисе",
+        p3_li3: "Развертывание рабочих мест, серверов и локальных сетей",
+        p3_li4: "Прозрачная смета до начала выполнения работ",
+        sla1_t: "До 3 часов",
+        sla1_d: "Реакция по телефону и удаленное подключение",
+        sla2_t: "До 8 рабочих часов",
+        sla2_d: "Выезд на объект при остановке сети или сервера",
+        sla3_t: "Вс–Чт 09:00–19:00",
+        sla3_d: "И в пятницу 09:00–12:00 на связи",
+        sla4_t: "Весь Израиль",
+        sla4_d: "Удаленный Help Desk и выезд по стране",
+        cta_title: "Нужна консультация, расчет или срочная помощь?",
+        cta_desc: "Напишите напрямую в WhatsApp или Telegram — оперативно ответим и предложим решение.",
+        ft_slogan: "Дом для каждого байта в вашем бизнесе и дома",
+        ft_reg: "Осек Мурше 323722397 • Павел Чечулин • п/я 584, Йерухам 8055402"
+      },
+      en: {
+        dir: "ltr",
+        title: "Israbyte IT — Business IT Support, Hardware Supply & Home Tech Services in Israel",
+        nav_services: "Services",
+        nav_plans: "Service Plans",
+        nav_sla: "SLA Standards",
+        nav_contact: "Contact",
+        hero_badge: "Nationwide IT Services in Israel • Business & Home",
+        hero_title_1: "A Home for Every Byte",
+        hero_title_2: "in Your Business & at Home",
+        hero_desc: "Managed business IT support with guaranteed SLA, custom PC & hardware supply, and fast technical assistance for private clients across Israel.",
+        hero_btn_plans: "Service Plans",
+        card_title: "Israbyte Managed IT",
+        card_status: "Online & Ready",
+        m1_label: "Phone & Remote Help Desk Response",
+        m1_val: "Under 3 hours",
+        m2_label: "Critical Network / Server Outage",
+        m2_val: "On-site within 8h",
+        m3_label: "Proactive Preventive Maintenance",
+        m3_val: "Every 2 months",
+        m4_label: "Service Coverage",
+        m4_val: "All of Israel",
+        srv_kicker: "Core Expertise",
+        srv_title: "Complete IT Infrastructure Under One Roof",
+        srv_subtitle: "Reliable IT solutions for offices, industrial facilities, and home users — from hardware procurement to ongoing maintenance.",
+        s1_title: "Business IT Support (B2B)",
+        s1_desc: "Proactive management and maintenance of your company's IT systems so you can focus on business growth.",
+        s1_li1: "Network infrastructure setup & server administration",
+        s1_li2: "Remote Help Desk & on-site engineer visits",
+        s1_li3: "Microsoft solutions, backups & cybersecurity",
+        s1_li4: "Full IT infrastructure audit & license mapping",
+        s2_title: "PC, Server & Hardware Supply",
+        s2_desc: "Custom configuration, assembly, and supply of workstations, servers, monitors, and peripherals.",
+        s2_li1: "Office, industrial, and home desktops & laptops",
+        s2_li2: "Monitors, rugged tablets & business peripherals",
+        s2_li3: "Integration of specialized equipment with PCs",
+        s2_li4: "Full pre-delivery setup & configuration (Plug & Play)",
+        s3_title: "Private Client Support (B2C)",
+        s3_desc: "Fast, transparent troubleshooting for any home computer or network issue — remotely or on-site.",
+        s3_li1: "Hardware and software diagnostics & repair",
+        s3_li2: "Performance upgrades, OS & software installation",
+        s3_li3: "Wi-Fi, router & home network optimization",
+        s3_li4: "Expert consultation before buying new hardware",
+        pln_kicker: "Engagement Models",
+        pln_title: "Choose the Service Plan That Fits Your Needs",
+        pln_subtitle: "Pricing is tailored to your number of workstations and requirements. Message us for a custom quote.",
+        p1_tag: "Best for Business",
+        p1_title: "Annual SLA GOLD Contract",
+        p1_desc: "Complete peace of mind with guaranteed response times and scheduled preventive care.",
+        p1_li1: "Remote Help Desk + on-site engineer support",
+        p1_li2: "Proactive maintenance every 2 months (disks, updates, backups)",
+        p1_li3: "Server management, user permissions & security",
+        p1_li4: "Top priority for critical network outages",
+        p2_tag: "Full Flexibility",
+        p2_title: "Prepaid Hours Bank",
+        p2_desc: "Cost-effective option for offices needing ongoing support billed strictly by actual usage.",
+        p2_li1: "Accurate billing in 10-minute increments for remote support",
+        p2_li2: "Quick phone consultations without remote session — free",
+        p2_li3: "Valid for both remote Help Desk and on-site visits",
+        p2_li4: "Optional initial system mapping & audit report",
+        p3_tag: "On Demand",
+        p3_title: "One-Time Call / Project",
+        p3_desc: "Immediate help for single issues, hardware procurement, or new office setup.",
+        p3_li1: "Ideal for private clients and businesses without retainer",
+        p3_li2: "Hardware & software repair at home or office",
+        p3_li3: "Workstation, server, and local network deployment",
+        p3_li4: "Transparent quote approved before work begins",
+        sla1_t: "Under 3 Hours",
+        sla1_d: "Phone response & remote Help Desk connection",
+        sla2_t: "Within 8 Work Hours",
+        sla2_d: "On-site arrival for critical server/network outages",
+        sla3_t: "Sun–Thu 09:00–19:00",
+        sla3_d: "And Friday 09:00–12:00 active support",
+        sla4_t: "Nationwide in Israel",
+        sla4_d: "Remote support & on-site visits across the country",
+        cta_title: "Need IT advice, a custom quote, or urgent support?",
+        cta_desc: "Send a direct message on WhatsApp or Telegram and we will get back to you promptly.",
+        ft_slogan: "A Home for Every Byte in Your Business & at Home",
+        ft_reg: "Licensed Business 323722397 • Pavel Chechulin • P.O.B. 584, Yeruham 8055402"
+      }
+    };
+
+    function setLanguage(lang) {
+      if (!translations[lang]) lang = 'he';
+      const dict = translations[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dict.dir;
+      document.title = dict.title;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+      });
+
+      try {
+        localStorage.setItem('israbyte_lang', lang);
+      } catch (e) {}
+    }
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem('israbyte_lang');
+        if (saved && translations[saved]) return saved;
+      } catch (e) {}
+
+      const langs = navigator.languages || [navigator.language || 'he'];
+      for (const l of langs) {
+        const code = l.toLowerCase().slice(0, 2);
+        if (code === 'he' || code === 'iw') return 'he';
+        if (code === 'ru') return 'ru';
+        if (code === 'en') return 'en';
+      }
+      return 'he';
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+    });
+
+    setLanguage(detectInitialLanguage());
+  </script>
+</body>
+</html>
