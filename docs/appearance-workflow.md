@@ -1,9 +1,45 @@
-# Appearance editor
+# Бренд, визуальные настройки и эффекты
 
-Use the “Оформление сайта” sidebar item in admin-preview. The initial appearance preserves the original Israbyte style. Choose from four palettes, three hero layouts, spacing, corner radii, and three motion levels. Move the main sections with keyboard-accessible buttons; the hero and contacts stay fixed, and SLA moves with the plans. Service-detail pages share colors, spacing and images, while main-page section order is independent. Operating-system reduced-motion preferences are respected.
+Актуальные параметры задаёт `assets/appearance-spec.js` (source of truth); сохранённые значения в `assets/appearance.js`, потребитель — `assets/site-appearance.js`. Использовать редактор или точечно менять значения, не переписывать саму схему ради нового оформления.
 
-Upload optional JPEG, PNG or WebP photos for the hero and the three service cards. Images are re-encoded as JPEG in the browser (up to 200 KB for hero and 90 KB per service), with metadata removed. Service photos also decorate the relevant detail-page hero. The gallery is initially empty; no online image search, arbitrary URLs, SVG or executable input is accepted. Never upload confidential photo content: after submitting a review, images are stored as part of the repository and deployed on the review site. The user is responsible for usage rights.
+## Фирменные палитры (6)
 
-Drafts persist locally, and can be downloaded/imported as JSON. “Исходный стиль” sets the original default, not the last GitHub revision. “Загрузить версию проверки” replaces the local visual draft with the latest review settings. Text and appearance drafts are independent. The same existing admin session authorizes visual review writes; the server validates the exact schema and fixed target file assets/appearance.js in content-review, merges changes and detects conflicting fields. All settings require review before a production release. No GitHub credential is exposed to the browser, no API writes directly to main. Existing GitHub token expiration and Vercel scope are unchanged.
+Основа брендбука: #0071BC, #2995CC, #333333, #E1E1E1, белый и чёрный. Все варианты — оттенки и сочетания этих цветов; не вводить случайные акценты.
 
-Check contrast when reviewing palettes, layouts and uploaded photographs. A visual review may contain unreleased imagery and copy; the branch should not hold confidential assets. The public domain remains unchanged until a separate approved merge.
+| Ключ | Стиль | primary / cyan | dark |
+|---|---|---|---|
+| original | Фирменный синий | #0071BC / #2995CC | #08090A |
+| sapphire | Глубокий синий | #005589 / #2995CC | #061C2D |
+| graphite | Графит и серебро | #005589 / #8ABDD9 | #191919 |
+| ice | Ледяной голубой | #0071BC / #91C9E5 | #102B3A |
+| steel | Сине-серый металлик | #00669E / #70B3D8 | #18242C |
+| noir | Чёрный и голубой свет | #0071BC / #62B7E6 | #000000 |
+
+Остальные tokens (metal, card, light, depth) брать из spec. Исторические teal/violet/amber нормализуются в ice/graphite/steel. Выбор палитры не должен менять независимо выбранные варианты логотипов.
+
+## Контролы
+
+| Поле | Значения | Назначение |
+|---|---|---|
+| palette | 6 выше | Цветовая система |
+| logoFace | color, gradient, black, white | Центральный круг |
+| headerLogoFace | те же 4 | Логотип шапки |
+| menuLogoFace | те же 4 | Логотип раскрытого меню |
+| motion | normal, subtle, off | Выраженность анимаций |
+| spacing | compact, normal, spacious | Отступы |
+| corners | sharp, normal, soft | Радиусы |
+| heroLayout | split, reverse, center | Композиция первого экрана |
+| sectionOrder | перестановка services/plans/quote | Порядок секций; SLA остаётся внутри plans |
+| heroImage | пусто или JPEG data URI | Фото hero, максимум 200000 байт |
+| businessImage, equipmentImage, homeImage | пусто или JPEG data URI | Фото соответствующих услуг, каждое максимум 90000 байт |
+
+Пустые фото используют штатные WebP. Редактор уменьшает и перекодирует фото canvas в JPEG, не принимает SVG/произвольную ссылку в качестве data URI. Проверять качество, право использования и отсутствие лишних персональных данных. Не вставлять необработанные большие изображения в JSON. Default (не обязательно текущий выбор): original, color/gradient/white, normal motion/spacing/corners, split, services → plans → quote.
+
+## Как устроен дизайн
+
+- Базовая структура в site.css, визуальные эффекты в premium.css, окончательные logo/menu/glow и переходы в brand-experience.css. Все три влияют на результат.
+- Логотипы — оригинальные PNG-варианты; вертикальный white называется israbyte-brand-vertical.png, horizontal white — israbyte-brand-white.png. Остальные — суффиксы color, gradient, black. Не искажать геометрию знака.
+- Hero: полувыпуклый круг, мягкая синяя бегущая подсветка, орбиты, погружение при раскрытии меню; pointer parallax фона. Шапка тоже открывает меню, без лишней отдельной кнопки. Сохранять мягкий свет, не возвращать резкую рамку/квадрат после закрытия.
+- Светлые секции и CTA должны оставаться читабельными с фирменной полупрозрачной подложкой, без грубого контраста.
+- Языковые переходы и прокрутка связаны с site.js, brand-experience.css. Тестировать HE↔RU/EN и обратный ход; RU↔EN мягче. Уважать prefers-reduced-motion, motion off/subtle.
+- Для новой настройки расширять общую схему, нормализацию старых данных, редактор, клиент и тесты вместе. Не добавлять произвольные CSS/HTML/JS из черновика.
