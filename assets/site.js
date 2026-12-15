@@ -52,8 +52,105 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       return 'he';
     }
 
+    /* Keep the real page accessible and translated in one atomic update.
+       View Transitions move shared elements from their old to new physical
+       position, including inherited RTL direction. The fallback uses FLIP. */
+    let activeLanguageMotion=null,pendingLanguage=null;
+    const languageParts=[
+      ['.hero-home .hero-grid>div:first-child','ib-hero-copy',true],
+      ['.hero-home #brand-portal','ib-hero-logo',false],
+      ['.detail-hero-grid>div:first-child','ib-detail-copy',true],
+      ['.detail-hero-grid .detail-summary','ib-detail-card',true],
+      ['header .brand-trigger','ib-header-logo',false],
+      ['header .lang-switcher','ib-language-switch',true],
+      ['header #site-nav','ib-header-nav',true],
+      ['header .menu-toggle','ib-mobile-menu',true],
+      ['#services .service-section-intro .service-brand','ib-service-logo',false]
+    ];
+    function languageMotionDisabled(){
+      return document.hidden||document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    function visibleLanguageParts(){
+      return languageParts.flatMap(([selector,name,text])=>{
+        const el=document.querySelector(selector);if(!el)return [];
+        const rect=el.getBoundingClientRect();
+        return rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<innerHeight?[{el,name,text,rect}]:[];
+      });
+    }
+    function preserveLanguageViewport(){
+      const top=window.scrollY,header=document.querySelector('header')?.getBoundingClientRect().height||0;
+      if(top<100)return ()=>window.scrollTo({top:0,behavior:'instant'});
+      const sections=[...document.querySelectorAll('main>section')];
+      const section=sections.find(e=>{const r=e.getBoundingClientRect();return r.bottom>header+24&&r.top<innerHeight;});
+      if(!section)return ()=>{};
+      const before=section.getBoundingClientRect().top;
+      return ()=>{const delta=section.getBoundingClientRect().top-before;if(Math.abs(delta)>1)window.scrollTo({top:window.scrollY+delta,behavior:'instant'});};
+    }
+    function removeLanguageMotion(state){
+      if(!state)return;
+      for(const part of state.parts||[])part.el.style.removeProperty('view-transition-name');
+      document.documentElement.removeAttribute('data-language-motion');
+      document.documentElement.style.removeProperty('--language-motion-ms');
+    }
+    function stopLanguageMotion(){
+      pendingLanguage=null;
+      const state=activeLanguageMotion;if(!state)return;
+      state.cancelled=true;activeLanguageMotion=null;
+      state.transition?.skipTransition();
+      for(const a of state.animations||[])a.cancel();
+      removeLanguageMotion(state);
+    }
+    function finishLanguageMotion(state){
+      if(activeLanguageMotion!==state)return;
+      removeLanguageMotion(state);activeLanguageMotion=null;
+      const next=pendingLanguage;pendingLanguage=null;
+      if(next&&next!==document.documentElement.lang)switchLanguage(next);
+    }
+    function switchLanguage(lang,animate=true){
+      if(!translations[lang])lang='he';
+      const root=document.documentElement;
+      if(!animate||languageMotionDisabled()){
+        stopLanguageMotion();setLanguage(lang);return;
+      }
+      if(activeLanguageMotion){pendingLanguage=lang;return;}
+      if(lang===root.lang){setLanguage(lang);return;}
+      cancelAnchor();
+      const mirror=translations[lang].dir!==root.dir,subtle=root.dataset.motion==='subtle';
+      const duration=mirror?(subtle?340:650):(subtle?170:280);
+      const parts=visibleLanguageParts(),restore=preserveLanguageViewport();
+      const state={target:lang,parts,animations:[],transition:null,cancelled:false};
+      activeLanguageMotion=state;
+      root.dataset.languageMotion=mirror?'mirror':'translate';
+      root.style.setProperty('--language-motion-ms',duration+'ms');
+      const commit=()=>{if(!state.cancelled){setLanguage(lang);restore();}};
+      if(typeof document.startViewTransition==='function'){
+        for(const {el,name} of parts)el.style.setProperty('view-transition-name',name);
+        try{
+          state.transition=document.startViewTransition(commit);
+          // The update callback still executes if the visual transition is skipped.
+          state.transition.ready.catch(()=>{});
+          state.transition.finished.catch(()=>{if(!state.cancelled&&root.lang!==lang)commit();}).finally(()=>finishLanguageMotion(state));
+          return;
+        }catch(_){for(const {el} of parts)el.style.removeProperty('view-transition-name');}
+      }
+      // Older browsers: retain the same physical slide without relying on snapshots.
+      commit();
+      for(const {el,rect,text} of parts){
+        const next=el.getBoundingClientRect();
+        if(!next.width||!next.height||typeof el.animate!=='function')continue;
+        const x=rect.left-next.left,y=rect.top-next.top;
+        const fromX=mirror?x:0,fromY=mirror?y:0;
+        // For a stacked mobile hero, use a small lateral drift rather than change order.
+        const drift=mirror&&Math.abs(x)<8&&text?(root.dir==='rtl'?-18:18):0;
+        const frames=[{translate:(fromX+drift)+'px '+fromY+'px',opacity:text?.35:1},{translate:'0px 0px',opacity:1}];
+        state.animations.push(el.animate(frames,{duration,easing:'cubic-bezier(.22,.74,.18,1)',fill:'both'}));
+      }
+      Promise.allSettled(state.animations.map(a=>a.finished)).then(()=>{
+        for(const a of state.animations)a.cancel();finishLanguageMotion(state);
+      });
+    }
     document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+      btn.addEventListener('click', () => switchLanguage(btn.getAttribute('data-lang')));
     });
 
     setLanguage(detectInitialLanguage());
@@ -147,6 +244,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('israbyte:appearance',cancelAnchor);
 motionPreference.addEventListener?.('change',cancelAnchor);
+function syncLanguageMotion(){if(activeLanguageMotion&&languageMotionDisabled())switchLanguage(pendingLanguage||activeLanguageMotion.target,false);}
+motionPreference.addEventListener?.('change',syncLanguageMotion);
+document.addEventListener('israbyte:appearance',syncLanguageMotion);
+document.addEventListener('visibilitychange',syncLanguageMotion);
 
 if('IntersectionObserver' in window && !motionOff()){
   const revealObserver=new IntersectionObserver(entries=>{
@@ -205,6 +306,7 @@ if(ctx){
    It changes the in-memory dictionary, never a file or the production site. */
 if (editorPreview) {
   const allowedLanguages = ['he','ru','en'];
+  let previewHydrated=false;
   function validEditorDraft(draft) {
     return draft && allowedLanguages.every(lang => {
       const incoming=draft[lang], current=translations[lang];
@@ -218,7 +320,8 @@ if (editorPreview) {
     const {draft,lang}=event.data;
     if(!allowedLanguages.includes(lang)||!validEditorDraft(draft))return;
     for(const language of allowedLanguages) for(const key of Object.keys(translations[language])) if(key!=='dir') translations[language][key]=draft[language][key];
-    setLanguage(lang);
+    const animate=previewHydrated&&lang!==document.documentElement.lang;previewHydrated=true;
+    switchLanguage(lang,animate);
   });
   document.addEventListener('click',event=>{
     const link=event.target.closest?.('a[href]');
