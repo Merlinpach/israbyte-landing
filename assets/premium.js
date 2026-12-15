@@ -2,6 +2,8 @@
 'use strict';
 (() => {
   const root=document.documentElement;
+  root.classList.remove('premium-loading');
+  root.classList.add('premium-ready');
   const hero=document.querySelector('.hero');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
