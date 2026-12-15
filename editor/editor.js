@@ -1,10 +1,10 @@
 
 'use strict';
-/* Draft-only editor. All publication happens separately via GitHub review. */
+/* Local drafts, authenticated review submission. Production is never written directly. */
 const LANGS=['he','ru','en'];
-const baseline=JSON.parse(JSON.stringify(translations));
+let baseline=JSON.parse(JSON.stringify(translations));
 const clone=x=>JSON.parse(JSON.stringify(x));
-const storageKey='israbyte_editor_v1_draft';
+const storageKey='israbyte_editor_v2_draft';
 const schema='israbyte-content-draft-v1';
 
 function validateDraft(candidate,base,allowEmpty=false){
@@ -63,10 +63,10 @@ function fieldLabel(key){
 if(keys.some(k=>groupSpecs.filter(g=>g.test(k)).length!==1))throw new Error('Content grouping mismatch');
 
 let draft=clone(baseline), currentLang='ru',currentGroup='main',mode='desktop';
-let dirtyStorage=false;
+let dirtyStorage=false, adminState='checking', adminBusy=false;
 try{
  const raw=localStorage.getItem(storageKey);
- if(raw){const parsed=JSON.parse(raw);if(!validateDraft(parsed,baseline,true))draft=clone(parsed);}
+ if(raw){const parsed=JSON.parse(raw);if(!validateDraft(parsed?.base,baseline)&&!validateDraft(parsed?.draft,baseline,true)){baseline=clone(parsed.base);draft=clone(parsed.draft);}}
 }catch(_){}
 const by=id=>document.getElementById(id);
 const list=by('field-list'), categories=by('categories'),frame=by('preview-frame');
@@ -75,7 +75,7 @@ let previewTimer=0;
 function message(text,error=false){const e=by('action-status');e.textContent=text;e.classList.toggle('error',error);}
 function setStatus(text){by('save-status').textContent=text;}
 function saveDraft(){
- try{localStorage.setItem(storageKey,JSON.stringify(draft));dirtyStorage=false;setStatus('Черновик сохранён');}
+ try{localStorage.setItem(storageKey,JSON.stringify({base:baseline,draft}));dirtyStorage=false;setStatus('Черновик сохранён');}
  catch(_){dirtyStorage=true;setStatus('Хранилище недоступно · скачайте файл');}
 }
 function postPreview(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'editor:content',draft,lang:currentLang},location.origin);}
@@ -84,6 +84,7 @@ function updateSummary(){
  by('change-count').textContent=countChanges(draft,baseline);
  const issue=validateDraft(draft,baseline);
  ['export-json','export-js','copy-js'].forEach(id=>{by(id).disabled=!!issue;});
+ if(by('submit-review'))by('submit-review').disabled=adminState!=='authenticated'||adminBusy||!!issue||countChanges(draft,baseline)===0;
  if(issue){by('save-status').textContent='Есть незаполненные поля';}
  categories.querySelectorAll('button').forEach(button=>{
   const g=groupSpecs.find(x=>x.id===button.dataset.group);
@@ -171,3 +172,78 @@ by('expand-preview').addEventListener('click',()=>expandPreview());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandPreview(false);});
 if('ResizeObserver' in window)new ResizeObserver(sizePreview).observe(by('preview-canvas'));else window.addEventListener('resize',sizePreview);
 renderCategories();updateLang();renderFields();sizePreview();postPreview();
+
+
+const adminMsg=(text,error=false)=>{by('admin-message').textContent=text;by('admin-message').classList.toggle('error',error);};
+function updateAdmin(state){
+ adminState=state;
+ const names={checking:'Проверка подключения…',disabled:'Публикация ещё не подключена',locked:'Публикация защищена',authenticated:'Вход выполнен'};
+ const details={checking:'Проверяем доступ к серверу.',disabled:'Для отправки на GitHub требуется настройка ключа и токена на стороне Vercel. Локальный редактор работает.',locked:'Войдите с ключом администратора. Ключ не сохраняется в браузере.',authenticated:'Доступна отправка в content-review. Сайт israbyte.net остаётся без изменений.'};
+ by('admin-state').textContent=names[state]||names.disabled;
+ by('admin-detail').textContent=details[state]||details.disabled;
+ by('admin-login').hidden=state!=='locked';
+ by('admin-controls').hidden=state!=='authenticated';
+ by('admin-state').dataset.state=state;
+ for(const id of ['load-review','logout'])by(id).disabled=adminBusy;
+ by('admin-login').querySelector('button').disabled=adminBusy;
+ updateSummary();
+}
+async function adminRequest(body){
+ const resp=await fetch('/api/editor',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ const data=await resp.json();
+ if(resp.status===503){updateAdmin('disabled');throw Error(data.error||'Подключение ещё не настроено.');}
+ if(resp.status===401){updateAdmin('locked');throw Error(data.error||'Необходимо войти.');}
+ if(!resp.ok)throw Error(data.error||'Сервер не подтвердил операцию.');
+ return data;
+}
+async function adminCheck(){try{const data=await adminRequest();updateAdmin(data.state==='authenticated'?'authenticated':'locked');}catch(_){updateAdmin('disabled');}}
+function setBusy(flag){adminBusy=flag;list.inert=flag;by('reset').disabled=flag;by('import-file').disabled=flag;updateAdmin(adminState);}
+function acceptReviewContent(content){
+ const issue=validateDraft(content,baseline);if(issue)throw Error('Получена несовместимая версия.');
+ baseline=clone(content);draft=clone(content);saveDraft();renderFields();postPreview();
+}
+by('admin-login').addEventListener('submit',async e=>{
+ e.preventDefault();if(adminBusy)return;
+ const field=by('admin-key'),key=field.value.trim();field.value='';
+ if(!/^[a-fA-F0-9]{64}$/.test(key)){adminMsg('Введите 64-символьный ключ доступа.',true);return;}
+ setBusy(true);adminMsg('Проверяем ключ…');
+ try{await adminRequest({action:'login',key});updateAdmin('authenticated');adminMsg('Вход выполнен.');}
+ catch(err){adminMsg(err.message,true);}
+ finally{setBusy(false);}
+});
+by('logout').addEventListener('click',async()=>{
+ if(adminBusy)return;setBusy(true);
+ try{await adminRequest({action:'logout'});updateAdmin('locked');adminMsg('Вы вышли. Локальный черновик сохранён.');}
+ catch(err){adminMsg(err.message,true);}
+ finally{setBusy(false);}
+});
+by('load-review').addEventListener('click',async()=>{
+ if(adminBusy||adminState!=='authenticated')return;
+ if(countChanges(draft,baseline)&&!confirm('Заменить несохранённые правки версией из GitHub? Сначала можно скачать JSON.'))return;
+ setBusy(true);adminMsg('Получаем актуальный контент…');
+ try{const data=await adminRequest({action:'load'});acceptReviewContent(data.content);adminMsg('Версия проверки загружена.');message('Версия проверки загружена.');}
+ catch(err){adminMsg(err.message,true);}
+ finally{setBusy(false);}
+});
+by('submit-review').addEventListener('click',async()=>{
+ if(adminBusy||adminState!=='authenticated')return;
+ const issue=validateDraft(draft,baseline);if(issue){message(issue,true);return;}
+ const n=countChanges(draft,baseline);if(!n)return;
+ if(!confirm('Отправить '+n+' изменённых полей в ветку content-review? Основной сайт не изменится.'))return;
+ // Snapshot the data; prevent accidental loss of edits made during the request.
+ const submittedBase=clone(baseline),submitted=clone(draft);
+ setBusy(true);message('Отправляем изменения на проверку…');
+ try{
+  const result=await adminRequest({action:'submit',base:submittedBase,content:submitted});
+  const pending=clone(draft);
+  acceptReviewContent(result.content);
+  for(const l of LANGS)for(const k of keys)if(pending[l][k]!==submitted[l][k])draft[l][k]=pending[l][k];
+  saveDraft();renderFields();postPreview();
+  const target=by('review-result');target.hidden=false;target.replaceChildren();
+  target.append(document.createTextNode(result.changed?'Изменения записаны в тестовую ветку. ':'Эти изменения уже присутствуют в ветке проверки. '));
+  const link=document.createElement('a');link.target='_blank';link.rel='noopener noreferrer';link.textContent=result.commit?'Открыть коммит':'Открыть ветку проверки';link.href='https://github.com/Merlinpach/israbyte-landing/'+(/^[a-f0-9]{40}$/.test(result.commit||'')?'commit/'+result.commit:'tree/content-review');target.append(link);
+  message(result.changed?'Отправлено на проверку, не в production.':'Новых изменений в GitHub нет.');
+ }catch(err){message(err.message,true);}
+ finally{setBusy(false);}
+});
+updateAdmin('checking');adminCheck();

@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#070B12">
-  <title>Israbyte IT — Редактор сайта</title>
+  <title>Israbyte IT — Администрирование</title>
   <link rel="stylesheet" href="/editor/editor.css">
   <script src="/assets/content.js" defer></script><script src="/editor/editor.js" defer></script>
 </head>
@@ -16,7 +16,20 @@
     <button id="save" class="button primary" type="button">Сохранить черновик</button>
   </div>
 </header>
-<div class="notice"><strong>Тестовый редактор.</strong> Изменения сохраняются только в этом браузере. Они не меняют публичный сайт. Чтобы передать черновик на проверку, скачайте файл или скопируйте готовый контент.</div>
+<div class="notice"><strong>Тестовая административная панель.</strong> Черновики сохраняются в браузере. Отправка на сервер требует ключа доступа и записывает изменения только в ветку проверки <code>content-review</code>. Основной сайт не изменяется.</div>
+<section class="admin-access" aria-label="Доступ к публикации">
+  <div class="access-info"><strong id="admin-state">Проверка подключения…</strong><span id="admin-detail">Черновики доступны без входа. Для отправки на проверку требуется авторизация.</span></div>
+  <form id="admin-login" class="access-actions" hidden>
+    <label for="admin-key" class="sr-only">Ключ доступа администратора</label>
+    <input id="admin-key" type="password" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Ключ доступа администратора" required>
+    <button class="button primary" type="submit">Войти</button>
+  </form>
+  <div id="admin-controls" class="access-actions" hidden>
+    <button id="load-review" class="button" type="button">Загрузить версию проверки</button>
+    <button id="logout" class="button" type="button">Выйти</button>
+  </div>
+  <p class="access-message" id="admin-message" role="status" aria-live="polite"></p>
+</section>
 <div class="workspace">
   <aside class="sidebar" aria-label="Разделы редактора">
     <h2>Содержимое</h2>
@@ -38,7 +51,10 @@
     <div id="field-list" class="fields"></div>
     <div class="export-panel">
       <h2>Передача на публикацию</h2>
-      <p>Скачайте черновик и отправьте его на проверку. Или скопируйте подготовленный файл контента и вставьте в редактор GitHub (только тестовая ветка). Ничего не публикуется автоматически.</p>
+      <p>Черновик можно загрузить в ветку проверки GitHub после входа. Только изменённые поля будут перенесены; если в них уже есть изменения другого редактора, операция остановится. Публикация на основной домен требует отдельного просмотра и слияния.</p>
+      <div class="publish-row"><button type="button" class="button primary" id="submit-review" disabled>Отправить на проверку</button><a class="button" href="https://github.com/Merlinpach/israbyte-landing/tree/content-review" target="_blank" rel="noopener noreferrer">Ветка проверки</a></div>
+      <div id="review-result" class="review-result" hidden></div>
+      <p>Резервный способ: сохраните JSON или подготовленный файл контента.</p>
       <div class="export-actions">
         <button type="button" id="export-json" class="button primary">Скачать черновик (.json)</button>
         <button type="button" id="copy-js" class="button">Копировать контент</button>
@@ -65,5 +81,5 @@
     </div>
   </section>
 </div>
-<footer class="editor-footer">Israbyte IT · Тестовая среда · Черновики не содержат данных клиентов или учётных данных.</footer>
+<footer class="editor-footer">Israbyte IT · Тестовая среда · Ключ доступа не записывается в черновик.</footer>
 </body></html>

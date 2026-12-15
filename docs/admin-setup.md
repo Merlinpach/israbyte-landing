@@ -1,0 +1,17 @@
+# Administrative publishing (test environment only)
+
+- `admin-preview`: application and server function. The public website still deploys from `main`.
+- `content-review`: fixed destination for changes to `assets/content.js`. It starts from the same service-page/editor baseline. No API action merges a pull request or writes to `main`.
+- `editor-preview`: previous local-only editor, preserved.
+
+The editor remains usable for local drafts without authentication. The GitHub read/write controls only unlock after a server-side access-key check. The API refuses all operations unless both secrets are configured and Vercel's system variables identify the Preview deployment of admin-preview. It uses a 30-minute signed, HTTPS-only, HttpOnly, SameSite=Strict session cookie. Every POST requires a same-origin JSON request. The access key must be **32 cryptographically random bytes in hexadecimal** (64 characters), generated privately by the owner, not a memorable password. Neither key nor token belongs in the frontend, repository, localStorage, screenshots, or chat. Logout clears the browser cookie; rotate the key to revoke all sessions. Stateless cookie logout is not server-side revocation of already copied cookies; session lifetime is 30 minutes.
+
+## Activation (owner approval/manual credentials required)
+
+1. In GitHub, create a short-lived fine-grained personal access token under Merlinpach. Select only repository `israbyte-landing`, with repository Contents: Read and write (Metadata read is implicit); do not grant Workflows or other repository access. GitHub does **not** scope this token to one branch; the server constrains use to the review branch, so a leaked token could still write elsewhere in this repository according to branch rules. Prefer branch protections where available, and revoke/rotate the token when no longer needed.
+2. On Vercel, configure two server-side environment variables, both restricted to **Preview / specific branch admin-preview**: `ISRABYTE_ADMIN_KEY` (64 hexadecimal characters) and `ISRABYTE_GITHUB_TOKEN` (fine-grained GitHub token). Mark sensitive where the dashboard permits. Ensure system environment variables `VERCEL_ENV` and `VERCEL_GIT_COMMIT_REF` are available. Never apply these values to Production or to every Preview. Do not use a public prefix.
+3. Redeploy admin-preview. Confirm the API status changes from disabled to locked, then enter the access key only in that deployment's editor. Consider Vercel Authentication (Standard Protection), which adds the existing Vercel login to previews without locking the production domain. Check existing preview access requirements before changing that project-wide setting.
+4. Verify a reversible test change goes to content-review, then revert the test using a new commit. The server merges changed fields against current review content, refuses conflicting edits, and uses GitHub's file SHA for optimistic concurrency.
+5. Before any production release, review the preview and ensure static Hebrew text and SEO metadata match published content; no fallback/metadata synchronization is automatic in this version. Then review and merge the intended changes separately in GitHub. Do not merge this access-key prototype into main.
+
+No actual authorization token or access key is included in the code. Local verification uses mock GitHub responses; a real authenticated commit cannot be verified until the owner configures the secrets and login.

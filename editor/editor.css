@@ -13,3 +13,15 @@
 @media(max-width:600px){.workspace{display:flex;flex-direction:column}.sidebar,.edit-area,.preview-panel{width:100%}.sidebar{border-right:0;border-bottom:1px solid var(--border);padding:14px 12px}.categories{display:flex;overflow-x:auto}.category-btn{flex:none}.side-bottom{display:none}.edit-area{padding:20px 14px}.topbar{align-items:flex-start}.top-actions{flex-direction:column;align-items:end;gap:5px}.preview-panel{height:650px;min-height:0}.preview-toolbar{align-items:center}.editor-footer{padding:12px}}
 
 .preview-canvas{position:relative;align-items:flex-start;overflow:hidden;min-width:0}.preview-viewport{position:relative;overflow:hidden;flex:none;background:#fff;border-radius:8px}.preview-viewport iframe,.preview-canvas.mobile .preview-viewport iframe{position:absolute;left:0;top:0;max-width:none;border:0;border-radius:0;transform-origin:top left}.preview-canvas.mobile .preview-viewport{border-radius:16px;border:2px solid #34475d}.preview-panel.expanded{position:fixed;z-index:100;inset:14px;height:auto;border:1px solid #38536F;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.78);min-height:0}.preview-panel.expanded .preview-toolbar span{display:block}
+
+
+[hidden]{display:none!important}
+.admin-access{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:15px 25px;background:#0C1625;border-bottom:1px solid var(--border)}
+.access-info{display:grid;gap:3px;flex:1;min-width:200px}
+.access-info strong{font-size:15px}.access-info span{color:var(--muted);font-size:12px}
+#admin-state[data-state="authenticated"]{color:var(--green)}#admin-state[data-state="locked"]{color:#93C5FD}#admin-state[data-state="disabled"]{color:#FBBF24}
+.access-actions,.publish-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.access-actions input{min-width:220px;max-width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;background:#070B12;color:var(--text)}
+.access-message{flex-basis:100%;font-size:12px;margin:0;color:var(--muted)}.access-message:empty{display:none}.access-message.error{color:#FCA5A5}
+.publish-row{margin:14px 0}.review-result{border:1px solid #245437;background:#0C201B;border-radius:9px;padding:12px;color:#BBF7D0}.review-result a{color:#7DD3FC}
+@media(max-width:600px){.admin-access{padding:12px 15px}.access-actions{width:100%}.access-actions input{min-width:0;flex:1}}
