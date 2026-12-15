@@ -78,7 +78,7 @@ function saveDraft(){
  try{localStorage.setItem(storageKey,JSON.stringify({base:baseline,draft}));dirtyStorage=false;setStatus('Черновик сохранён');}
  catch(_){dirtyStorage=true;setStatus('Хранилище недоступно · скачайте файл');}
 }
-function postPreview(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'editor:content',draft,lang:currentLang},location.origin);}
+function postPreview(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'editor:content',draft,lang:currentLang},location.origin);document.dispatchEvent(new Event('editor:preview'));}
 function queuePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(postPreview,110);}
 function updateSummary(){
  by('change-count').textContent=countChanges(draft,baseline);
@@ -96,7 +96,7 @@ function renderCategories(){
  categories.replaceChildren();
  for(const g of groupSpecs){
   const button=document.createElement('button');button.type='button';button.className='category-btn';button.dataset.group=g.id;button.setAttribute('aria-current',String(g.id===currentGroup));button.append(document.createTextNode(g.title));const badge=document.createElement('small');button.append(badge);
-  button.addEventListener('click',()=>{currentGroup=g.id;search.value='';renderCategories();renderFields();});categories.append(button);
+  button.addEventListener('click',()=>{document.getElementById('content-editor').hidden=false;document.getElementById('appearance-editor').hidden=true;document.getElementById('appearance-mode').setAttribute('aria-current','false');currentGroup=g.id;search.value='';renderCategories();renderFields();});categories.append(button);
  }
 }
 function renderFields(){
@@ -187,6 +187,7 @@ function updateAdmin(state){
  for(const id of ['load-review','logout'])by(id).disabled=adminBusy;
  by('admin-login').querySelector('button').disabled=adminBusy;
  updateSummary();
+ document.dispatchEvent(new Event('editor:admin'));
 }
 async function adminRequest(body){
  const resp=await fetch('/api/editor',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
@@ -247,3 +248,4 @@ by('submit-review').addEventListener('click',async()=>{
  finally{setBusy(false);}
 });
 updateAdmin('checking');adminCheck();
+

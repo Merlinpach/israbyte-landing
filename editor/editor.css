@@ -25,3 +25,26 @@
 .access-message{flex-basis:100%;font-size:12px;margin:0;color:var(--muted)}.access-message:empty{display:none}.access-message.error{color:#FCA5A5}
 .publish-row{margin:14px 0}.review-result{border:1px solid #245437;background:#0C201B;border-radius:9px;padding:12px;color:#BBF7D0}.review-result a{color:#7DD3FC}
 @media(max-width:600px){.admin-access{padding:12px 15px}.access-actions{width:100%}.access-actions input{min-width:0;flex:1}}
+
+
+#appearance-mode{margin-inline:0}
+.appearance-card{border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0;background:var(--panel)}
+.appearance-card h2{font-size:16px;font-weight:700;margin:0 0 12px;color:var(--text)}
+.appearance-card>p{color:var(--muted);font-size:13px;margin:0 0 14px}
+.palette-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.palette-option{display:flex;flex-direction:column;text-align:start;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#070B12;color:var(--text);cursor:pointer;font-size:12px;min-width:0}
+.palette-option[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.palette-swatches{display:flex;height:25px;border-radius:5px;overflow:hidden;width:100%}
+.palette-swatches span{flex:1}
+.appearance-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.appearance-controls label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.appearance-controls select{min-width:0;width:100%;background:#070B12;border:1px solid var(--border);border-radius:8px;padding:9px;color:var(--text)}
+.section-order,.photo-controls{display:grid;gap:8px}
+.order-row,.photo-row{display:flex;align-items:center;gap:8px;padding:9px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+.order-row>span{flex:1;font-weight:600}
+.order-row .button,.photo-actions .button{font-size:12px;padding:7px 9px}
+.photo-thumb{flex:none;width:85px;aspect-ratio:16/10;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--panel);display:grid;place-items:center;color:var(--muted);font-size:11px}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-info{display:grid;gap:6px;min-width:0;flex:1}.photo-info strong{font-size:13px}.photo-actions{display:flex;gap:6px;flex-wrap:wrap}
+.appearance-publish .action-status{margin:12px 0}
+@media(max-width:500px){.appearance-controls{grid-template-columns:1fr}.appearance-card{padding:13px}.order-row .button{padding:6px}.photo-thumb{width:65px}}

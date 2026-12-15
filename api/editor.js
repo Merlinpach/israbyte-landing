@@ -1,14 +1,16 @@
 'use strict';
 const crypto = require('node:crypto');
+const appearance = require('../assets/appearance-spec.js');
 const KEYS = ["dir","title","nav_services","nav_plans","nav_sla","nav_contact","hero_badge","hero_title_1","hero_title_2","hero_desc","hero_btn_plans","card_title","card_status","m1_label","m1_val","m2_label","m2_val","m3_label","m3_val","m4_label","m4_val","srv_kicker","srv_title","srv_subtitle","s1_title","s1_desc","s1_li1","s1_li2","s1_li3","s1_li4","s2_title","s2_desc","s2_li1","s2_li2","s2_li3","s2_li4","s3_title","s3_desc","s3_li1","s3_li2","s3_li3","s3_li4","pln_kicker","pln_title","pln_subtitle","p1_tag","p1_title","p1_desc","p1_li1","p1_li2","p1_li3","p1_li4","p2_tag","p2_title","p2_desc","p2_li1","p2_li2","p2_li3","p2_li4","p3_tag","p3_title","p3_desc","p3_li1","p3_li2","p3_li3","p3_li4","sla1_t","sla1_d","sla2_t","sla2_d","sla3_t","sla3_d","sla4_t","sla4_d","cta_title","cta_desc","ft_slogan","ft_reg","menu","service_cta","quote_title","quote_desc","quote_privacy","quote_service","quote_choose","quote_details","quote_placeholder","quote_send","quote_greeting","quote_subject","quote_message","more","home","included","process","step1","step1_desc","step2","step2_desc","step3","step3_desc","faq","other","request","back","bq1","ba1","bq2","ba2","eq1","ea1","eq2","ea2","hq1","ha1","hq2","ha2"];
 const REPO = 'Merlinpach/israbyte-landing';
 const BRANCH = 'content-review';
 const FILE = 'assets/content.js';
+const APPEARANCE_FILE = 'assets/appearance.js';
 const LANGS = ['he','ru','en'];
 const COOKIE = '__Host-israbyte_admin';
 const TTL = 1800;
 const PREFIX = '/* Israbyte content dictionary – excluded from interaction logic. */\nconst translations = ';
-const MAX_BODY = 750000;
+const MAX_BODY = 1500000;
 
 function config(){
  const key=process.env.ISRABYTE_ADMIN_KEY, token=process.env.ISRABYTE_GITHUB_TOKEN;
@@ -77,10 +79,10 @@ async function github(token,method,path,body){
  if(!response.ok){const e=Error('github');e.status=response.status;throw e;}
  return await response.json();
 }
-async function getReview(token){
- const f=await github(token,'GET','contents/'+FILE+'?ref='+BRANCH);
+async function getReview(token,file=FILE,parse=parseContent){
+ const f=await github(token,'GET','contents/'+file+'?ref='+BRANCH);
  if(f.type!=='file'||f.encoding!=='base64'||typeof f.sha!=='string'||typeof f.content!=='string')throw Error('format');
- return {sha:f.sha,content:parseContent(Buffer.from(f.content,'base64').toString('utf8'))};
+ return {sha:f.sha,content:parse(Buffer.from(f.content,'base64').toString('utf8'))};
 }
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data));}
 function bodyOf(req){
@@ -107,6 +109,19 @@ async function handler(req,res){
  if(b.action==='logout'){setCookie(res,'',0);return send(res,200,{state:'locked'});}
  if(!signedIn)return send(res,401,{error:'Войдите в редактор.'});
  try{
+  if(b.action==='load-appearance'){
+   const current=await getReview(cfg.token,APPEARANCE_FILE,appearance.parse);return send(res,200,{appearance:current.content,sha:current.sha});
+  }
+  if(b.action==='submit-appearance'){
+   if(!appearance.validate(b.base)||!appearance.validate(b.appearance))return send(res,400,{error:'Оформление не прошло проверку.'});
+   const current=await getReview(cfg.token,APPEARANCE_FILE,appearance.parse);
+   const {next,conflicts,changed}=appearance.merge(b.base,b.appearance,current.content);
+   if(conflicts.length)return send(res,409,{error:'Есть конфликт оформления. Загрузите версию проверки: '+conflicts.join(', ')});
+   if(!changed)return send(res,200,{changed:0,appearance:current.content});
+   const saved=await github(cfg.token,'PUT','contents/'+APPEARANCE_FILE,{message:'Review site appearance from Israbyte editor',content:Buffer.from(appearance.serialize(next),'utf8').toString('base64'),sha:current.sha,branch:BRANCH});
+   const commit=saved.commit?.sha;if(typeof commit!=='string'||!/^\w{40}$/.test(commit))throw Error('response');
+   return send(res,200,{changed,appearance:next,commit});
+  }
   if(b.action==='load'){const current=await getReview(cfg.token);return send(res,200,{content:current.content,sha:current.sha});}
   if(b.action!=='submit'||!validateContent(b.base)||!validateContent(b.content))return send(res,400,{error:'Черновик не прошёл проверку.'});
   const current=await getReview(cfg.token),{next,conflicts,changed}=merge(b.base,b.content,current.content);
@@ -122,3 +137,4 @@ async function handler(req,res){
  }
 }
 module.exports=handler;
+

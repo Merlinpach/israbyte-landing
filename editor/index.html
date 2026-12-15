@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070B12">
   <title>Israbyte IT — Администрирование</title>
   <link rel="stylesheet" href="/editor/editor.css">
-  <script src="/assets/content.js" defer></script><script src="/editor/editor.js" defer></script>
+  <script src="/assets/content.js" defer></script><script src="/assets/appearance-spec.js" defer></script><script src="/assets/appearance.js" defer></script><script src="/editor/editor.js" defer></script><script src="/editor/appearance-editor.js" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -34,12 +34,14 @@
   <aside class="sidebar" aria-label="Разделы редактора">
     <h2>Содержимое</h2>
     <div id="categories" class="categories"></div>
+    <h2>Дизайн</h2><button id="appearance-mode" class="category-btn" type="button" aria-current="false">Оформление сайта <small id="appearance-count"></small></button>
     <div class="side-bottom">
       <div class="counter"><strong id="change-count">0</strong><span>изменённых полей</span></div>
       <button id="reset" class="button danger" type="button">Сбросить черновик</button>
     </div>
   </aside>
   <main class="edit-area">
+    <div id="content-editor">
     <div class="edit-header">
       <div><h1 id="category-title">Главная страница</h1><p id="category-description">Измените текст и посмотрите результат справа.</p></div>
       <div role="group" aria-label="Язык редактирования" class="langs">
@@ -65,6 +67,27 @@
       </div>
       <p id="action-status" role="status" aria-live="polite" class="action-status"></p>
     </div>
+    </div>
+    <div id="appearance-editor" hidden>
+      <div class="edit-header"><div><h1>Оформление сайта</h1><p>Изменения сразу отображаются справа. Исходный стиль можно восстановить.</p></div></div>
+      <section class="appearance-card"><h2>Цветовая схема</h2><div id="palette-options" class="palette-options" role="group" aria-label="Цветовая схема"></div></section>
+      <section class="appearance-card"><h2>Композиция</h2>
+        <div class="appearance-controls">
+          <label>Первый экран<select id="hero-layout"><option value="split">Текст и карточка</option><option value="reverse">Карточка и текст</option><option value="center">По центру</option></select></label>
+          <label>Расстояния<select id="spacing"><option value="compact">Компактные</option><option value="normal">Стандартные</option><option value="spacious">Свободные</option></select></label>
+          <label>Скругления<select id="corners"><option value="sharp">Строгие</option><option value="normal">Стандартные</option><option value="soft">Мягкие</option></select></label>
+          <label>Анимации<select id="motion"><option value="normal">Обычные</option><option value="subtle">Мягкие</option><option value="off">Выключить</option></select></label>
+        </div>
+      </section>
+      <section class="appearance-card"><h2>Порядок разделов главной</h2><p>Первый экран и контакты остаются на своих местах. SLA перемещается вместе с тарифами.</p><div id="section-order" class="section-order"></div></section>
+      <section class="appearance-card"><h2>Изображения</h2><p>Выберите свои фотографии JPEG, PNG или WebP. Они будут сжаты до JPEG; исходный файл не сохраняется и метаданные не переносятся.</p><div id="photo-controls" class="photo-controls"></div></section>
+      <section class="appearance-card appearance-publish"><h2>Передача оформления на проверку</h2><p>Только настройки оформления, без изменения текстов и без публикации на основном домене.</p>
+        <div class="publish-row"><button id="submit-appearance" type="button" class="button primary" disabled>Отправить оформление</button><button id="load-appearance" type="button" class="button" disabled>Загрузить версию проверки</button></div>
+        <div class="export-actions"><button id="reset-appearance" type="button" class="button danger">Исходный стиль</button><button id="export-appearance" type="button" class="button">Скачать JSON</button><label class="button file-button" for="import-appearance">Импорт JSON</label><input type="file" id="import-appearance" accept=".json,application/json" hidden></div>
+        <p id="appearance-status" class="action-status" role="status" aria-live="polite"></p>
+        <div id="appearance-result" class="review-result" hidden></div>
+      </section>
+    </div>
   </main>
   <section class="preview-panel" aria-label="Предпросмотр сайта">
     <div class="preview-toolbar">
@@ -83,3 +106,4 @@
 </div>
 <footer class="editor-footer">Israbyte IT · Тестовая среда · Ключ доступа не записывается в черновик.</footer>
 </body></html>
+
