@@ -759,3 +759,36 @@ html[dir="rtl"] .service-link::after { content:"←"; }
 .related-card p{margin-bottom:20px}
 @media(max-width:960px){.detail-hero{padding:54px 0 64px}.detail-hero-grid,.faq-grid,.related-grid{grid-template-columns:1fr;gap:28px}}
 @media(max-width:520px){.detail-hero h1{font-size:34px}.detail-summary,.step-card,.related-card{padding:22px}.service-actions .service-link{font-size:14px}}
+
+
+/* Appearance settings: normal/original defaults match the approved visual design. */
+html:not([data-palette="original"])[data-palette] header{background:color-mix(in srgb,var(--bg-dark) 90%,transparent)}
+html:not([data-palette="original"])[data-palette] .hero{background:radial-gradient(ellipse at 76% 12%,color-mix(in srgb,var(--blue-primary) 34%,var(--bg-dark)),transparent 54%),linear-gradient(160deg,var(--bg-dark),var(--bg-metallic))}
+html:not([data-palette="original"])[data-palette] .hero-card,
+html:not([data-palette="original"])[data-palette] .detail-summary{background:linear-gradient(160deg,var(--bg-card),var(--bg-dark))}
+html:not([data-palette="original"])[data-palette] .hero-card::before{background:linear-gradient(90deg,transparent,var(--blue-primary),var(--blue-cyan),transparent)}
+html:not([data-palette="original"])[data-palette] .icon-box{background:color-mix(in srgb,var(--blue-primary) 12%,white)}
+html:not([data-palette="original"])[data-palette] .service-details,
+html:not([data-palette="original"])[data-palette] .step-num{color:var(--blue-primary)}
+html:not([data-palette="original"])[data-palette] .plan-card.featured{background:linear-gradient(180deg,color-mix(in srgb,var(--blue-primary) 16%,var(--bg-card)),var(--bg-card))}
+.hero-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;pointer-events:none}
+.hero[data-photo="yes"]{background:var(--bg-dark)}
+.hero[data-photo="yes"]::before{opacity:.06}
+.hero[data-photo="yes"] .network-canvas{opacity:.28}
+.hero[data-photo="yes"] p{color:#D5DFED}
+.service-photo{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin:0 0 22px;flex:none}
+html[data-corners="sharp"] :is(.hero-card,.service-card,.plan-card,.quote-form,.detail-summary,.step-card,.related-card,.service-photo){border-radius:5px}
+html[data-corners="soft"] :is(.hero-card,.service-card,.plan-card,.quote-form,.detail-summary,.step-card,.related-card){border-radius:30px}
+html[data-spacing="compact"] main>section{padding-block:clamp(35px,5vw,60px)}
+html[data-spacing="spacious"] main>section{padding-block:clamp(76px,10vw,132px)}
+html[data-hero-layout="center"] .hero-grid{grid-template-columns:minmax(0,880px);justify-content:center;text-align:center;gap:30px}
+html[data-hero-layout="center"] .hero-grid>div:first-of-type p{margin-inline:auto}
+html[data-hero-layout="center"] .hero-grid .cta-group{justify-content:center}
+html[data-hero-layout="center"] .hero-card{text-align:start;width:min(100%,700px);margin-inline:auto}
+@media(min-width:961px){html[data-hero-layout="reverse"] .hero-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}html[data-hero-layout="reverse"] .hero-grid .hero-card{grid-area:1/1}html[data-hero-layout="reverse"] .hero-grid>div:first-of-type{grid-area:1/2}}
+html[data-motion="subtle"] .network-canvas{opacity:.3}
+html[data-motion="off"]{scroll-behavior:auto}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
+html[data-motion="off"] .reveal-wait{opacity:1;translate:none}
+html[data-motion="off"] .network-canvas{display:none}
+html[data-motion="off"] :is(.btn,.service-card,.plan-card,.icon-box,.related-card):hover{transform:none}
