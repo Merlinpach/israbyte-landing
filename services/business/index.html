@@ -12,15 +12,27 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script>document.documentElement.classList.add('premium-loading');setTimeout(()=>document.documentElement.classList.remove('premium-loading'),1500);</script>
   <link rel="stylesheet" href="/assets/premium.css">
+  <link rel="stylesheet" href="/assets/brand-experience.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
   <link rel="canonical" href="https://israbyte.net/services/business/">
 </head>
 <body data-service-page="s1">
   <header>
     <div class="container nav-wrap">
-      <a href="/" class="brand">
-        <img class="brand-logo" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
-      </a>
+      <details class="brand-disclosure" data-brand-disclosure>
+        <summary class="brand brand-trigger">
+          <img class="brand-logo" src="/assets/israbyte-brand-white.png" alt="Israbyte IT" width="376" height="80">
+          <span class="brand-chevron" aria-hidden="true"></span>
+        </summary>
+        <nav class="brand-menu" aria-label="Israbyte IT">
+            <a href="/"><span data-i18n="home">דף הבית</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/business/"><span data-i18n="s1_title">תמיכת IT לעסקים (B2B)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/equipment/"><span data-i18n="s2_title">אספקה והרכבת מחשבים וציוד</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/services/home/"><span data-i18n="s3_title">שירות ללקוחות פרטיים (B2C)</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/#plans"><span data-i18n="nav_plans">מסלולי שירות</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+            <a href="/#contact"><span data-i18n="nav_contact">יצירת קשר</span><span class="brand-menu-arrow" aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
 
       <nav class="nav-links" id="site-nav" aria-label="Main navigation">
         <a href="/#services" data-i18n="nav_services">שירותים</a>
@@ -117,5 +129,6 @@
   <script src="/assets/site-appearance.js" defer></script>
   <script src="/assets/site.js" defer></script>
   <script src="/assets/premium.js" defer></script>
+  <script src="/assets/brand-experience.js" defer></script>
 </body>
 </html>
