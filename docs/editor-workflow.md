@@ -1,9 +1,21 @@
-# Editor preview (no privileged backend)
+# Работа с редактором — инструкция владельца
 
-The editor is isolated in the `editor-preview` branch. It has no login, credentials, database, connection to the GitHub write API, or automatic deployment ability. It is a local draft tool, not a production admin endpoint.
+[Открыть редактор](https://israbyte-landing-git-admin-preview-israbyte-projects-09633688.vercel.app/editor/) · [Проверить версию](https://israbyte-landing-git-content-review-israbyte-projects-09633688.vercel.app/)
 
-- Select HE/RU/EN and the content category. All text keys except language direction are editable.
-- Draft changes persist in localStorage on this preview origin; the editor iframe receives a validated dictionary via same-origin postMessage. External links and form sending are disabled in the iframe.
-- Download the JSON draft, or export/copy the generated `assets/content.js`. The GitHub link points to the **design-preview** branch and only opens the existing authenticated GitHub editor. No automatic commit or publishing.
-- Validated drafts may be provided to the assistant to synchronize static Hebrew fallbacks, metadata, and source files before committing. The direct content.js export updates runtime translated content only; static Hebrew and SEO metadata should be synchronized during review.
-- A separate authorization review is required before connecting a real administrative backend to repository writes. Do not store passwords, PATs, GitHub App private keys or customer details in localStorage or frontend JavaScript.
+1. Войти в защищённый Vercel Preview своей учётной записью. Для записи на GitHub — разблокировать административные функции своим индивидуальным ключом непосредственно в редакторе.
+2. Перед изменениями загрузить актуальную версию проверки (если есть несохранённые изменения, сначала экспортировать их). Локальный черновик и опубликованное состояние могут отличаться.
+3. Для текста выбрать категорию и язык. Проверить все языки HE/RU/EN; общие контакты меняются одновременно в трёх языках. SLA, статус, реквизиты и подписи искать в соответствующих группах или по ключу. Не вводить HTML и рекламные обещания без подтверждения.
+4. Для дизайна перейти в «Оформление сайта»; [все параметры](appearance-workflow.md). Можно менять оформление независимо от текста.
+5. Проверить iframe на desktop/mobile и на каждой затронутой странице. Для локального черновика работают сохранение, импорт/экспорт JSON; экспорт JS подходит для ручного коммита. Сохранение в браузере не равно публикации.
+6. Отправить готовые изменения **на проверку** отдельно для текста и оформления. API отправляет только соответствующий файл в content-review. Если другой редактор изменил то же поле, запрос отклоняется как конфликт: не перезаписывать вслепую, экспортировать черновик, загрузить актуальную версию и повторно согласовать значения.
+7. Открыть актуальный Vercel Preview, убедиться, что deploy Ready, проверить изменённые страницы, создать/проверить PR content-review → main. Только утверждённый merge обновляет production. Проверить SEO/статический иврит и общие контакты дополнительно.
+8. Выйти из админского режима после завершения. Ключ не хранить в чате, Git, браузерных заметках или черновиках.
+
+## Файлы и форматы
+
+- Текст: `assets/content.js`; JSON редактора (schema + content), локальный ключ `israbyte_editor_v2_draft`.
+- Оформление: `assets/appearance.js`; JSON `israbyte-appearance-v1`, локальный ключ `israbyte_appearance_draft_v1`.
+- Черновики привязаны к браузеру и origin. Экспортировать их перед сменой устройства, очисткой браузера или переустановкой. Не переносить чужие cookies.
+- Если ручная ссылка экспорта ведёт на старую ветку, использовать [content-review](https://github.com/Merlinpach/israbyte-landing/tree/content-review/assets) и проверять имя файла. Исторические design-preview/editor-preview не являются текущим маршрутом публикации.
+
+Для разработчика: редактор находится только на admin-preview, файлы editor/editor.js, editor/appearance-editor.js, editor/index.html, editor/editor.css. Общие данные и их схема должны соответствовать публичной версии. Привилегированный API описан в [admin-setup.md](admin-setup.md).

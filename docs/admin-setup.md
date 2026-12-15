@@ -1,17 +1,33 @@
-# Administrative publishing (test environment only)
+# Админский контур
 
-- `admin-preview`: application and server function. The public website still deploys from `main`.
-- `content-review`: fixed destination for changes to `assets/content.js`. It starts from the same service-page/editor baseline. No API action merges a pull request or writes to `main`.
-- `editor-preview`: previous local-only editor, preserved.
+Код только в admin-preview: [editor/](https://github.com/Merlinpach/israbyte-landing/tree/admin-preview/editor), [api/editor.js](https://github.com/Merlinpach/israbyte-landing/blob/admin-preview/api/editor.js). Публичный репозиторий: исходники могут быть видны, секреты — никогда. Production не должен содержать этих маршрутов. Возможность редактирования определяется сервером, не скрытой кнопкой.
 
-The editor remains usable for local drafts without authentication. The GitHub read/write controls only unlock after a server-side access-key check. The API refuses all operations unless both secrets are configured and Vercel's system variables identify the Preview deployment of admin-preview. It uses a 30-minute signed, HTTPS-only, HttpOnly, SameSite=Strict session cookie. Every POST requires a same-origin JSON request. The access key must be **32 cryptographically random bytes in hexadecimal** (64 characters), generated privately by the owner, not a memorable password. Neither key nor token belongs in the frontend, repository, localStorage, screenshots, or chat. Logout clears the browser cookie; rotate the key to revoke all sessions. Stateless cookie logout is not server-side revocation of already copied cookies; session lifetime is 30 minutes.
+## Реализация
 
-## Activation (owner approval/manual credentials required)
+| Уровень | Механизм |
+|---|---|
+| Сеть | Vercel Authentication (Standard Protection) на Preview; production открыт |
+| API config | Работает только VERCEL_ENV=preview и VERCEL_GIT_COMMIT_REF=admin-preview, оба секрета должны быть корректны; иначе fail closed 503 |
+| Сессия | Подписанная HMAC cookie __Host-israbyte_admin; 1800 секунд, Secure, HttpOnly, SameSite=Strict, Path=/; сравнение timing-safe |
+| POST | JSON, same-origin/Host и проверки Sec-Fetch-Site; лимит тела 1500000 байт |
+| Запись | Только Merlinpach/israbyte-landing, content-review, assets/content.js или assets/appearance.js |
+| Данные | Проверка точного формата/схемы, языков, общих контактов, допустимой длины, фото и порядка секций |
+| Конкуренция | Трёхстороннее сравнение baseline/draft/current, конфликт 409, SHA файла GitHub для optimistic concurrency |
+| Выход | Удаление cookie в браузере. Уже скопированная cookie может быть валидна до срока; смена ключа отзывает все сессии |
 
-1. In GitHub, create a short-lived fine-grained personal access token under Merlinpach. Select only repository `israbyte-landing`, with repository Contents: Read and write (Metadata read is implicit); do not grant Workflows or other repository access. GitHub does **not** scope this token to one branch; the server constrains use to the review branch, so a leaked token could still write elsewhere in this repository according to branch rules. Prefer branch protections where available, and revoke/rotate the token when no longer needed.
-2. On Vercel, configure two server-side environment variables, both restricted to **Preview / specific branch admin-preview**: `ISRABYTE_ADMIN_KEY` (64 hexadecimal characters) and `ISRABYTE_GITHUB_TOKEN` (fine-grained GitHub token). Mark sensitive where the dashboard permits. Ensure system environment variables `VERCEL_ENV` and `VERCEL_GIT_COMMIT_REF` are available. Never apply these values to Production or to every Preview. Do not use a public prefix.
-3. Redeploy admin-preview. Confirm the API status changes from disabled to locked, then enter the access key only in that deployment's editor. Consider Vercel Authentication (Standard Protection), which adds the existing Vercel login to previews without locking the production domain. Check existing preview access requirements before changing that project-wide setting.
-4. Verify a reversible test change goes to content-review, then revert the test using a new commit. The server merges changed fields against current review content, refuses conflicting edits, and uses GitHub's file SHA for optimistic concurrency.
-5. Before any production release, review the preview and ensure static Hebrew text and SEO metadata match published content; no fallback/metadata synchronization is automatic in this version. Then review and merge the intended changes separately in GitHub. Do not merge this access-key prototype into main.
+GET сообщает состояние авторизации. POST actions: login, logout, load, submit, load-appearance, submit-appearance. API не принимает произвольный путь или ветку, не мержит PR и не публикует в main. Токен GitHub остаётся на сервере. Имена действий и коды ошибок сверять с исходником при изменениях. Никаких внешних БД.
 
-No actual authorization token or access key is included in the code. Local verification uses mock GitHub responses; a real authenticated commit cannot be verified until the owner configures the secrets and login.
+## Конфигурация / восстановление — только владелец
+
+- Два именных server-side environment variables в Vercel только Preview конкретной ветки admin-preview: ISRABYTE_ADMIN_KEY (32 случайных криптографических байта, 64 hex-символа), ISRABYTE_GITHUB_TOKEN (fine-grained PAT). Никаких значений в этом документе. Отдельно убедиться, что стандартные системные переменные VERCEL доступны.
+- PAT: только репозиторий israbyte-landing, Contents Read and write, Metadata read; ограниченный срок жизни, минимум разрешений. GitHub не ограничивает такой PAT одной веткой: сервер фиксирует путь/ветку, а правила main защищают production. В случае компрометации сразу отозвать PAT.
+- Секреты помечать sensitive, где возможно; не использовать публичные префиксы или scope Production/все Preview.
+- При обновлении ключа/токена redeploy admin-preview, проверить locked → authenticated и безопасное действие load. Не проводить тестовую запись на production. При необходимости согласованный обратимый тест в review, затем отдельный коммит отмены.
+- Не отключать Vercel Authentication или CSP для устранения ошибки iframe. Проверять scope, текущую ветку, cookie, Origin, статус deploy и GitHub permissions.
+- При подозрении на утечку: отозвать/заменить секреты, проверить GitHub audit/историю коммитов и Vercel logs, redeploy, проверить main и review; не публиковать непроверенную ветку.
+
+## Контракты реализации и тесты
+
+editor.js — текстовый редактор, черновики, preview iframe, вход/API; appearance-editor.js — выбор вариантов, фото, сортировка, отдельный draft; editor.css — оформление. Shared schema appearance-spec.js используется и Node, и браузером. Текстовый контракт поддерживают site.js, editor.js и api/editor.js. При изменении структуры должны проходить node --test tests/*.cjs. См. [Тестирование](testing.md).
+
+Текущий способ доступа не является полноценной многопользовательской CMS: нет покомпонентных ролей, серверного списка отозванных сессий, журнала логинов приложения; историю изменений предоставляет GitHub. Нет хранилища персональных данных посетителей. Не создавать новые административные возможности без согласованной модели доступа. Сохранять документ актуальным при изменениях безопасности.
