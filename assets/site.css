@@ -792,3 +792,8 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
 html[data-motion="off"] .reveal-wait{opacity:1;translate:none}
 html[data-motion="off"] .network-canvas{display:none}
 html[data-motion="off"] :is(.btn,.service-card,.plan-card,.icon-box,.related-card):hover{transform:none}
+
+/* Static layout previously defined by inline styles; compatible with strict CSP. */
+.sla-brand-title { font-size: 16px; }
+.footer-brand-title { color: #fff; font-size: 17px; }
+.footer-bottom-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
