@@ -173,15 +173,16 @@ window.addEventListener('message',event=>{
 });
 function sizePreview(){
  const canvas=by('preview-canvas'),vp=by('preview-viewport');
- const width=mode==='mobile'?390:1200, available=Math.max(1,canvas.clientWidth-12),height=Math.max(1,canvas.clientHeight-12);
+ const selected=Number(by('preview-size').value),width=mode==='mobile'&&[320,360,390,430,768,820,1024].includes(selected)?selected:1200, available=Math.max(1,canvas.clientWidth-12),height=Math.max(1,canvas.clientHeight-12);
  const scale=Math.min(1,available/width);
  vp.style.width=Math.floor(width*scale)+'px';vp.style.height=height+'px';
  frame.style.width=width+'px';frame.style.height=Math.ceil(height/scale)+'px';frame.style.transform='scale('+scale+')';
  canvas.classList.toggle('mobile',mode==='mobile');
 }
-function switchMode(next){mode=next;by('desktop-mode').setAttribute('aria-pressed',String(mode==='desktop'));by('mobile-mode').setAttribute('aria-pressed',String(mode==='mobile'));sizePreview();}
+function switchMode(next){mode=next;by('desktop-mode').setAttribute('aria-pressed',String(mode==='desktop'));by('mobile-mode').setAttribute('aria-pressed',String(mode==='mobile'));by('preview-size').hidden=mode!=='mobile';sizePreview();}
 by('desktop-mode').addEventListener('click',()=>switchMode('desktop'));
 by('mobile-mode').addEventListener('click',()=>switchMode('mobile'));
+by('preview-size').addEventListener('change',sizePreview);
 function expandPreview(force){
  const panel=document.querySelector('.preview-panel'),button=by('expand-preview');
  const open=typeof force==='boolean'?force:!panel.classList.contains('expanded');

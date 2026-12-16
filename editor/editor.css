@@ -71,3 +71,6 @@
 .logo-controls label{background:#0b131e;border-color:#293a4d;color:#e8f0fa}
 .logo-controls label>span:first-child{color:#d8e5f2}
 .logo-controls select{background:#121f2e;border-color:#405367;color:#ecf3fa;color-scheme:dark}
+
+/* Device-width preview, including narrow phones and tablets. */
+.preview-toolbar{flex-wrap:wrap}.view-controls{flex-wrap:wrap;align-items:center}.view-controls select#preview-size{min-width:76px;max-width:100%;width:auto;padding:6px 7px;font-size:12px;border-radius:6px}.view-controls select[hidden]{display:none}
