@@ -157,6 +157,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
 /* Accessible mobile navigation */
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.getElementById('site-nav');
+const mobileNav=matchMedia('(max-width:960px)');
 function closeMenu() {
   navigation.classList.remove('menu-open');
   menuButton.setAttribute('aria-expanded','false');
@@ -168,6 +169,7 @@ menuButton.addEventListener('click', () => {
 navigation.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && navigation.classList.contains('menu-open')) { closeMenu(); menuButton.focus(); } });
 document.addEventListener('click',e=>{ if(!navigation.contains(e.target)&&!menuButton.contains(e.target)) closeMenu(); });
+mobileNav.addEventListener?.('change',closeMenu);
 
 /* Service selection and on-demand message. No backend or storage. */
 const serviceSelect = document.getElementById('quote-service');
@@ -264,6 +266,7 @@ if('IntersectionObserver' in window && !motionOff()){
 const canvas=document.querySelector('.network-canvas');
 const ctx=canvas?.getContext('2d');
 if(ctx){
+  const compactCanvas=matchMedia('(max-width:960px)');
   let width=0,height=0,visible=true,frame=0,points=[];
   const ratio=()=>Math.min(1.5,window.devicePixelRatio||1);
   function resizeNetwork(){
@@ -293,7 +296,7 @@ if(ctx){
   function animate(t){if(t-lastPaint>=32){drawNetwork(t);lastPaint=t;}frame=requestAnimationFrame(animate);}
   function syncNetwork(){
     if(frame){cancelAnimationFrame(frame);frame=0;}
-    if(!motionOff()&&visible&&!document.hidden) frame=requestAnimationFrame(animate);
+    if(!compactCanvas.matches&&!motionOff()&&visible&&!document.hidden) frame=requestAnimationFrame(animate);
     else drawNetwork(0);
   }
   resizeNetwork();
@@ -301,6 +304,7 @@ if(ctx){
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncNetwork();}).observe(canvas);
   document.addEventListener('visibilitychange',syncNetwork);
   motionPreference.addEventListener?.('change',syncNetwork);
+  compactCanvas.addEventListener?.('change',syncNetwork);
   document.addEventListener('israbyte:appearance',syncNetwork);
   syncNetwork();
 }

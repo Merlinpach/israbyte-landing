@@ -1,0 +1,154 @@
+/* Cross-platform layer. The site has intentionally mixed dark and light surfaces.
+   Opt out of browser-generated inversion rather than letting it recolor the brand. */
+:root{color-scheme:only light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,textarea{-webkit-appearance:none;appearance:none;font-family:inherit}
+#quote .quote-form select{
+  color-scheme:light;background-color:#f7fafc;color:#172c3a;
+  padding-inline-end:40px;
+  background-image:linear-gradient(45deg,transparent 50%,#244659 50%),linear-gradient(135deg,#244659 50%,transparent 50%);
+  background-position:right 18px center,right 12px center;
+  background-size:6px 6px;background-repeat:no-repeat;
+}
+html[dir="rtl"] #quote .quote-form select{background-position:left 12px center,left 18px center}
+#quote .quote-form select option{background:#f7fafc;color:#172c3a}
+#quote .quote-form textarea{color-scheme:light;background-color:#f7fafc;color:#172c3a}
+.btn:disabled{cursor:not-allowed;opacity:.65;transform:none}
+.btn:disabled::before,.btn:disabled::after{display:none}
+
+/* A missing or incorrectly composed mask must never cover the face of a button.
+   Unsupported engines, automatic dark mode and touch hardware get a quiet ring. */
+@supports not (mask-composite:exclude){
+  :is(.hero-home .cta-group,.quote-form,.cta-box,.plan-actions) .btn::before,
+  :is(.hero-home .cta-group,.quote-form,.cta-box,.plan-actions) .btn:is(:hover,:focus-visible)::before,
+  #quote .quote-form::before{background:none;mask:none;-webkit-mask:none;border:1px solid #2995cc85;animation:none}
+}
+@media(prefers-color-scheme:dark),(hover:none),(pointer:coarse){
+  :is(.hero-home .cta-group,.quote-form,.cta-box,.plan-actions) .btn::before,
+  :is(.hero-home .cta-group,.quote-form,.cta-box,.plan-actions) .btn:is(:hover,:focus-visible)::before,
+  #quote .quote-form::before{background:none;mask:none;-webkit-mask:none;border:1px solid #2995cc85;animation:none}
+  :is(.hero-home .cta-group,.quote-form,.cta-box,.plan-actions) .btn::after{display:none}
+}
+@media(hover:none),(pointer:coarse){
+  .btn:hover,.plan-card:hover,.service-card:hover,.related-card:hover{transform:none}
+  .premium-spot::after{display:none}
+  .orbit-signal{animation:none}
+}
+
+@media(max-width:960px){
+  html{scroll-padding-top:90px}
+  header .nav-wrap{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+    width:calc(100% - 16px);height:auto;min-height:64px;
+    gap:8px;padding:7px 9px;align-items:center;
+  }
+  header .nav-wrap .brand-disclosure{position:static;min-width:0}
+  header .brand-trigger{width:max-content;max-width:100%;min-height:44px;padding:8px 10px}
+  header .brand-trigger .brand-logo{width:clamp(96px,27vw,145px);min-width:0;flex-shrink:1}
+  header .menu-toggle{
+    grid-column:2;display:inline-flex;align-items:center;justify-content:center;
+    width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;
+    position:relative;color:#f0f8fc;background:#1b3444;border:1px solid #6796b1;
+    font-size:0;line-height:1;border-radius:14px;
+  }
+  header .menu-toggle::before,header .menu-toggle::after{
+    content:"";position:absolute;display:block;width:19px;height:2px;background:currentColor;border-radius:2px;
+    transition:transform 160ms ease;
+  }
+  header .menu-toggle::before{box-shadow:0 -6px currentColor,0 6px currentColor}
+  header .menu-toggle::after{opacity:0}
+  header .menu-toggle[aria-expanded="true"]::before{box-shadow:none;transform:rotate(45deg)}
+  header .menu-toggle[aria-expanded="true"]::after{opacity:1;transform:rotate(-45deg)}
+  header .lang-switcher{grid-column:3;justify-self:end;gap:0;padding:2px;min-width:138px}
+  header .lang-btn{min-width:44px;min-height:44px;padding:0 6px;font-size:13px;line-height:1.2}
+  header .nav-wrap .nav-links,header .nav-wrap .brand-disclosure .brand-menu,
+  header .nav-wrap .brand-disclosure[open] .brand-menu{
+    inset-inline:0;top:calc(100% + 9px);width:100%;min-width:0;max-width:100%;
+    max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+    background:#10222e;box-shadow:0 15px 32px #0009;z-index:120;
+  }
+  header .nav-wrap .nav-links a,header .nav-wrap .brand-menu a{
+    min-height:48px;padding:13px 15px;white-space:normal;overflow-wrap:anywhere;
+    line-height:1.4;font-size:15px;color:#eef6fa;display:flex;align-items:center;
+  }
+  header .nav-wrap .nav-links a[aria-current="location"]{background:#24495e;color:#fff}
+  header .nav-wrap .brand-menu a:is(:hover,:focus-visible){transform:none}
+  .hero-home .network-canvas{display:none}
+  .hero-home .hero-traces{opacity:.28}
+  .hero-home .orbit-signal{animation:none}
+  .hero-home .orbit-track{filter:none}
+  .hero-home .btn,.detail-hero .btn,.quote-form .btn,.cta-box .btn,.plan-actions .btn{
+    min-height:48px;white-space:normal;overflow-wrap:anywhere;
+  }
+}
+@media(max-width:640px){
+  /* Keep the animated circular mark when closed. Open as a real, scrollable
+     vertical list instead of fitting five links into the circular geometry. */
+  .hero-brand-stage #brand-portal[open]{
+    width:100%;max-width:420px;aspect-ratio:auto;height:auto;min-height:0;padding:12px;
+    background:linear-gradient(145deg,#182e3b,#08131b);border:1px solid #5686a6a0;
+    border-radius:24px;box-shadow:0 12px 30px #0007;
+  }
+  .hero-brand-stage #brand-portal[open]::before{display:none}
+  #brand-portal[open] .portal-trigger{
+    position:relative;inset:auto;width:100%;height:auto;min-height:54px;
+    padding:6px 0 10px;border-radius:16px;display:flex;justify-content:center;
+  }
+  #brand-portal[open] .portal-trigger::before,
+  #brand-portal[open] .portal-orbit,
+  #brand-portal[open] .portal-logo-disc{display:none}
+  #brand-portal[open]:is(.is-expanded,.motion-disclosure) .portal-open-mark,
+  #brand-portal[open]:not(.motion-disclosure) .portal-open-mark{
+    position:static;inset:auto;width:min(68%,210px);height:auto;min-height:44px;
+    padding:8px 12px;opacity:1;transform:none;transition:none;
+  }
+  #brand-portal[open] .portal-menu{
+    position:relative;inset:auto;margin:0;padding:0;gap:6px;opacity:1;transform:none;
+    width:100%;transition:none;pointer-events:auto;
+  }
+  #brand-portal[open] .portal-menu a:nth-child(n){
+    min-height:48px;margin:0;padding:11px 13px;line-height:1.35;
+    font-size:14px;border-radius:13px;white-space:normal;overflow-wrap:anywhere;
+  }
+  #brand-portal[open] .portal-menu a:active{transform:none}
+  #brand-portal[open] .portal-trigger:focus-visible{outline:2px solid #8cdbff;outline-offset:3px}
+  .hero-home .cta-group,.detail-hero .cta-group,#contact .cta-box .cta-group{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  }
+  .hero-home .cta-group .btn,.detail-hero .cta-group .btn,#contact .cta-box .cta-group .btn{min-width:0;width:100%;font-size:14px;padding:11px 8px}
+  .hero-home .cta-group .btn:nth-child(3){grid-column:1/-1}
+  #services .service-tab{min-height:50px}
+  #services .service-panel-copy .service-actions a{min-height:48px}
+  #quote .quote-form select,#quote .quote-form textarea{font-size:16px;min-height:48px}
+  #quote .quote-form textarea{min-height:96px}
+  /* Avoid expensive compositing on small phones; retain the static brand lighting. */
+  .hero-home .hero-traces{display:none}
+  .reveal-wait,.reveal-in{opacity:1;translate:none;transition:none}
+}
+@media(max-width:380px){
+  html{scroll-padding-top:132px}
+  header .nav-wrap{grid-template-columns:minmax(0,1fr) 44px;gap:5px 8px}
+  header .brand-trigger .brand-logo{width:125px}
+  header .menu-toggle{grid-column:2;grid-row:1}
+  header .lang-switcher{grid-column:1/-1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(3,1fr)}
+  header .lang-btn{min-width:0}
+  header .nav-wrap .nav-links,header .nav-wrap .brand-disclosure .brand-menu,
+  header .nav-wrap .brand-disclosure[open] .brand-menu{
+    max-height:calc(100vh - 145px);max-height:calc(100dvh - 145px)
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  header .menu-toggle::before,header .menu-toggle::after{transition:none}
+}
+/* Preserve accessibility when the OS explicitly uses a high-contrast palette. */
+@media(forced-colors:active){
+  .btn,.lang-btn,.menu-toggle,.service-tab,.brand-trigger,.portal-trigger,.brand-menu a,.portal-menu a{
+    forced-color-adjust:auto;border:1px solid ButtonText;box-shadow:none;
+  }
+  .btn::before,.btn::after,#quote .quote-form::before{display:none!important}
+  .gradient-text{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+  .lang-btn.active,.service-tab[aria-selected="true"]{border:2px solid Highlight;outline:1px solid Highlight}
+}
+@media(forced-colors:active){
+  #quote .quote-form select{appearance:auto;-webkit-appearance:auto;background-image:none}
+}
