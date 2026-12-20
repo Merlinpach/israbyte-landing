@@ -72,3 +72,53 @@ html[dir="rtl"] .chapter-arrow>span{transform:scaleX(-1)}
 }
 @media(prefers-reduced-motion:reduce){.chapter-link,.chapter-arrow{transition:none!important}}
 @media(forced-colors:active){.chapter-link[aria-current="page"]{border:2px solid Highlight}.chapter-indicator{background:ButtonText}.chapter-link[aria-current="page"] .chapter-indicator{background:Highlight}}
+
+/* Make the deck feel like chapters rather than the old oversized landing sections.
+   Keep natural overflow if the viewport, zoom level, or translated text needs it. */
+html[data-chapter-deck="on"]{scrollbar-gutter:stable}
+html[data-chapter-deck="on"] body{padding-bottom:calc(var(--chapter-dock,74px) + 20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:961px){
+  html[data-chapter-deck="on"] #home.hero.hero-home{padding-block:clamp(28px,3.5vh,45px) 22px;min-height:max(390px,calc(100svh - var(--chapter-header,84px) - var(--chapter-dock,74px) - 58px))}
+  html[data-chapter-deck="on"] #home h1{font-size:clamp(38px,3.75vw,52px);margin-bottom:18px}
+  html[data-chapter-deck="on"] #home .hero-grid{gap:34px}
+  html[data-chapter-deck="on"] #home #brand-portal{width:min(100%,clamp(350px,46vh,440px));max-width:440px}
+  html[data-chapter-deck="on"] #home .hero-metrics{margin-top:20px}
+  html[data-chapter-deck="on"] #home .hero-home p,html[data-chapter-deck="on"] #home .hero-grid p{font-size:17px;line-height:1.6;margin-bottom:21px}
+  html[data-chapter-deck="on"] main>#services,html[data-chapter-deck="on"] main>#plans{padding-block:30px 25px}
+  html[data-chapter-deck="on"] :is(#services,#plans) .section-head h2{font-size:clamp(31px,3.1vw,40px);margin-bottom:10px}
+  html[data-chapter-deck="on"] :is(#services,#plans) .section-head p{font-size:15px;line-height:1.5}
+  html[data-chapter-deck="on"] :is(#services,#plans) .section-kicker{margin-bottom:12px}
+  html[data-chapter-deck="on"] #services .service-section-intro{margin-bottom:22px}
+  html[data-chapter-deck="on"] #services .service-brand{max-width:300px}
+  html[data-chapter-deck="on"] #services .service-panel{min-height:360px}
+  html[data-chapter-deck="on"] #services .service-panel-copy{padding:22px 28px}
+  html[data-chapter-deck="on"] #services .service-panel-copy h3{font-size:clamp(23px,2.3vw,32px);margin-bottom:10px}
+  html[data-chapter-deck="on"] #services .service-panel-copy p{font-size:15px;line-height:1.5;margin-bottom:10px}
+  html[data-chapter-deck="on"] #services .service-panel-copy .check-list{gap:7px;padding-top:12px}
+  html[data-chapter-deck="on"] #services .service-panel-copy .check-list li{font-size:14px;line-height:1.4}
+  html[data-chapter-deck="on"] #services .service-panel-copy .service-actions{margin-top:13px;padding-top:12px}
+  html[data-chapter-deck="on"] #plans .section-head{margin-bottom:23px}
+  html[data-chapter-deck="on"] #plans .plan-card{padding:21px 20px}
+  html[data-chapter-deck="on"] #plans .plan-card h3{font-size:21px}
+  html[data-chapter-deck="on"] #plans .plan-card .plan-desc{margin-bottom:13px;line-height:1.5}
+  html[data-chapter-deck="on"] #plans .plan-list{gap:7px;margin-bottom:18px;font-size:14px}
+  html[data-chapter-deck="on"] #plans .plan-list li{line-height:1.45}
+  html[data-chapter-deck="on"] #plans #sla{margin-top:21px;padding:16px 19px;gap:15px}
+}
+#chapter-plan-tabs[hidden]{display:none!important}
+@media(max-width:640px){
+  html[data-chapter-deck="on"] main>#plans,html[data-chapter-deck="on"] main>#services{padding-block:28px}
+  html[data-chapter-deck="on"] #plans .section-head{margin-bottom:20px}
+  #chapter-plan-tabs{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:11px;
+    padding:5px;border-radius:15px;background:#09131e;border:1px solid #6e9cb54d;
+  }
+  #chapter-plan-tabs button{
+    min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere;
+    padding:7px 4px;color:#e0edf5;background:#172733;border:1px solid transparent;border-radius:11px;font-family:inherit;font-size:13px;line-height:1.2;font-weight:600;cursor:pointer;
+  }
+  #chapter-plan-tabs button[aria-selected="true"]{background:#244e65;color:#fff;border-color:#75c7ee}
+  #chapter-plan-tabs button:focus-visible{outline:2px solid #90d9ff;outline-offset:2px}
+  #plans .plan-card[hidden]{display:none!important}
+  html[data-chapter-deck="on"] #plans .plan-card{padding:20px}
+}
