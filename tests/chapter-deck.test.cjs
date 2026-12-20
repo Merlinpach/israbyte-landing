@@ -29,4 +29,5 @@ test('editorial deck scopes layouts to enhanced home and preserves editor choice
   assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
   assert.match(css,/@media\(max-width:640px\)/);
   assert.match(js,/opacity:0\.97/);
+  assert.match(css,/chapter-panel\.chapter-outgoing\s*\{[\s\S]*?position:absolute!important/);
 });

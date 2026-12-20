@@ -25,7 +25,8 @@ html[data-chapter-deck="on"] main>.chapter-panel{
 }
 html[data-chapter-deck="on"] main>#contact{min-height:0}
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-outgoing{
-  position:absolute;inset-block-start:0;inset-inline:0;z-index:1;pointer-events:none;
+  /* Section-specific styles use ID selectors; outgoing chapter must never participate in flow. */
+  position:absolute!important;inset-block-start:0;inset-inline:0;z-index:1;pointer-events:none;
 }
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-current{z-index:2}
 html[data-chapter-deck="on"] main>.chapter-panel :is(h1,h2,[tabindex="-1"]):focus-visible{outline:2px solid var(--blue-cyan,#00c2ff);outline-offset:5px}
@@ -227,7 +228,7 @@ html[data-chapter-deck="on"] #plans .plan-card.featured {
   background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--blue-primary) 24%,transparent),transparent 67%),linear-gradient(145deg,var(--bg-metallic),var(--bg-dark));
   box-shadow:inset 0 1px 0 #ffffff24,0 12px 30px #0004;
 }
-html[data-chapter-deck="on"] #plans .plan-tag {background:#ffffff0b;color:var(--brand-glow);border:1px solid #ffffff18}
+html[data-chapter-deck="on"] #plans .plan-tag {background:#ffffff0b;color:var(--brand-glow);border:1px solid #ffffff18;border-radius:999px;padding:4px 10px}
 html[data-chapter-deck="on"] #plans .featured .plan-tag {background:color-mix(in srgb,var(--blue-primary) 22%,transparent);border-color:var(--editorial-stroke)}
 html[data-chapter-deck="on"] #plans #sla {border-radius:var(--editorial-radius);border-color:var(--editorial-stroke)}
 
