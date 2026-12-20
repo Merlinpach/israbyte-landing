@@ -1,5 +1,5 @@
 /* Progressive enhancement: the full original document remains available without JS.
-   Deck mode uses one real section at a time; the wheel and touch scrolling stay native. */
+   Deck mode uses one real section at a time; overflow and touch scrolling stay native. */
 #chapter-dock[hidden]{display:none!important}
 html[data-chapter-deck="on"]{scroll-behavior:auto;scroll-padding-top:calc(var(--chapter-header,84px) + 12px);scroll-padding-bottom:94px}
 html[data-chapter-deck="on"] body{padding-bottom:calc(var(--chapter-dock,74px) + 20px);background:var(--bg-dark,#070b12)}
@@ -24,10 +24,6 @@ html[data-chapter-deck="on"] main>.chapter-panel{
   min-height:max(390px,calc(100svh - var(--chapter-header,84px) - var(--chapter-dock,74px) - 58px));
 }
 html[data-chapter-deck="on"] main>#contact{min-height:0}
-html[data-chapter-deck="on"] main>.chapter-panel.chapter-outgoing{
-  /* Section-specific styles use ID selectors; outgoing chapter must never participate in flow. */
-  position:absolute!important;inset-block-start:0;inset-inline:0;z-index:1;pointer-events:none;
-}
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-current{z-index:2}
 html[data-chapter-deck="on"] main>.chapter-panel :is(h1,h2,[tabindex="-1"]):focus-visible{outline:2px solid var(--blue-cyan,#00c2ff);outline-offset:5px}
 html[data-chapter-deck="on"] main .hero-home{padding-block:clamp(34px,4.5vw,74px) 30px}
@@ -301,3 +297,20 @@ html[data-chapter-deck="on"] #contact .cta-box p {max-width:56ch}
   html[data-chapter-deck="on"] .chapter-link[aria-current="page"],
   html[data-chapter-deck="on"] #services .service-tab[aria-selected="true"] {border:2px solid Highlight}
 }
+
+
+/* SVG curtain: five opaque palette-aware bands, moving between real chapter scenes.
+   Fixed behind the header and navigation, so neither menu nor controls jump. */
+#chapter-mask[hidden]{display:none!important}
+html[data-chapter-deck="on"] #chapter-mask{
+  position:fixed;z-index:85;inset:var(--chapter-header,84px) 0 0;
+  overflow:hidden;pointer-events:none;
+}
+#chapter-mask svg{display:block;width:100%;height:100%}
+.chapter-mask-band{transform-box:fill-box;transform-origin:center;transform:translateY(102%)}
+.chapter-mask-stop-0{stop-color:var(--bg-dark,#070b12)}
+.chapter-mask-stop-1{stop-color:color-mix(in srgb,var(--blue-primary,#0066ff) 52%,var(--bg-metallic,#0e1522))}
+.chapter-mask-stop-2{stop-color:var(--bg-metallic,#0e1522)}
+.chapter-mask-seam{fill:var(--blue-cyan,#00c2ff);opacity:.38}
+@media(prefers-reduced-motion:reduce){#chapter-mask{display:none!important}}
+html[data-motion="off"] #chapter-mask{display:none!important}
