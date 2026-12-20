@@ -7,7 +7,8 @@
   // Native disclosure semantics with a reversible visual transition. The menu stays
   // mounted during closing, so opening and closing use the same geometry.
   const states=new WeakMap();
-  const animated=()=>!motionPreference.matches&&document.documentElement.dataset.motion!=='off';
+  const phoneLayout=matchMedia('(max-width:640px)');
+  const animated=item=>!(item===portal&&phoneLayout.matches)&&!motionPreference.matches&&document.documentElement.dataset.motion!=='off';
   const duration=item=>document.documentElement.dataset.motion==='subtle'?(item===portal?200:150):(item===portal?440:240);
   function setExpanded(item,open,instant=false){
     const state=states.get(item);if(!state)return;
@@ -17,12 +18,12 @@
     summary.setAttribute('aria-expanded',String(open));
     if(open){
       state.nav.inert=false;state.nav.removeAttribute('aria-hidden');
-      if(!item.open){item.open=true;if(animated()&&!instant)void nav.offsetWidth;}
+      if(!item.open){item.open=true;if(animated(item)&&!instant)void nav.offsetWidth;}
       item.classList.add('is-expanded');
     }else{
       state.nav.inert=true;state.nav.setAttribute('aria-hidden','true');
       item.classList.remove('is-expanded');
-      if(instant||!animated())item.open=false;
+      if(instant||!animated(item))item.open=false;
       else state.timer=setTimeout(()=>{if(!state.desired)item.open=false;state.timer=0;},duration(item));
     }
   }
@@ -59,6 +60,7 @@
   function syncPortalMotion(){for(const item of disclosures){const state=states.get(item);if(state)setExpanded(item,state.desired,true);}}
   document.addEventListener('israbyte:appearance',syncPortalMotion);
   motionPreference.addEventListener?.('change',syncPortalMotion);
+  phoneLayout.addEventListener?.('change',syncPortalMotion);
   // Smooth, limited pointer parallax for decorative tracks only. Never affects text,
   // the clickable logo itself or the accessibility layout.
   const hero=document.querySelector('.hero-home'), root=document.documentElement;

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="only light">
   <title>Israbyte IT | ישראבייט — פתרונות מחשוב לעסקים ולבית</title>
   <meta name="description" content="Israbyte IT (ישראבייט) — תמיכת IT לעסקים (SLA GOLD, Help Desk), אספקה והרכבת מחשבים וציוד, ותמיכה ללקוחות פרטיים בכל רחבי ישראל." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +14,8 @@
   <script src="/assets/preload.js"></script>
   <link rel="stylesheet" href="/assets/premium.css">
   <link rel="stylesheet" href="/assets/brand-experience.css">
+  <link rel="stylesheet" href="/assets/mobile-compat.css">
+  <link rel="stylesheet" href="/assets/chapter-deck.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
 </head>
 <body>
@@ -50,9 +53,11 @@
     </div>
   </header>
 
+  <nav class="chapter-dock" id="chapter-dock" aria-label="Site sections" hidden></nav>
+
   <main>
     <!-- Hero -->
-    <section class="hero hero-home">
+    <section id="home" class="hero hero-home">
       <canvas class="network-canvas" aria-hidden="true"></canvas>
       <div class="hero-traces" aria-hidden="true"><span></span><span></span></div>
       <div class="container hero-grid">
@@ -374,6 +379,7 @@
   <script src="/assets/site.js" defer></script>
   <script src="/assets/premium.js" defer></script>
   <script src="/assets/brand-experience.js" defer></script>
+  <script src="/assets/chapter-deck.js" defer></script>
 </body>
 </html>
 
