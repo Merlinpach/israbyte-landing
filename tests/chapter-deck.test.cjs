@@ -21,3 +21,13 @@ test('deck keeps native scroll, handles hash history, hides inactive panels and 
   assert.match(js,/!reduced\.matches/);
   assert.match(css,/chapter-panel\[hidden\]/);
 });
+
+test('editorial deck scopes layouts to enhanced home and preserves editor choices',()=>{
+  const css=read('assets/chapter-deck.css'), js=read('assets/chapter-deck.js');
+  for(const variant of ['split','reverse'])assert.ok(css.includes('[data-hero-layout="'+variant+'"] #home .hero-grid'));
+  for(const corner of ['sharp','soft'])assert.ok(css.includes('[data-corners="'+corner+'"]'));
+  assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
+  assert.match(css,/@media\(max-width:640px\)/);
+  assert.match(js,/opacity:0\.97/);
+  assert.match(css,/chapter-panel\.chapter-outgoing\s*\{[\s\S]*?position:absolute!important/);
+});
