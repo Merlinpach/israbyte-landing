@@ -9,7 +9,7 @@ const count=30,rects=Array.from({length:count},(_,i)=>{const r=document.createEl
 const ui={ru:['Прокрутите, чтобы перейти дальше','Следующий экран','Главная','Услуги','Оборудование','Дом','Вернуться к началу'],en:['Scroll to explore','Next screen','Home','Services','Hardware','Home support','Back to start'],he:['גללו כדי להמשיך','המסך הבא','בית','שירותים','ציוד','תמיכה ביתית','חזרה להתחלה']};
 let lang='ru', current=0,frame=0;const clamp=x=>Math.max(0,Math.min(1,x));
 function extent(){return Math.max(1,track.offsetHeight-stage.offsetHeight);}
-function value(){return clamp(window.scrollY/extent())*(scenes.length-1);}
+function value(){const p=clamp(window.scrollY/extent())*(scenes.length-1),n=Math.round(p);return Math.abs(p-n)<.004?n:p;}
 function go(i){window.scrollTo({top:extent()*i/(scenes.length-1),behavior:reduced.matches?'instant':'smooth'});}
 // Rasterize the real heading as transparent PNG at the current layout resolution.
 // The semantic heading remains intact, with accessible text and a fallback if PNG generation fails.
