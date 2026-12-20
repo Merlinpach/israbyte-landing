@@ -12,9 +12,13 @@ test('deck enhances only the home page and all five panels remain static HTML',(
   assert.doesNotMatch(html,/\sstyle\s*=|<style\b/i);
   for(const id of ['business','equipment','home'])assert.doesNotMatch(read('services/'+id+'/index.html'),/chapter-deck/);
 });
-test('deck keeps native scroll, handles hash history, hides inactive panels and respects reduced motion',()=>{
+test('deck keeps native overflow/touch, enables passive desktop edge navigation and respects reduced motion',()=>{
   const js=read('assets/chapter-deck.js'),css=read('assets/chapter-deck.css');
-  assert.doesNotMatch(js,/addEventListener\(['"](?:wheel|touchmove|touchstart)/);
+  assert.doesNotMatch(js,/addEventListener\(['"](?:touchmove|touchstart)/);
+  assert.match(js,/addEventListener\('wheel',wheelChapter,\{passive:true\}\)/);
+  assert.match(js,/if\(!atEdge\)\{wheelUsed=true;return;\}/);
+  assert.match(js,/now-lastWheel>180/);
+  assert.match(js,/event\.ctrlKey/);
   assert.match(js,/history\.pushState/);
   assert.match(js,/addEventListener\('popstate'/);
   assert.match(js,/panel\.inert=!current/);
@@ -28,6 +32,9 @@ test('editorial deck scopes layouts to enhanced home and preserves editor choice
   for(const corner of ['sharp','soft'])assert.ok(css.includes('[data-corners="'+corner+'"]'));
   assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
   assert.match(css,/@media\(max-width:640px\)/);
-  assert.match(js,/opacity:0\.97/);
-  assert.match(css,/chapter-panel\.chapter-outgoing\s*\{[\s\S]*?position:absolute!important/);
+  assert.match(js,/chapter-mask-gradient/);
+  assert.match(js,/await Promise\.all\(animations\.map\(a=>a\.finished\)\);[\s\S]*?activate\(target,focus\);pending=null/);
+  assert.match(js,/if\(token!==revision\)return/);
+  assert.match(css,/#chapter-mask\[hidden\]\{display:none!important\}/);
+  assert.match(css,/chapter-mask-band\{transform-box:fill-box/);
 });
