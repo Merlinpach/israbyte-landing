@@ -111,11 +111,11 @@
     if(!canAnimate)return;
     old.hidden=false;old.inert=true;old.setAttribute('aria-hidden','true');old.classList.add('chapter-outgoing');
     const token=revision,compact=phone.matches||root.dataset.motion==='subtle';
-    const duration=compact?260:520,offset=compact?16:70,drift=forward?offset:-offset;
+    const duration=compact?260:520,offset=compact?16:54,drift=forward?offset:-offset;
     const ease='cubic-bezier(.22,.74,.18,1)';
     animations=[
-      old.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY('+(-drift*.27)+'px) scale(.965)',opacity:0.25}],{duration,easing:ease,fill:'both'}),
-      incoming.animate([{transform:'translateY('+drift+'px) scale(.985)',opacity:compact?.65:.3},{transform:'translateY(0) scale(1)',opacity:1}],{duration,easing:ease,fill:'both'})
+      old.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY('+(-drift*.27)+'px) scale(.965)',opacity:0.38}],{duration,easing:ease,fill:'both'}),
+      incoming.animate([{transform:'translateY('+drift+'px) scale(.985)',opacity:0.97},{transform:'translateY(0) scale(1)',opacity:1}],{duration,easing:ease,fill:'both'})
     ];
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(token===revision)clearMotion();});
   }
