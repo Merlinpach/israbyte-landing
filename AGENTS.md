@@ -1,6 +1,6 @@
 # Israbyte IT — инструкция для будущих правок
 
-Актуально на 16.12.2026. Проект владельца Павла: https://israbyte.net/. Начинайте с этого файла, затем читайте **только** нужные строки кода/документы из карты ниже. Не пересоздавайте проект и не сканируйте весь репозиторий без причины.
+Актуально на 20.12.2026. Проект владельца Павла: https://israbyte.net/. Начинайте с этого файла, затем читайте **только** нужные строки кода/документы из карты ниже. Не пересоздавайте проект и не сканируйте весь репозиторий без причины.
 
 ## Неприкосновенные правила
 - Сохранять утверждённый бренд, шесть фирменных палитр, независимые варианты трёх логотипов, плавные переходы, адаптивность, иврит RTL, русский и английский LTR. Не менять несвязанные функции, анимации и тексты. Не придумывать SLA, цены, контакты и реквизиты.
@@ -17,6 +17,7 @@
 | Палитра, логотип, фото, порядок блоков | `assets/appearance.js`, `assets/appearance-spec.js` → [Оформление](docs/appearance-workflow.md) |
 | Главная / секции / SEO | `index.html`; страницы `services/{business,equipment,home}/index.html` → [Архитектура](docs/architecture.md) |
 | Базовый стиль / эффекты / логотип-меню | `assets/site.css` → `premium.css` → `brand-experience.css`; `premium.js`, `brand-experience.js` |
+| Многослойная главная, панели и мобильные тарифы | `assets/chapter-deck.js`, `assets/chapter-deck.css`, `index.html` → [Архитектура](docs/architecture.md) |
 | Язык, плавность, навигация, WhatsApp | `assets/site.js`, `assets/brand-experience.css` |
 | Редактор и API (только admin-preview) | `editor/{index.html,editor.js,appearance-editor.js,editor.css}`, `api/editor.js` → [Администрирование](docs/admin-setup.md) |
 | GitHub, Vercel, DNS, откат | [Публикация](docs/deployment.md), [Безопасность](SECURITY.md) |
