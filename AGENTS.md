@@ -17,7 +17,7 @@
 | Палитра, логотип, фото, порядок блоков | `assets/appearance.js`, `assets/appearance-spec.js` → [Оформление](docs/appearance-workflow.md) |
 | Главная / секции / SEO | `index.html`; страницы `services/{business,equipment,home}/index.html` → [Архитектура](docs/architecture.md) |
 | Базовый стиль / эффекты / логотип-меню | `assets/site.css` → `premium.css` → `brand-experience.css`; `premium.js`, `brand-experience.js` |
-| Многослойная главная, панели и мобильные тарифы | `assets/chapter-deck.js`, `assets/chapter-deck.css`, `index.html` → [Архитектура](docs/architecture.md) |
+| One-page, SVG-переходы и последовательные услуги/тарифы | `assets/chapter-deck.js`, `assets/chapter-deck.css`, `index.html` → [Архитектура](docs/architecture.md) |
 | Язык, плавность, навигация, WhatsApp | `assets/site.js`, `assets/brand-experience.css` |
 | Редактор и API (только admin-preview) | `editor/{index.html,editor.js,appearance-editor.js,editor.css}`, `api/editor.js` → [Администрирование](docs/admin-setup.md) |
 | GitHub, Vercel, DNS, откат | [Публикация](docs/deployment.md), [Безопасность](SECURITY.md) |
@@ -28,3 +28,4 @@
 
 ## Перед завершением
 Проверить diff и синтаксис только изменённых файлов; для редактора `node --test tests/*.cjs` в admin-preview. Проверить desktop/mobile, три языка и RTL, клавиатуру, reduced motion, нужные ссылки, консоль/сеть. Убедиться, что production не содержит editor/api, а preview защищён. Опубликовать только относящийся к задаче diff. В ответе указать файлы, коммит/PR, результаты и ограничения. Подробнее — [README](README.md).
+

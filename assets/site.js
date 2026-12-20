@@ -193,13 +193,14 @@ const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionOff=()=>motionPreference.matches||document.documentElement.dataset.motion==='off';
 const anchorLinks=[...navigation.querySelectorAll('a[href^="#"]')];
 const anchorSections=anchorLinks.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+// Scroll-mask translations are visual only: native anchors use the unshifted layout.
+function layoutTop(el){const scene=el.closest('main > section');return el.getBoundingClientRect().top-(parseFloat(scene?.style.getPropertyValue('--onepage-shift'))||0);}
 let scrollQueued=false;
 function updateScroll(){
-  if(document.documentElement.dataset.chapterDeck==='on'){scrollQueued=false;return;}
   const total=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
   document.querySelector('header').style.setProperty('--scroll-progress',Math.min(100,Math.max(0,window.scrollY/total*100))+'%');
   let current=null;
-  [...anchorSections].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).forEach(s=>{if(s.getBoundingClientRect().top<=Math.max(130,window.innerHeight*.35))current=s;});
+  [...anchorSections].sort((a,b)=>layoutTop(a)-layoutTop(b)).forEach(s=>{if(layoutTop(s)<=Math.max(130,window.innerHeight*.35))current=s;});
   anchorLinks.forEach(a=>{if(current&&a.getAttribute('href')==='#'+current.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   scrollQueued=false;
 }
@@ -217,8 +218,9 @@ window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDo
 window.addEventListener('popstate',cancelAnchor);
 function anchorDestination(target){
   const header=document.querySelector('header');
-  const offset=(header?.getBoundingClientRect().height||0)+18;
-  return Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,window.scrollY+target.getBoundingClientRect().top-offset));
+  const onePageSection=document.documentElement.dataset.onePage==='on'&&target.matches('main > section');
+  const offset=(header?.getBoundingClientRect().height||0)+(onePageSection?0:18);
+  return Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,window.scrollY+layoutTop(target)-offset));
 }
 function finishAnchor(target,keyboard,alreadyFocused){
   if(keyboard&&!alreadyFocused){
@@ -227,7 +229,6 @@ function finishAnchor(target,keyboard,alreadyFocused){
   }
 }
 document.addEventListener('click',e=>{
-  if(document.documentElement.dataset.chapterDeck==='on')return;
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
   const url=new URL(a.href,location.href);
@@ -256,7 +257,7 @@ motionPreference.addEventListener?.('change',syncLanguageMotion);
 document.addEventListener('israbyte:appearance',syncLanguageMotion);
 document.addEventListener('visibilitychange',syncLanguageMotion);
 
-if('IntersectionObserver' in window && !motionOff()){
+if('IntersectionObserver' in window && !motionOff() && document.documentElement.dataset.onePage!=='on'){
   const revealObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('reveal-wait');entry.target.classList.add('reveal-in');revealObserver.unobserve(entry.target);}});
   },{threshold:.12});
@@ -347,4 +348,5 @@ if (editorPreview) {
   });
   window.parent.postMessage({type:'editor:ready',path:window.location.pathname},window.location.origin);
 }
+
 
