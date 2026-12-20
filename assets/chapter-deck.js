@@ -1,4 +1,4 @@
-/* Original Israbyte chapter deck. No wheel hijacking, clones, dependencies or data collection. */
+/* Original Israbyte chapter deck. Native overflow, edge-only desktop wheel navigation, SVG curtain. */
 'use strict';
 (() => {
   const root=document.documentElement, main=document.querySelector('main'), dock=document.getElementById('chapter-dock');
@@ -20,8 +20,24 @@
     const label=document.createElement('span');label.className='chapter-label';a.append(line,label);return [id,a];
   }));
   dock.append(prev,list,next);
-  let active=null,animations=[],revision=0;
+  let active=null,animations=[],revision=0,pending=null;
+  // The decorative SVG covers the content (not the persistent header/dock). Each band
+  // is opaque before the real scene changes; there are no duplicate DOM chapters.
+  const mask=document.createElement('div');mask.id='chapter-mask';mask.hidden=true;mask.setAttribute('aria-hidden','true');
+  const svgNode=(name,attrs={})=>{const node=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
+  const svg=svgNode('svg',{viewBox:'0 0 1000 1000',preserveAspectRatio:'none',focusable:'false'});
+  const defs=svgNode('defs'),gradient=svgNode('linearGradient',{id:'chapter-mask-gradient',x1:'0',y1:'0',x2:'0.8',y2:'1'});
+  ['0%','66%','100%'].forEach((offset,i)=>gradient.append(svgNode('stop',{offset,class:'chapter-mask-stop-'+i})));
+  defs.append(gradient);svg.append(defs);
+  const bands=Array.from({length:5},(_,i)=>{
+    const band=svgNode('g',{class:'chapter-mask-band'});
+    band.append(svgNode('rect',{x:i*200,y:0,width:201,height:1000,fill:'url(#chapter-mask-gradient)'}));
+    band.append(svgNode('rect',{x:i*200,y:0,width:2,height:1000,class:'chapter-mask-seam'}));
+    svg.append(band);return band;
+  });
+  mask.append(svg);document.body.append(mask);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:640px)');
+  const wheelDesktop=matchMedia('(min-width:961px) and (hover:hover) and (pointer:fine)');
   const planGrid=panels.get('plans').querySelector('.grid-3');
   const planCards=planGrid?[...planGrid.querySelectorAll(':scope > .plan-card')]:[];
   const planTabs=document.createElement('div');planTabs.id='chapter-plan-tabs';planTabs.hidden=true;planTabs.setAttribute('role','tablist');
@@ -80,8 +96,11 @@
     }
     footer.hidden=active!=='contact';
   }
-  function clearMotion(){
-    revision++;for(const a of animations)a.cancel();animations=[];hideInactive();
+  function clearMotion(commitPending=false){
+    const interrupted=pending;pending=null;revision++;
+    for(const a of animations)a.cancel();animations=[];mask.hidden=true;
+    if(commitPending&&interrupted)activate(interrupted.target,interrupted.focus);
+    else hideInactive();
   }
   function focusAndScroll(target,focus){
     const scene=panels.get(active);if(!scene)return;
@@ -99,33 +118,86 @@
       node.focus({preventScroll:true});
     }
   }
+  function activate(target,focus){
+    active=sceneFor(target);hideInactive();
+    panels.get(active).querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
+    syncDock();focusAndScroll(target,focus);
+  }
   function show(target,{focus=false,motion=true}={}){
     const id=sceneFor(target);if(!id||!panels.has(id))return;
+    // popstate and hashchange may both fire for one history traversal.
+    if(pending?.target===target)return;
+    clearMotion();
     if(id===active){focusAndScroll(target,focus);return;}
-    const previous=active,old=panels.get(previous),incoming=panels.get(id);
-    const forward=order().indexOf(id)>order().indexOf(previous);
-    clearMotion();active=id;hideInactive();
-    incoming.querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    syncDock();focusAndScroll(target,focus);
-    const canAnimate=old&&motion&&!reduced.matches&&root.dataset.motion!=='off'&&typeof incoming.animate==='function';
-    if(!canAnimate)return;
-    old.hidden=false;old.inert=true;old.setAttribute('aria-hidden','true');old.classList.add('chapter-outgoing');
+    const forward=order().indexOf(id)>order().indexOf(active);
+    const canAnimate=active&&motion&&!reduced.matches&&root.dataset.motion!=='off'&&
+      typeof bands[0].animate==='function'&&!document.hidden;
+    if(!canAnimate){activate(target,focus);return;}
+    pending={target,focus};mask.hidden=false;
     const token=revision,compact=phone.matches||root.dataset.motion==='subtle';
-    const duration=compact?260:520,offset=compact?16:54,drift=forward?offset:-offset;
-    const ease='cubic-bezier(.22,.74,.18,1)';
-    animations=[
-      old.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY('+(-drift*.27)+'px) scale(.965)',opacity:0.38}],{duration,easing:ease,fill:'both'}),
-      incoming.animate([{transform:'translateY('+drift+'px) scale(.985)',opacity:0.97},{transform:'translateY(0) scale(1)',opacity:1}],{duration,easing:ease,fill:'both'})
-    ];
-    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(token===revision)clearMotion();});
+    const stagger=compact?12:28,closeTime=compact?160:245,openTime=compact?180:295;
+    const ease='cubic-bezier(.65,0,.25,1)',direction=forward?1:-1;
+    const shifted=sign=>'translateY('+(sign*102)+'%)';
+    const runBands=(from,to,duration)=>bands.map((band,i)=>band.animate(
+      [{transform:from},{transform:to}],
+      {duration,delay:(forward?i:bands.length-1-i)*stagger,easing:ease,fill:'both'}
+    ));
+    async function curtain(){
+      try{
+        animations=runBands(shifted(direction),'translateY(0)',closeTime);
+        await Promise.all(animations.map(a=>a.finished));
+        if(token!==revision)return;
+        // All bands are fully opaque: the only moment the real document swaps.
+        activate(target,focus);pending=null;
+        const covered=animations;
+        animations=runBands('translateY(0)',shifted(-direction),openTime);
+        covered.forEach(a=>a.cancel());
+        await Promise.all(animations.map(a=>a.finished));
+        if(token===revision)clearMotion();
+      }catch(_){
+        // Cancellation from a newer navigation is intentional; animation failures fall back.
+        if(token===revision)clearMotion(true);
+      }
+    }
+    curtain();
   }
   function go(target,hash,focus=true){
     if(!target||!sceneFor(target))return;
     if(location.hash!==hash)history.pushState(null,'',hash);
     show(target,{focus});
   }
-  const step=delta=>{const sequence=order(),id=sequence[sequence.indexOf(active)+delta];if(id)go(panels.get(id),'#'+id);};
+  const step=(delta,focus=true)=>{const sequence=order(),id=sequence[sequence.indexOf(active)+delta];if(id)go(panels.get(id),'#'+id,focus);};
   prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
+  // Only a new vertical desktop wheel gesture at a real document edge can step.
+  // Passive: ordinary scrolling, zoom, touch and nested controls are never cancelled.
+  let lastWheel=-Infinity,wheelAmount=0,wheelDir=0,wheelUsed=false;
+  function wheelChapter(event){
+    if(!wheelDesktop.matches||event.ctrlKey||event.metaKey||event.shiftKey||!event.deltaY||
+       Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    const now=performance.now();
+    if(now-lastWheel>180){wheelAmount=0;wheelDir=0;wheelUsed=false;}
+    lastWheel=now;
+    if(wheelUsed)return;
+    const target=event.target;
+    if(!mask.hidden||root.dataset.languageMotion||target.closest?.('input,textarea,select,[contenteditable],details[open],.menu-open,[role="dialog"]')||
+       document.activeElement?.matches('input,textarea,select,[contenteditable]')){
+      wheelUsed=true;return;
+    }
+    for(let node=target;node instanceof Element&&node!==document.body&&node!==root;node=node.parentElement){
+      if(node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY)){wheelUsed=true;return;}
+    }
+    const dir=Math.sign(event.deltaY),scroller=document.scrollingElement;
+    if(!scroller)return;
+    const atEdge=dir>0?scroller.scrollTop>=scroller.scrollHeight-scroller.clientHeight-2:scroller.scrollTop<=2;
+    // A gesture which starts while reading a tall panel must finish naturally.
+    if(!atEdge){wheelUsed=true;return;}
+    if(wheelDir!==dir){wheelAmount=0;wheelDir=dir;}
+    wheelAmount+=Math.abs(event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?scroller.clientHeight:1);
+    if(wheelAmount<48)return;
+    wheelUsed=true;
+    step(dir,panels.get(active)?.contains(document.activeElement));
+  }
+  window.addEventListener('wheel',wheelChapter,{passive:true});
   // Leave all real deep links, service routes, mail, phone and WhatsApp intact.
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -138,9 +210,10 @@
   });
   const restore=()=>show(getTarget(),{focus:true});
   window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);
-  document.addEventListener('israbyte:appearance',()=>{clearMotion();syncDock();});
-  reduced.addEventListener?.('change',()=>clearMotion());
-  new MutationObserver(syncDock).observe(root,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('israbyte:appearance',()=>{clearMotion(true);syncDock();});
+  reduced.addEventListener?.('change',()=>clearMotion(true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mask.hidden)clearMotion(true);});
+  new MutationObserver(()=>{if(!mask.hidden)clearMotion(true);syncDock();}).observe(root,{attributes:true,attributeFilter:['lang','dir']});
   const measure=()=>{
     root.style.setProperty('--chapter-header',Math.ceil(header.getBoundingClientRect().height)+'px');
     root.style.setProperty('--chapter-dock',Math.ceil(dock.getBoundingClientRect().height)+'px');
