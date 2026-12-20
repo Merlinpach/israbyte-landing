@@ -135,17 +135,29 @@ html[data-one-page="on"] #contact .cta-box p {max-width:56ch}
 }
 
 /* Real simultaneous sections: translations are visual only, never layout changes.
-   The SVG alpha mask reveals incoming content (not painted bars). */
+   The SVG clip path reveals the same opaque horizontal slits without an alpha surface. */
+@property --onepage-shift{syntax:"<length>";inherits:false;initial-value:0px}
+@property --onepage-out-top{syntax:"<length>";inherits:false;initial-value:0px}
 #onepage-mask-defs{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}
 html[data-onepage-motion="on"] main>section.onepage-outgoing,
 html[data-onepage-motion="on"] main>section.onepage-incoming{transform:translate3d(0,var(--onepage-shift,0px),0);pointer-events:none}
-html[data-onepage-motion="on"] main>section.onepage-outgoing{z-index:2}
-html[data-onepage-motion="on"] main>section.onepage-incoming{z-index:3;mask:url(#onepage-scene-mask);-webkit-mask:url(#onepage-scene-mask)}
+html[data-onepage-motion="on"] main>section.onepage-outgoing{z-index:2;clip-path:inset(var(--onepage-out-top,0px) 0 0)}
+html[data-onepage-motion="on"] main>section.onepage-incoming{z-index:3;clip-path:url(#onepage-scene-clip);-webkit-clip-path:url(#onepage-scene-clip)}
 html[data-one-page="on"] main>section .chapter-ink{position:absolute!important;z-index:25;max-width:none!important;max-height:none!important;object-fit:fill;pointer-events:none;display:block}
+/* Scale the progress bar instead of recalculating its width during scroll. */
+html[data-one-page="on"] header::after{width:100%;transform:scaleX(var(--onepage-progress,0));transform-origin:left center}
+html[data-one-page="on"][dir="rtl"] header::after{transform-origin:right center}
+/* Only while the section pair overlaps: avoid concurrent decorative repaints.
+   The moment the transition settles, the existing visual effects resume. */
+html[data-onepage-transition="on"] :is(.onepage-outgoing,.onepage-incoming),
+html[data-onepage-transition="on"] :is(.onepage-outgoing,.onepage-incoming) *,
+html[data-onepage-transition="on"] :is(.onepage-outgoing,.onepage-incoming) *::before,
+html[data-onepage-transition="on"] :is(.onepage-outgoing,.onepage-incoming) *::after{animation-play-state:paused!important}
+html[data-onepage-transition="on"] #quote .quote-form{backdrop-filter:none}
 .chapter-ink[hidden]{display:none!important}
 .chapter-ink-hidden{opacity:0!important}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
  html[data-onepage-motion="on"] main>section:not(:last-of-type){margin-bottom:0}
- html[data-onepage-motion="on"] main>section:is(.onepage-outgoing,.onepage-incoming){transform:none;mask:none;-webkit-mask:none;pointer-events:auto}
+ html[data-onepage-motion="on"] main>section:is(.onepage-outgoing,.onepage-incoming){transform:none;clip-path:none;-webkit-clip-path:none;pointer-events:auto}
  .chapter-ink{display:none!important}.chapter-ink-hidden{opacity:1!important}
 }

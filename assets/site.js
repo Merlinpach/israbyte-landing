@@ -197,11 +197,21 @@ const anchorSections=anchorLinks.map(link=>document.querySelector(link.getAttrib
 function layoutTop(el){const scene=el.closest('main > section');return el.getBoundingClientRect().top-(parseFloat(scene?.style.getPropertyValue('--onepage-shift'))||0);}
 let scrollQueued=false;
 function updateScroll(){
-  const total=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-  document.querySelector('header').style.setProperty('--scroll-progress',Math.min(100,Math.max(0,window.scrollY/total*100))+'%');
-  let current=null;
-  [...anchorSections].sort((a,b)=>layoutTop(a)-layoutTop(b)).forEach(s=>{if(layoutTop(s)<=Math.max(130,window.innerHeight*.35))current=s;});
-  anchorLinks.forEach(a=>{if(current&&a.getAttribute('href')==='#'+current.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+  const y=window.scrollY,viewport=window.innerHeight,total=Math.max(1,document.documentElement.scrollHeight-viewport);
+  // Read geometry first, once per anchor; avoid read/write layout thrashing.
+  let current=null,closestTop=-Infinity;
+  for(const section of anchorSections){
+    const top=layoutTop(section);
+    if(top<=Math.max(130,viewport*.35)&&top>=closestTop){current=section;closestTop=top;}
+  }
+  const progress=Math.min(1,Math.max(0,y/total)),header=document.querySelector('header');
+  if(document.documentElement.dataset.onePage==='on')header.style.setProperty('--onepage-progress',progress.toFixed(5));
+  else header.style.setProperty('--scroll-progress',progress*100+'%');
+  for(const link of anchorLinks){
+    const active=!!current&&link.getAttribute('href')==='#'+current.id;
+    if(active&&!link.hasAttribute('aria-current'))link.setAttribute('aria-current','location');
+    else if(!active&&link.hasAttribute('aria-current'))link.removeAttribute('aria-current');
+  }
   scrollQueued=false;
 }
 window.addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateScroll);}},{passive:true});
@@ -296,7 +306,7 @@ if(ctx){
     }
   }
   let lastPaint=0;
-  function animate(t){if(t-lastPaint>=32){drawNetwork(t);lastPaint=t;}frame=requestAnimationFrame(animate);}
+  function animate(t){if(t-lastPaint>=32&&document.documentElement.dataset.onepageTransition!=='on'){drawNetwork(t);lastPaint=t;}frame=requestAnimationFrame(animate);}
   function syncNetwork(){
     if(frame){cancelAnimationFrame(frame);frame=0;}
     if(!compactCanvas.matches&&!motionOff()&&visible&&!document.hidden) frame=requestAnimationFrame(animate);

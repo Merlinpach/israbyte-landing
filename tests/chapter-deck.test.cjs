@@ -17,10 +17,10 @@ test('one-page has all real sections, service and plan cards in accessible docum
 });
 test('scroll scrub is native, reversible and longer, with no hidden chapters or hijacked gestures',()=>{
   const js=read('assets/chapter-deck.js'),css=read('assets/chapter-deck.css'),site=read('assets/site.js');
-  assert.match(js,/addEventListener\('scroll',queue,\{passive:true\}\)/);
+  assert.match(js,/addEventListener\('scroll',onScroll,\{passive:true\}\)/);
   assert.doesNotMatch(js,/addEventListener\(['"](?:wheel|touchmove|touchstart)|preventDefault\(|history\.pushState|location\.reload|\.inert\s*=|section\.hidden/);
   assert.match(js,/Math\.round\(h\*\(root\.dataset\.motion==='subtle'\?\.2:\.46\)\)/);
-  assert.match(js,/const start=bottom-innerHeight,end=top-hh/);
+  assert.match(js,/const start=bottom-height,end=top-hh/);
   assert.match(js,/paint\(clamp\(\(y-start\)\/\(end-start\)\),width,view\)/);
   assert.match(js,/!reduced\.matches/);
   assert.match(css,/margin-bottom:var\(--onepage-runway/);
@@ -34,10 +34,34 @@ test('original style and 30-slit true-content PNG/SVG layers remain',()=>{
   for(const corner of ['sharp','soft'])assert.ok(css.includes('[data-corners="'+corner+'"]'));
   assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
   assert.match(css,/@media\(max-width:640px\)/);
-  assert.match(js,/Array.from\(\{length:30\}/);
-  assert.match(js,/maskUnits:'userSpaceOnUse'/);
-  assert.match(js,/canvas.toDataURL\('image\/png'\)/);
+  assert.match(js,/BAND_COUNT=30/);
+  assert.match(js,/clipPathUnits:'userSpaceOnUse'/);
+  assert.match(js,/canvas.toBlob\(blob=>/);
+  assert.match(js,/reader.readAsDataURL\(blob\)/);
   assert.match(js,/heading.classList.remove\('chapter-ink-hidden'\);img.remove\(\)/);
-  assert.match(css,/mask:url\(#onepage-scene-mask\)/);
+  assert.match(css,/clip-path:url\(#onepage-scene-clip\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
+});
+
+test('transition hot path has one SVG mutation, cached geometry and no synchronous bitmap encoding',()=>{
+  const js=read('assets/chapter-deck.js');
+  const render=js.slice(js.indexOf('  function render(){'),js.indexOf('  function queue(){'));
+  assert.doesNotMatch(render,/getBoundingClientRect|offsetTop|offsetHeight|offsetWidth|toBlob|toDataURL|rasterHeading/);
+  assert.match(render,/if\(geometryDirty\)rebuildGeometry\(\)/);
+  assert.match(render,/boundaries.find/);
+  assert.match(js,/requestIdleCallback\(work\)/);
+  assert.doesNotMatch(js,/toDataURL/);
+  const paint=js.slice(js.indexOf('  function paint('),js.indexOf('  function render()'));
+  assert.equal((paint.match(/setAttribute\(/g)||[]).length,1);
+  const vm=require('node:vm');
+  let writes=[],context={BAND_COUNT:30,clamp:n=>Math.max(0,Math.min(1,n)),shutters:{setAttribute(name,value){writes.push({name,value});}}};
+  vm.createContext(context);vm.runInContext(paint,context);
+  for(const p of [0,.2,.5,.8,1,.8,.5,.2,0])vm.runInContext(`paint(${p},1200,800)`,context);
+  assert.equal(writes.length,9);
+  assert.equal(writes[0].value,'');assert.equal(writes[8].value,'');
+  assert.equal(writes[1].value,writes[7].value);
+  assert.equal(writes[2].value,writes[6].value);
+  assert.equal(writes[3].value,writes[5].value);
+  assert.equal((writes[4].value.match(/M0 /g)||[]).length,30);
+  assert.ok(writes.every(v=>v.name==='d'));
 });

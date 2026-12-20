@@ -5,25 +5,39 @@
   if(root.dataset.onePage!=='on'||!main||!header)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)');
   const clamp=n=>Math.max(0,Math.min(1,n));
-  let activePair=null,revision=0,frame=0,skip=null;
+  let activePair=null,frame=0,skip=null,boundaries=[],sectionCount=0,geometryDirty=true,measureFrame=0;
+  let lastScroll=-Infinity,inkTimer=0,inkIdle=0,inkGeneration=0;
+  const cachedInk=new Map(),BAND_COUNT=30;
   const svgNode=(name,attrs={})=>{const node=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
   const svg=svgNode('svg',{id:'onepage-mask-defs',width:0,height:0,'aria-hidden':'true',focusable:'false'});
-  const defs=svgNode('defs'),mask=svgNode('mask',{id:'onepage-scene-mask',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,'mask-type':'alpha'});
-  const bands=Array.from({length:30},()=>svgNode('rect',{x:0,y:0,width:0,height:0,fill:'white'}));
-  mask.append(...bands);defs.append(mask);svg.append(defs);document.body.append(svg);
+  // A geometric SVG clip is equivalent to the old fully opaque alpha rectangles,
+  // but uses one path update, not 90 SVG attribute mutations per animation frame.
+  const defs=svgNode('defs'),clip=svgNode('clipPath',{id:'onepage-scene-clip',clipPathUnits:'userSpaceOnUse'});
+  const shutters=svgNode('path',{d:''});clip.append(shutters);defs.append(clip);svg.append(defs);document.body.append(svg);
   const ink=[];
   function clearInk(){for(const {heading,img} of ink){heading.classList.remove('chapter-ink-hidden');img.remove();}ink.length=0;}
-  // Draw each actual DOM text run, including wrapped and RTL lines, to a transparent
-  // PNG. Only during movement; the semantic HTML is always retained and restored.
-  function rasterHeading(panel,token){
+  function cancelInkPreparation(){
+    inkGeneration++;clearTimeout(inkTimer);inkTimer=0;
+    if(inkIdle&&window.cancelIdleCallback)cancelIdleCallback(inkIdle);inkIdle=0;
+    cachedInk.clear();
+  }
+  function activateInk(panel){
+    const item=cachedInk.get(panel);
+    if(!item||!item.img.complete||!item.img.naturalWidth)return;
+    // The bitmap was prepared and decoded while idle; no canvas or layout work here.
+    panel.append(item.img);item.img.hidden=false;item.heading.classList.add('chapter-ink-hidden');ink.push(item);
+  }
+  // Prepare actual DOM text runs, including wrapped and RTL lines, during idle time.
+  // PNGs are displayed only during movement; semantic HTML is always retained.
+  function rasterHeading(panel,generation){
     const heading=panel.querySelector('h1,h2');if(!heading||!heading.textContent.trim())return;
     const box=heading.getBoundingClientRect(),panelBox=panel.getBoundingClientRect();
-    if(box.width<2||box.height<2||box.bottom<0||box.top>innerHeight)return;
+    if(box.width<2||box.height<2)return;
     try{
       const pad=6,dpr=Math.min(3,Math.max(2,devicePixelRatio||1)),w=box.width+pad*2,h=box.height+pad*2;
       if(w*h*dpr*dpr>16000000)return;
       const canvas=document.createElement('canvas');canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);
-      const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(canvas.width/w,canvas.height/h);ctx.translate(pad,pad);
+      const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;ctx.scale(canvas.width/w,canvas.height/h);ctx.translate(pad,pad);
       ctx.textBaseline='alphabetic';const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT),range=document.createRange();let node,drawn=0;
       while((node=walker.nextNode())){
         if(!node.textContent.trim())continue;
@@ -41,68 +55,125 @@
       if(!drawn)return;
       const img=document.createElement('img');img.className='chapter-ink';img.alt='';img.setAttribute('aria-hidden','true');img.hidden=true;
       const border=getComputedStyle(panel);img.style.left=(box.left-panelBox.left-parseFloat(border.borderLeftWidth)-pad)+'px';img.style.top=(box.top-panelBox.top-parseFloat(border.borderTopWidth)-pad)+'px';img.style.width=w+'px';img.style.height=h+'px';
-      ink.push({heading,img});panel.append(img);
-      img.onload=()=>{if(token===revision&&activePair&&img.isConnected){img.hidden=false;heading.classList.add('chapter-ink-hidden');}};
-      img.src=canvas.toDataURL('image/png');
+      // Async PNG encoding and decoding are deliberately outside the scroll handler.
+      canvas.toBlob(blob=>{
+        if(!blob||generation!==inkGeneration)return;
+        const reader=new FileReader();
+        reader.onload=()=>{
+          if(generation!==inkGeneration)return;
+          img.onload=()=>{if(generation===inkGeneration)cachedInk.set(panel,{heading,img});};
+          img.src=reader.result;
+        };
+        reader.readAsDataURL(blob);
+      },'image/png');
     }catch(_){/* Live HTML remains visible if a PNG cannot be produced. */}
   }
 
   const sections=()=>[...main.children].filter(n=>n.matches('section[id]'));
-  const enabled=()=>!reduced.matches&&!forced.matches&&root.dataset.motion!=='off'&&!!window.CSS&&(CSS.supports('mask-image','url(#onepage-scene-mask)')||CSS.supports('-webkit-mask-image','url(#onepage-scene-mask)'));
+  const enabled=()=>!reduced.matches&&!forced.matches&&root.dataset.motion!=='off'&&!!window.CSS&&(CSS.supports('clip-path','url(#onepage-scene-clip)')||CSS.supports('-webkit-clip-path','url(#onepage-scene-clip)'));
   function reset(){
-    revision++;clearInk();
-    if(activePair){for(const section of [activePair.outgoing,activePair.incoming]){section.classList.remove('onepage-outgoing','onepage-incoming');section.style.removeProperty('--onepage-shift');}activePair=null;}
-    delete root.dataset.scrollMaskProgress;
+    if(!activePair)return;
+    clearInk();
+    for(const section of [activePair.outgoing,activePair.incoming]){
+      section.classList.remove('onepage-outgoing','onepage-incoming');section.style.removeProperty('--onepage-shift');section.style.removeProperty('--onepage-out-top');
+    }
+    activePair=null;delete root.dataset.onepageTransition;
   }
+  function prepareInk(){
+    clearTimeout(inkTimer);
+    // Wait until scrolling has settled, then process one heading per idle slice.
+    // Fast scroll or low-end devices can simply use the original HTML headings.
+    inkTimer=setTimeout(()=>{
+      inkTimer=0;
+      if(document.hidden||activePair||root.dataset.languageMotion||root.dataset.onepageMotion!=='on')return;
+      if(performance.now()-lastScroll<220){prepareInk();return;}
+      const next=sections().find(section=>!cachedInk.has(section)&&!prepared.has(section));
+      if(!next)return;
+      const generation=inkGeneration;
+      const work=deadline=>{
+        inkIdle=0;
+        if(generation!==inkGeneration||activePair||performance.now()-lastScroll<220||document.hidden)return;
+        if(deadline&&deadline.timeRemaining()<12){prepareInk();return;}
+        prepared.add(next);rasterHeading(next,generation);prepareInk();
+      };
+      if(window.requestIdleCallback)inkIdle=requestIdleCallback(work);else work();
+    },260);
+  }
+  const prepared=new Set();
+  function invalidateInk(){cancelInkPreparation();prepared.clear();prepareInk();}
   function measure(){
     const hh=Math.ceil(header.getBoundingClientRect().height),h=Math.max(1,innerHeight-hh);
     root.style.setProperty('--onepage-header',hh+'px');root.style.setProperty('--onepage-stage',h+'px');
-    // One viewport plus a 46% runway: a deliberately longer, slow scroll scrub.
+    // Preserve the deliberate slower 46% scroll runway.
     root.style.setProperty('--onepage-runway',Math.round(h*(root.dataset.motion==='subtle'?.2:.46))+'px');
     if(enabled())root.dataset.onepageMotion='on';else{delete root.dataset.onepageMotion;reset();skip=null;}
+    geometryDirty=true;
+  }
+  function rebuildGeometry(){
+    // Only on resize/reflow, not each animation frame: all distances are untransformed.
+    const y=window.scrollY,hh=header.getBoundingClientRect().height,height=innerHeight,view=Math.max(1,height-hh),list=sections();
+    const origin=main.getBoundingClientRect().top+y;sectionCount=list.length;
+    boundaries=list.slice(1).map((incoming,i)=>{
+      const outgoing=list[i],bottom=origin+outgoing.offsetTop+outgoing.offsetHeight,top=origin+incoming.offsetTop;
+      const start=bottom-height,end=top-hh;
+      return {outgoing,incoming,start,end,view,width:incoming.offsetWidth,outHeight:outgoing.offsetHeight};
+    });
+    geometryDirty=false;
   }
   function paint(p,width,height){
-    const unit=height/bands.length;mask.setAttribute('width',String(width));mask.setAttribute('height',String(height));
-    bands.forEach((rect,i)=>{
-      // Bottom-to-top stagger; increasing/decreasing native scroll gives the exact reverse.
-      const rank=bands.length-1-i,local=clamp((p-rank*.48/(bands.length-1))/.52),eased=local*local*(3-2*local),h=eased*unit;
-      rect.setAttribute('width',String(width));rect.setAttribute('height',String(h+(local===1?.75:0)));rect.setAttribute('y',String((i+.5)*unit-h/2-(local===1?.375:0)));
-    });
-    root.dataset.scrollMaskProgress=p.toFixed(3);
-  }
-  function locate(){
-    const y=window.scrollY,hh=header.getBoundingClientRect().height,view=Math.max(1,innerHeight-hh),list=sections();
-    // main is the offset parent. offsetTop/Height do not include our visual transform.
-    const origin=main.getBoundingClientRect().top+y;
-    for(let i=1;i<list.length;i++){
-      const outgoing=list[i-1],incoming=list[i],bottom=origin+outgoing.offsetTop+outgoing.offsetHeight,top=origin+incoming.offsetTop;
-      const start=bottom-innerHeight,end=top-hh;
-      if(y>start+.5&&y<end-.5&&end>start){return {outgoing,incoming,start,end,y,view,width:incoming.offsetWidth};}
+    // The stagger and easing remain identical to the original opaque SVG slits.
+    const unit=height/BAND_COUNT,parts=[];
+    for(let i=0;i<BAND_COUNT;i++){
+      const rank=BAND_COUNT-1-i,local=clamp((p-rank*.48/(BAND_COUNT-1))/.52),eased=local*local*(3-2*local),h=eased*unit;
+      if(h<.01)continue;
+      const y=(i+.5)*unit-h/2-(local===1?.375:0),bottom=y+h+(local===1?.75:0);
+      parts.push(`M0 ${y.toFixed(2)}H${width}V${bottom.toFixed(2)}H0Z`);
     }
-    return null;
+    shutters.setAttribute('d',parts.join(''));
   }
   function render(){
     frame=0;
     if(root.dataset.onepageMotion!=='on'||document.hidden||root.dataset.languageMotion){reset();return;}
-    const pair=locate();
-    if(!pair){if(activePair)reset();skip=null;return;}
+    if(geometryDirty)rebuildGeometry();
+    const y=window.scrollY,pair=boundaries.find(({start,end})=>y>start+.5&&y<end-.5&&end>start);
+    if(!pair){if(activePair){reset();prepareInk();}skip=null;return;}
     if(skip===pair.incoming)return;
     if(skip)skip=null;
-    const {outgoing,incoming,start,end,y,view,width}=pair;
-    const changed=!activePair||activePair.incoming!==incoming;
-    if(changed){reset();activePair=pair;outgoing.classList.add('onepage-outgoing');incoming.classList.add('onepage-incoming');}
+    const {outgoing,incoming,start,end,view,width,outHeight}=pair;
+    const changed=!activePair||activePair.incoming!==incoming||activePair.outgoing!==outgoing;
+    const resized=activePair!==pair;
+    if(changed){
+      reset();activePair=pair;root.dataset.onepageTransition='on';
+      outgoing.classList.add('onepage-outgoing');incoming.classList.add('onepage-incoming');
+      activateInk(outgoing);activateInk(incoming);
+    }
+    // Reflow/toolbar resizing updates the active geometry without restarting the mask.
+    if(resized){activePair=pair;outgoing.style.setProperty('--onepage-out-top',Math.max(0,outHeight-view)+'px');}
     outgoing.style.setProperty('--onepage-shift',(y-start)+'px');incoming.style.setProperty('--onepage-shift',(y-end)+'px');
     paint(clamp((y-start)/(end-start)),width,view);
-    if(changed){const token=revision;rasterHeading(outgoing,token);rasterHeading(incoming,token);}
   }
   function queue(){if(!frame)frame=requestAnimationFrame(render);}
-  function remeasure(){reset();skip=null;measure();queue();}
-  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',remeasure,{passive:true});
+  function onScroll(){lastScroll=performance.now();queue();if(!inkTimer&&!inkIdle&&prepared.size<sectionCount)prepareInk();}
+  // ResizeObserver batches actual layout changes; scroll only consumes cached geometry.
+  function remeasure(){
+    if(measureFrame)return;
+    measureFrame=requestAnimationFrame(()=>{
+      measureFrame=0;clearInk();skip=null;measure();invalidateInk();queue();
+    });
+  }
+  function layoutChanged(){geometryDirty=true;queue();}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',remeasure,{passive:true});
   window.addEventListener('pageshow',remeasure);document.addEventListener('israbyte:appearance',remeasure);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else queue();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else{queue();prepareInk();}});
   reduced.addEventListener?.('change',remeasure);forced.addEventListener?.('change',remeasure);
-  new MutationObserver(()=>{reset();queue();}).observe(root,{attributes:true,attributeFilter:['lang','dir','data-language-motion']});
-  if('ResizeObserver' in window)new ResizeObserver(()=>{remeasure();}).observe(header);
+  new MutationObserver(()=>{reset();geometryDirty=true;invalidateInk();queue();}).observe(root,{attributes:true,attributeFilter:['lang','dir','data-language-motion']});
+  if('ResizeObserver' in window){
+    new ResizeObserver(remeasure).observe(header);
+    const resizeObserver=new ResizeObserver(layoutChanged);
+    for(const section of sections())resizeObserver.observe(section);
+    resizeObserver.observe(main);
+  }
   // No wheel/touch interception, artificial navigation, section hiding, or page reloads.
   // Keyboard focus is always allowed to expose the semantic element in its real layout.
   document.addEventListener('focusin',e=>{
@@ -111,5 +182,5 @@
     skip=activePair.incoming;reset();
     const r=e.target.getBoundingClientRect();if(r.top<header.getBoundingClientRect().bottom||r.bottom>innerHeight)e.target.scrollIntoView({block:'center',behavior:'instant'});
   });
-  measure();queue();document.fonts?.ready.then(()=>{reset();queue();});
+  measure();queue();document.fonts?.ready.then(()=>{geometryDirty=true;invalidateInk();queue();});
 })();
