@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/assets/premium.css">
   <link rel="stylesheet" href="/assets/brand-experience.css">
   <link rel="stylesheet" href="/assets/mobile-compat.css">
+  <link rel="stylesheet" href="/assets/chapter-deck.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
 </head>
 <body>
@@ -52,9 +53,11 @@
     </div>
   </header>
 
+  <nav class="chapter-dock" id="chapter-dock" aria-label="Site sections" hidden></nav>
+
   <main>
     <!-- Hero -->
-    <section class="hero hero-home">
+    <section id="home" class="hero hero-home">
       <canvas class="network-canvas" aria-hidden="true"></canvas>
       <div class="hero-traces" aria-hidden="true"><span></span><span></span></div>
       <div class="container hero-grid">
@@ -376,6 +379,7 @@
   <script src="/assets/site.js" defer></script>
   <script src="/assets/premium.js" defer></script>
   <script src="/assets/brand-experience.js" defer></script>
+  <script src="/assets/chapter-deck.js" defer></script>
 </body>
 </html>
 

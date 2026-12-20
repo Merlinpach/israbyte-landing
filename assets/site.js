@@ -195,6 +195,7 @@ const anchorLinks=[...navigation.querySelectorAll('a[href^="#"]')];
 const anchorSections=anchorLinks.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
 let scrollQueued=false;
 function updateScroll(){
+  if(document.documentElement.dataset.chapterDeck==='on'){scrollQueued=false;return;}
   const total=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
   document.querySelector('header').style.setProperty('--scroll-progress',Math.min(100,Math.max(0,window.scrollY/total*100))+'%');
   let current=null;
@@ -226,6 +227,7 @@ function finishAnchor(target,keyboard,alreadyFocused){
   }
 }
 document.addEventListener('click',e=>{
+  if(document.documentElement.dataset.chapterDeck==='on')return;
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
   const url=new URL(a.href,location.href);
