@@ -7,15 +7,15 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   let activePair=null,frame=0,skip=null,boundaries=[],sectionCount=0,geometryDirty=true,measureFrame=0;
   let lastScroll=-Infinity,inkTimer=0,inkIdle=0,inkGeneration=0;
-  const cachedInk=new Map(),BAND_COUNT=30;
+  const cachedInk=new Map();
   const svgNode=(name,attrs={})=>{const node=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
   const svg=svgNode('svg',{id:'onepage-mask-defs',width:0,height:0,'aria-hidden':'true',focusable:'false'});
-  // A geometric SVG clip is equivalent to the old fully opaque alpha rectangles,
-  // but uses one path update, not 90 SVG attribute mutations per animation frame.
+  // A single circular aperture replaces the striped wipe. The original content is
+  // still revealed, not a screenshot or a translated carousel.
   const defs=svgNode('defs'),clip=svgNode('clipPath',{id:'onepage-scene-clip',clipPathUnits:'userSpaceOnUse'});
   const shutters=svgNode('path',{d:''});clip.append(shutters);defs.append(clip);svg.append(defs);document.body.append(svg);
   const ink=[];
-  function clearInk(){for(const {heading,img} of ink){heading.classList.remove('chapter-ink-hidden');img.remove();}ink.length=0;}
+  function clearInk(){for(const {heading,img} of ink){heading.classList.remove('chapter-ink-hidden');img.style.removeProperty('transform');img.remove();}ink.length=0;}
   function cancelInkPreparation(){
     inkGeneration++;clearTimeout(inkTimer);inkTimer=0;
     if(inkIdle&&window.cancelIdleCallback)cancelIdleCallback(inkIdle);inkIdle=0;
@@ -61,7 +61,7 @@
         const reader=new FileReader();
         reader.onload=()=>{
           if(generation!==inkGeneration)return;
-          img.onload=()=>{if(generation===inkGeneration)cachedInk.set(panel,{heading,img});};
+          img.onload=()=>{if(generation===inkGeneration)cachedInk.set(panel,{panel,heading,img});};
           img.src=reader.result;
         };
         reader.readAsDataURL(blob);
@@ -120,16 +120,18 @@
     });
     geometryDirty=false;
   }
-  function paint(p,width,height){
-    // The stagger and easing remain identical to the original opaque SVG slits.
-    const unit=height/BAND_COUNT,parts=[];
-    for(let i=0;i<BAND_COUNT;i++){
-      const rank=BAND_COUNT-1-i,local=clamp((p-rank*.48/(BAND_COUNT-1))/.52),eased=local*local*(3-2*local),h=eased*unit;
-      if(h<.01)continue;
-      const y=(i+.5)*unit-h/2-(local===1?.375:0),bottom=y+h+(local===1?.75:0);
-      parts.push(`M0 ${y.toFixed(2)}H${width}V${bottom.toFixed(2)}H0Z`);
+  function paint(p,width,height,rtl=false){
+    // Portal-style iris: one path, mirrored origin, deterministic forward/reverse.
+    let d='';
+    if(p>=1)d=`M0 0H${width}V${height}H0Z`;
+    else if(p>0){
+      const cx=width*(rtl?.28:.72),cy=height*.46;
+      const maxRadius=Math.hypot(Math.max(cx,width-cx),Math.max(cy,height-cy))+2;
+      const r=maxRadius*(1-Math.pow(1-p,1.6));
+      const left=(cx-r).toFixed(2),right=(cx+r).toFixed(2),y=cy.toFixed(2),radius=r.toFixed(2);
+      d=`M${left} ${y}A${radius} ${radius} 0 1 0 ${right} ${y}A${radius} ${radius} 0 1 0 ${left} ${y}Z`;
     }
-    shutters.setAttribute('d',parts.join(''));
+    shutters.setAttribute('d',d);
   }
   function render(){
     frame=0;
@@ -150,7 +152,14 @@
     // Reflow/toolbar resizing updates the active geometry without restarting the mask.
     if(resized){activePair=pair;outgoing.style.setProperty('--onepage-out-top',Math.max(0,outHeight-view)+'px');}
     outgoing.style.setProperty('--onepage-shift',(y-start)+'px');incoming.style.setProperty('--onepage-shift',(y-end)+'px');
-    paint(clamp((y-start)/(end-start)),width,view);
+    const progress=clamp((y-start)/(end-start));
+    paint(progress,width,view,root.dir==='rtl');
+    // Headings are independently composited bitmap layers when already decoded.
+    // No layout reads, new bitmaps, or per-frame reconstruction.
+    for(const item of ink){
+      const offset=item.panel===incoming?(1-progress)*16:-progress*9;
+      item.img.style.transform=`translate3d(0,${offset.toFixed(2)}px,0)`;
+    }
   }
   function queue(){if(!frame)frame=requestAnimationFrame(render);}
   function onScroll(){lastScroll=performance.now();queue();if(!inkTimer&&!inkIdle&&prepared.size<sectionCount)prepareInk();}

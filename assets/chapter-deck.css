@@ -135,7 +135,7 @@ html[data-one-page="on"] #contact .cta-box p {max-width:56ch}
 }
 
 /* Real simultaneous sections: translations are visual only, never layout changes.
-   The SVG clip path reveals the same opaque horizontal slits without an alpha surface. */
+   The SVG clip path reveals a circular aperture without an alpha surface. */
 @property --onepage-shift{syntax:"<length>";inherits:false;initial-value:0px}
 @property --onepage-out-top{syntax:"<length>";inherits:false;initial-value:0px}
 #onepage-mask-defs{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}

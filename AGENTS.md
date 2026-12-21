@@ -18,6 +18,7 @@
 | Главная / секции / SEO | `index.html`; страницы `services/{business,equipment,home}/index.html` → [Архитектура](docs/architecture.md) |
 | Базовый стиль / эффекты / логотип-меню | `assets/site.css` → `premium.css` → `brand-experience.css`; `premium.js`, `brand-experience.js` |
 | One-page, SVG-переходы и последовательные услуги/тарифы | `assets/chapter-deck.js`, `assets/chapter-deck.css`, `index.html` → [Архитектура](docs/architecture.md) |
+| Фирменные орбиты и фоновые световые дуги | `assets/orbit-field.css`, `assets/orbit-field.js` → [Архитектура](docs/architecture.md) |
 | Язык, плавность, навигация, WhatsApp | `assets/site.js`, `assets/brand-experience.css` |
 | Редактор и API (только admin-preview) | `editor/{index.html,editor.js,appearance-editor.js,editor.css}`, `api/editor.js` → [Администрирование](docs/admin-setup.md) |
 | GitHub, Vercel, DNS, откат | [Публикация](docs/deployment.md), [Безопасность](SECURITY.md) |

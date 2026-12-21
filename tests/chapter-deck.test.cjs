@@ -21,24 +21,24 @@ test('scroll scrub is native, reversible and longer, with no hidden chapters or 
   assert.doesNotMatch(js,/addEventListener\(['"](?:wheel|touchmove|touchstart)|preventDefault\(|history\.pushState|location\.reload|\.inert\s*=|section\.hidden/);
   assert.match(js,/Math\.round\(h\*\(root\.dataset\.motion==='subtle'\?\.2:\.46\)\)/);
   assert.match(js,/const start=bottom-height,end=top-hh/);
-  assert.match(js,/paint\(clamp\(\(y-start\)\/\(end-start\)\),width,view\)/);
+  assert.match(js,/paint\(progress,width,view,root.dir==='rtl'\)/);
   assert.match(js,/!reduced\.matches/);
   assert.match(css,/margin-bottom:var\(--onepage-runway/);
   assert.match(site,/layoutTop\(target\)-offset/);
   assert.match(site,/history\.pushState/);
   assert.doesNotMatch(css,/#chapter-dock|#chapter-plan-tabs|chapter-panel\[hidden\]/);
 });
-test('original style and 30-slit true-content PNG/SVG layers remain',()=>{
+test('original style and separate circular true-content PNG/SVG layers remain',()=>{
   const css=read('assets/chapter-deck.css'),js=read('assets/chapter-deck.js');
   for(const variant of ['split','reverse'])assert.ok(css.includes('[data-hero-layout="'+variant+'"] #home .hero-grid'));
   for(const corner of ['sharp','soft'])assert.ok(css.includes('[data-corners="'+corner+'"]'));
   assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
   assert.match(css,/@media\(max-width:640px\)/);
-  assert.match(js,/BAND_COUNT=30/);
+  assert.match(js,/Math.hypot\(Math.max\(cx,width-cx\),Math.max\(cy,height-cy\)\)/);
   assert.match(js,/clipPathUnits:'userSpaceOnUse'/);
   assert.match(js,/canvas.toBlob\(blob=>/);
   assert.match(js,/reader.readAsDataURL\(blob\)/);
-  assert.match(js,/heading.classList.remove\('chapter-ink-hidden'\);img.remove\(\)/);
+  assert.match(js,/heading.classList.remove\('chapter-ink-hidden'\);img.style.removeProperty\('transform'\);img.remove\(\)/);
   assert.match(css,/clip-path:url\(#onepage-scene-clip\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
@@ -54,7 +54,7 @@ test('transition hot path has one SVG mutation, cached geometry and no synchrono
   const paint=js.slice(js.indexOf('  function paint('),js.indexOf('  function render()'));
   assert.equal((paint.match(/setAttribute\(/g)||[]).length,1);
   const vm=require('node:vm');
-  let writes=[],context={BAND_COUNT:30,clamp:n=>Math.max(0,Math.min(1,n)),shutters:{setAttribute(name,value){writes.push({name,value});}}};
+  let writes=[],context={shutters:{setAttribute(name,value){writes.push({name,value});}}};
   vm.createContext(context);vm.runInContext(paint,context);
   for(const p of [0,.2,.5,.8,1,.8,.5,.2,0])vm.runInContext(`paint(${p},1200,800)`,context);
   assert.equal(writes.length,9);
@@ -62,6 +62,15 @@ test('transition hot path has one SVG mutation, cached geometry and no synchrono
   assert.equal(writes[1].value,writes[7].value);
   assert.equal(writes[2].value,writes[6].value);
   assert.equal(writes[3].value,writes[5].value);
-  assert.equal((writes[4].value.match(/M0 /g)||[]).length,30);
+  assert.equal(writes[4].value,'M0 0H1200V800H0Z');
+  assert.match(writes[2].value,/^M[-.0-9]+ [0-9.]+A/);
+  assert.equal((writes[2].value.match(/A/g)||[]).length,2);
+  const radius = v=>Number(v.match(/A([.0-9]+)/)[1]);
+  assert.ok(radius(writes[1].value)<radius(writes[2].value));
+  assert.ok(radius(writes[2].value)<radius(writes[3].value));
+  vm.runInContext('paint(.5,1200,800,true)',context);
+  assert.notEqual(writes[9].value,writes[2].value);
+  assert.equal(radius(writes[9].value),radius(writes[2].value));
+  assert.match(render,/item.img.style.transform=`translate3d/);
   assert.ok(writes.every(v=>v.name==='d'));
 });
