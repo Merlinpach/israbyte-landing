@@ -68,6 +68,7 @@
   if(!art)return;
   const s={panel,art,scene,stage:null,world:null,ready:false,loading:false,failed:false,x:0,goal:0,phase:1,lastWritten:null,scale:1};
   states.set(panel,s);
+  const still=original(art);if(still)readyImage(still).catch(()=>{});
   if('ResizeObserver'in window)new ResizeObserver(()=>layout(s)).observe(art);
   new MutationObserver(()=>{if(!syncCustom(s))return;if(isVisible(s.panel))init(s)}).observe(art,{childList:true,subtree:false});
  });

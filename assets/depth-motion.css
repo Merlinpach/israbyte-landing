@@ -105,3 +105,11 @@ html[data-chapter-deck="on"] #services .service-tab{transition:border-color .18s
 .chapter-incoming :is(.hero-grid>div:first-child,.hero-badges,.section-head,.service-tabs,.service-panel-copy,.plan-card,#sla,.quote-form,.cta-box>div:not(.v2-surface-light)){opacity:clamp(0,calc((var(--depth-arrive) - .43)*1.755),1)}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){#services .service-panel.is-switching .service-panel-copy{animation:none!important}}
 html[data-motion="off"] #services .service-panel.is-switching .service-panel-copy{animation:none!important}
+
+/* First-paint fallback: CSS stills share the same eagerly decoded sources as the image elements. */
+#services #service-panel-1 .service-art{--v2-still:url("/assets/premium-server.webp")}
+#services #service-panel-2 .service-art{--v2-still:url("/assets/service-equipment.webp")}
+#services #service-panel-3 .service-art{--v2-still:url("/assets/service-home.webp")}
+html[data-chapter-deck="on"] #services .service-art:not(:has(.service-photo)){background-image:var(--v2-still);background-position:center;background-size:cover;background-repeat:no-repeat}
+@media(max-width:760px){html[data-chapter-deck="on"] #services .service-art:not(:has(.service-photo)){background-size:contain}}
+#services .service-panel.is-switching .service-art img{animation:none!important}
