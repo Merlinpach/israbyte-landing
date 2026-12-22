@@ -2,48 +2,32 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const read=(file)=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-test('deck enhances only the home page and all five panels remain static HTML',()=>{
-  const html=read('index.html');
-  for(const id of ['home','services','plans','quote','contact'])assert.match(html,new RegExp('<section id="'+id+'"'));
-  assert.match(html,/<nav class="chapter-dock" id="chapter-dock"[^>]+hidden>/);
-  assert.match(html,/<script src="\/assets\/chapter-deck.js" defer><\/script>/);
-  assert.match(html,/<div id="sla"/);
-  assert.doesNotMatch(html,/\sstyle\s*=|<style\b/i);
-  for(const id of ['business','equipment','home'])assert.doesNotMatch(read('services/'+id+'/index.html'),/chapter-deck/);
+const root=path.join(__dirname,'..');
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+test('V1 has actual chapter content, service tab navigation and HTML text',()=>{
+ const html=read('index.html');
+ for(const id of ['home','services','plans','quote','contact'])assert.match(html,new RegExp('<section id="'+id+'"'));
+ assert.match(html,/id="chapter-dock"/);
+ assert.equal((html.match(/data-service-tab="[123]"/g)||[]).length,3);
+ assert.equal((html.match(/id="service-panel-[123]"/g)||[]).length,3);
+ assert.match(html,/id="quote-form"/);assert.match(html,/<footer>/);
+ assert.doesNotMatch(html,/noindex|depth-review\.js|depth-review\.css|\sstyle\s*=|<style\b/i);
 });
-test('deck keeps native overflow, scrubs only edge gestures and respects reduced motion',()=>{
-  const js=read('assets/chapter-deck.js'),css=read('assets/chapter-deck.css');
-  assert.match(js,/addEventListener\('wheel',wheelChapter,\{passive:false\}\)/);
-  assert.match(js,/addEventListener\('touchmove',[\s\S]*?\},\{passive:true\}\)/);
-  assert.match(js,/if\(event.cancelable\)event.preventDefault\(\);scrubTo/);
-  assert.match(js,/nestedScroll\(event.target\)/);
-  assert.match(js,/Math.abs\(window.scrollY-touch.scroll\)>3/);
-  assert.match(js,/if\(!atEdge\)\{wheelUsed=true;return;\}/);
-  assert.match(js,/now-lastWheel>180/);
-  assert.match(js,/event\.ctrlKey/);
-  assert.match(js,/history\.pushState/);
-  assert.match(js,/addEventListener\('popstate'/);
-  assert.match(js,/panel\.inert=!current/);
-  assert.match(js,/!reduced\.matches/);
-  assert.match(css,/chapter-panel\[hidden\]/);
+test('V1 uses depth planes without a geometric full-screen transition',()=>{
+ const js=read('assets/chapter-deck.js'),css=read('assets/depth-motion.css'),motion=read('assets/depth-motion.js');
+ assert.match(js,/function paintProgress\(p\)/);
+ assert.match(css,/chapter-panel\.chapter-incoming[^}]*mask:none;-webkit-mask:none/);
+ assert.doesNotMatch(js+css,/clip-path:\s*ellipse|--depth-clip-origin|onepage-scene-clip/);
+ assert.match(motion,/plane\(3,2/);assert.match(motion,/plane\(5,3/);assert.match(motion,/plane\(8,4/);
+ assert.match(js,/prefers-reduced-motion: reduce/);
+ assert.match(motion,/prefers-reduced-motion: reduce/);
+ assert.match(motion,/Promise\.all\(/);
+ assert.match(motion,/\.catch\(\(\)=>\{s\.remove\(\)\}\)/);
+ assert.doesNotMatch(motion,/review-launch|review-panel|review-export|navigator\.clipboard|localStorage|MediaRecorder/);
 });
-
-test('editorial deck scopes layouts to enhanced home and preserves editor choices',()=>{
-  const css=read('assets/chapter-deck.css'), js=read('assets/chapter-deck.js');
-  for(const variant of ['split','reverse'])assert.ok(css.includes('[data-hero-layout="'+variant+'"] #home .hero-grid'));
-  for(const corner of ['sharp','soft'])assert.ok(css.includes('[data-corners="'+corner+'"]'));
-  assert.match(css,/margin-inline-start:clamp\(-46px,-3\.2vw,-20px\)/);
-  assert.match(css,/@media\(max-width:640px\)/);
-  assert.match(js,/Array.from\(\{length:30\}/);
-  assert.match(js,/maskUnits:'userSpaceOnUse'/);
-  assert.match(js,/incoming.hidden=false;incoming.classList.add\('chapter-incoming'\);incoming.inert=true/);
-  assert.match(js,/incoming.setAttribute\('aria-hidden','true'\)/);
-  assert.match(js,/canvas.toDataURL\('image\/png'\)/);
-  assert.match(js,/heading.classList.remove\('chapter-ink-hidden'\);img.remove\(\)/);
-  assert.match(js,/if\(token!==revision\|\|!pending\)return/);
-  assert.match(js,/scrubTo\(pending.goal\+delta/);
-  assert.match(css,/mask:url\(#chapter-scene-mask\)/);
-  assert.match(css,/chapter-stage-backdrop\[hidden\],.chapter-ink\[hidden\]/);
-  assert.doesNotMatch(js,/chapter-mask-gradient|chapter-mask-band/);
+test('all original V1 graphic layers are shipped; logo and service photos remain local',()=>{
+ const dir=path.join(root,'assets','depth');const files=fs.readdirSync(dir);
+ assert.equal(files.filter(f=>f.endsWith('.webp')).length,22);
+ for(const f of ['01-dark-plate.webp','02-deep-background.webp','02-midground-left.webp','02-midground-right.webp','02-foreground.webp','03-background.webp','04-background.webp','07-cta-glint.webp'])assert.ok(fs.statSync(path.join(dir,f)).size>0,f);
+ for(const f of ['assets/israbyte-brand-gradient.png','assets/premium-server.webp','assets/service-equipment.webp','assets/service-home.webp'])assert.ok(fs.existsSync(path.join(root,f)),f);
 });

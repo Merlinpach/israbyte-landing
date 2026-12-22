@@ -28,3 +28,7 @@
 
 ## Перед завершением
 Проверить diff и синтаксис только изменённых файлов; для редактора `node --test tests/*.cjs` в admin-preview. Проверить desktop/mobile, три языка и RTL, клавиатуру, reduced motion, нужные ссылки, консоль/сеть. Убедиться, что production не содержит editor/api, а preview защищён. Опубликовать только относящийся к задаче diff. В ответе указать файлы, коммит/PR, результаты и ограничения. Подробнее — [README](README.md).
+
+## 22.12.2026 — approved V1 release baseline
+- Owner selected the original Depth & Light V1 (`f6c73e8e1b0cea582c13c79931bc05a293aa4d35`) as the public visual baseline. See [V1 design and release](docs/depth-light-v1.md).
+- Preserve V1 layered scenes and logo menu. Do not introduce a full-screen circle, ellipse, geometric wipe, or the rejected V5. The later graphic-correction pack must be validated and integrated separately. Keep the private review UI out of public production.

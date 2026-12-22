@@ -128,6 +128,7 @@
   function clearMotion(commitPending=false){
     const interrupted=pending;pending=null;revision++;cancelAnimationFrame(motionFrame);motionFrame=0;clearInk();backdrop.hidden=true;
     delete root.dataset.chapterMotion;
+    for(const panel of panels.values())for(const name of ['--depth-arrive','--depth-passage','--depth-depart'])panel.style.removeProperty(name);
     if(commitPending&&interrupted){if(interrupted.scrub&&location.hash!==interrupted.hash)history.pushState(null,'',interrupted.hash);activate(interrupted.target,interrupted.focus);}
     else hideInactive();
   }
@@ -150,17 +151,17 @@
   function activate(target,focus){
     active=sceneFor(target);hideInactive();
     panels.get(active).querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    syncDock();focusAndScroll(target,focus);
+    syncDock();focusAndScroll(target,focus);document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
   }
   function canAnimate(){return active&&!reduced.matches&&root.dataset.motion!=='off'&&!document.hidden&&!matchMedia('(forced-colors: active)').matches&&!!window.CSS&&(CSS.supports('mask-image','url(#chapter-scene-mask)')||CSS.supports('-webkit-mask-image','url(#chapter-scene-mask)'));}
   function paintProgress(p){
     if(!pending)return;pending.progress=clamp(p);
-    const {width,height,forward}=pending,unit=height/bands.length;
-    bands.forEach((band,i)=>{const rank=forward?bands.length-1-i:i;const local=clamp((p-rank*.48/(bands.length-1))/.52),eased=local*local*(3-2*local),h=eased*unit;
-      // Half-pixel overlap only at fully open slits prevents antialias seams.
-      band.setAttribute('width',String(width));band.setAttribute('height',String(h+(local===1?.75:0)));band.setAttribute('y',String((i+.5)*unit-h/2-(local===1?.375:0)));
-    });
-    root.dataset.chapterMotion=p.toFixed(3);
+    const v=pending.progress, eased=v*v*(3-2*v), dir=pending.forward?1:-1;
+    const incoming=panels.get(sceneFor(pending.target)), outgoing=panels.get(active);
+    incoming.style.setProperty('--depth-arrive',eased.toFixed(4));
+    incoming.style.setProperty('--depth-passage',((1-eased)*dir).toFixed(4));
+    outgoing.style.setProperty('--depth-depart',eased.toFixed(4));
+    root.dataset.chapterMotion=v.toFixed(3);
   }
   function begin(target,focus,scrub=false){
     const id=sceneFor(target),incoming=panels.get(id),outgoing=panels.get(active);
@@ -173,7 +174,7 @@
     mask.setAttribute('width',String(width));mask.setAttribute('height',String(height));paintProgress(0);
     backdrop.hidden=false;incoming.hidden=false;incoming.classList.add('chapter-incoming');incoming.inert=true;incoming.setAttribute('aria-hidden','true');
     incoming.querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    const token=revision;rasterHeading(outgoing,token);rasterHeading(incoming,token);
+    // Headings remain live HTML; depth is driven by the independent graphic layers.
     return true;
   }
   function complete(){
@@ -199,7 +200,7 @@
     clearMotion();
     if(id===active){focusAndScroll(target,focus);return;}
     if(!motion||!canAnimate()||!begin(target,focus)){activate(target,focus);return;}
-    timed(1,root.dataset.motion==='subtle'?350:740);
+    timed(1,root.dataset.motion==='subtle'?280:840);
   }
   function go(target,hash,focus=true){
     if(!target||!sceneFor(target))return;
@@ -210,8 +211,9 @@
   prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
   // Native scrolling inside tall chapters; only an edge gesture scrubs the mask.
   // Wheel cancellation is limited to a transition, never to zoom, controls, or reading.
-  let lastWheel=-Infinity,wheelAmount=0,wheelDir=0,wheelUsed=false;
-  const blocked=target=>root.dataset.languageMotion||target.closest?.('input,textarea,select,[contenteditable],details[open],.menu-open,[role="dialog"]')||document.activeElement?.matches('input,textarea,select,[contenteditable]');
+  let lastWheel=-Infinity,wheelAmount=0,wheelDir=0,wheelUsed=false,wheelTimer=0;
+  const settleWheel=()=>{clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{if(pending?.scrub)timed(pending.goal>.16?1:0,Math.max(180,580*(1-pending.progress)));},220);};
+  const blocked=target=>root.dataset.languageMotion||target.closest?.('input,textarea,select,[contenteditable],details[open],.menu-open,[role="dialog"]')||document.activeElement?.matches('input,textarea,select,[contenteditable]')||target.closest?.('#depth-review');
   function nestedScroll(target){for(let node=target;node instanceof Element&&node!==document.body&&node!==root;node=node.parentElement){if(node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY))return true;}return false;}
   function atBoundary(dir){const scroller=document.scrollingElement;return scroller&&(dir>0?scroller.scrollTop>=scroller.scrollHeight-scroller.clientHeight-2:scroller.scrollTop<=2);}
   const adjacent=dir=>panels.get(order()[order().indexOf(active)+dir]);
@@ -221,13 +223,13 @@
     const now=performance.now();if(now-lastWheel>180){wheelAmount=0;wheelDir=0;wheelUsed=false;}lastWheel=now;
     if(blocked(event.target)||nestedScroll(event.target)){if(pending?.scrub)clearMotion();wheelUsed=true;return;}
     const dir=Math.sign(event.deltaY),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
-    if(pending){if(!pending.scrub)return;if(event.cancelable)event.preventDefault();scrubTo(pending.goal+delta*(pending.forward?1:-1)/scrubDistance());wheelUsed=true;return;}
+    if(pending){if(!pending.scrub)return;if(event.cancelable)event.preventDefault();scrubTo(pending.goal+delta*(pending.forward?1:-1)/scrubDistance());settleWheel();wheelUsed=true;return;}
     if(wheelUsed)return;
     const atEdge=atBoundary(dir);if(!atEdge){wheelUsed=true;return;}
     if(!adjacent(dir))return;
     if(wheelDir!==dir){wheelAmount=0;wheelDir=dir;}wheelAmount+=Math.abs(delta);if(wheelAmount<48)return;
     wheelUsed=true;const target=adjacent(dir),focus=panels.get(active)?.contains(document.activeElement);
-    if(canAnimate()&&begin(target,focus,true)){if(event.cancelable)event.preventDefault();scrubTo(wheelAmount/scrubDistance());}
+    if(canAnimate()&&begin(target,focus,true)){if(event.cancelable)event.preventDefault();scrubTo(wheelAmount/scrubDistance());settleWheel();}
     else step(dir,focus);
   }
   window.addEventListener('wheel',wheelChapter,{passive:false});
