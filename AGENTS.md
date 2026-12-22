@@ -32,3 +32,7 @@
 ## 22.12.2026 — approved V1 release baseline
 - Owner selected the original Depth & Light V1 (`f6c73e8e1b0cea582c13c79931bc05a293aa4d35`) as the public visual baseline. See [V1 design and release](docs/depth-light-v1.md).
 - Preserve V1 layered scenes and logo menu. Do not introduce a full-screen circle, ellipse, geometric wipe, or the rejected V5. The later graphic-correction pack must be validated and integrated separately. Keep the private review UI out of public production.
+
+## V2 Depth & Light candidate — review only (22.12.2026)
+- Based on production V1 commit `1f9b2d5ff7410172ba28fd1fa2273951c8acd565`. Do not merge without owner approval. See [V2 scene contract](docs/depth-light-v2.md).
+- Retain V1 appearance, language and content contracts; scene assets now use registered cuts with matching parent transforms. Use the original photo when custom graphics are selected, a layer fails, motion is off, or a narrow device needs the full image. No geometric page wipes.

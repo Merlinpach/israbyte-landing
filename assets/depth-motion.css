@@ -45,3 +45,53 @@ html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .de
 @media(prefers-reduced-motion:reduce){.depth-composite *,.depth-scene-light *,#home .depth-brandglint{transform:none!important;animation:none!important;transition:none!important}}
 
 #services .depth-composite[hidden]{display:none!important}
+
+/* V2 scene-specific registered physical layers. V1 deck remains the visual baseline. */
+:root{--v2-pulse:0;--v2-surface-phase:1}
+#services .v2-composite{z-index:0;background:#081420;overflow:hidden;isolation:isolate}
+#services .v2-composite[hidden]{display:none!important}
+.v2-world{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--v2-lens,1));--v2-offset:0;--v2-phase:1;isolation:isolate;pointer-events:none}
+#services .v2-slice{position:absolute;transform:translate3d(calc(var(--v2-dx,0)*var(--v2-offset,0)*1px),calc(var(--v2-dy,0)*var(--v2-offset,0)*1px),0);pointer-events:none;line-height:0}
+#services .v2-slice img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;border-radius:0!important;animation:none!important;transform:none!important;transition:none!important;max-width:none!important}
+#services .v2-led-glow{mix-blend-mode:screen;opacity:var(--v2-led-0,.1)}
+#services .v2-led-glow[data-zone="1"]{opacity:var(--v2-led-1,.1)}
+#services .v2-led-glow[data-zone="2"]{opacity:var(--v2-led-2,.1)}
+#services .v2-light{mix-blend-mode:screen}
+#services .v2-light[data-effect="ceiling"]{opacity:var(--v2-ceiling,.08)}
+#services .v2-light[data-effect="floor"]{opacity:var(--v2-floor,.05)}
+#services .v2-light[data-effect="screen"]{opacity:var(--v2-screen,.08)}
+#services .v2-light[data-effect="window"]{opacity:var(--v2-window,.06)}
+#services .v2-light[data-effect="router"]{opacity:var(--v2-router,.08)}
+/* Incoming/outgoing artwork drifts on independent axes while all copy remains real HTML. */
+.chapter-incoming :is(.v2-composite,.hero-brand-stage){transform:translate3d(0,calc(var(--depth-passage)*-18px),0) scale(calc(1 + abs(var(--depth-passage))*.023))}
+.chapter-current .v2-composite{transform:translate3d(0,calc(var(--depth-depart)*-8px),0);opacity:calc(1 - var(--depth-depart)*.18)}
+#services .service-panel.is-switching .v2-composite{animation:depth-reveal .56s cubic-bezier(.2,.7,.2,1) both}
+#services .service-panel.is-switching .v2-slice img{animation:none!important}
+#services .service-art.v2-composed .service-default-photo{opacity:0;animation:none!important}
+#home .depth-home-glint{opacity:calc(.15 + var(--v2-pulse)*.28)}
+#home .depth-home-signal{opacity:calc(.16 + var(--depth-light)*.30)}
+#home .depth-home-rim{opacity:calc(.24 + var(--v2-pulse)*.28)}
+/* Restrained highlights finish on actual SLA, form, and CTA surfaces rather than across text. */
+#sla,.quote-form,.cta-box{position:relative;isolation:isolate}
+.v2-surface-light{z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.v2-surface-light img{mix-blend-mode:screen;object-fit:fill}
+.v2-sla-light{inset:auto 4% 2px;height:16px;opacity:calc(.10 + var(--v2-pulse)*.45)}
+.v2-sla-light img{object-fit:cover;object-position:center 81%}
+.v2-quote-light{border:1px solid color-mix(in srgb,var(--blue-cyan) calc(18% + var(--v2-pulse)*30%),transparent);box-shadow:inset 0 0 20px #00a0ee10;opacity:calc(.50 + var(--v2-pulse)*.45)}
+.v2-quote-light img{object-fit:cover;opacity:.23;mask-image:linear-gradient(to bottom,#000,transparent 16%,transparent 84%,#000)}
+.v2-contact-light{inset:0;box-shadow:inset 0 1px 0 #a1dcff55;opacity:calc(.17 + var(--v2-pulse)*.33)}
+.v2-contact-light img{object-fit:cover;opacity:.6;mask-image:linear-gradient(to bottom,#000,transparent 24%,transparent 76%,#000)}
+@media(max-width:760px){
+ #services .service-art{background:#081420}
+ #services .service-art .service-default-photo{object-fit:contain}
+ #services .service-art .service-photo{object-fit:cover}
+ #services .service-art:has(.v2-composite) .v2-composite{display:none}
+ #services .service-art.v2-composed .service-default-photo{opacity:1}
+ .v2-surface-light{display:none}
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .v2-composite,.v2-surface-light{display:none!important}
+ #services .service-art .service-default-photo.depth-replaced{opacity:1!important}
+}
+html[data-motion="off"] .v2-composite,html[data-motion="off"] .v2-surface-light{display:none!important}
+html[data-motion="off"] #services .service-default-photo.depth-replaced{opacity:1!important}
