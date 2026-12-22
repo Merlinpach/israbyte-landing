@@ -12,3 +12,9 @@
 V2 is for preview only. Do not merge before owner reviews. Keep both V1 and any existing editor changes intact.
 
 - Second audit: eagerly decode the three existing small service stills (approximately 167 KB in total), retain a static CSS photo fallback behind each scene, and disable the legacy image fade. Layer composites still initialize on demand.
+
+## V2.1 owner review
+- Previous V2 exact preview is retained at commit 3e8bf5831b931616c9be9b60f1c21b390b692852. No publication to main.
+- Browser at 1363 × 936 measured 49 px of extra document height on Services and 102 px on Plans. Remove duplicate main bottom padding/margin; size chapter to real header/dock viewport budget; reduce service art minimum on smaller screens, redistribute plan columns and trim spacing. Keep native reading overflow at genuine small heights, mobile, zoom and long translations.
+- V1's single progress curve drives the chapter again; removed the late-arrival/early-departure opacity ramps added in the V2 audit. The three tariff panels remain accessible HTML, on independent raised surfaces above one shared metal base. Their subtle staggered perspective uses the same chapter progress in either direction. No new transition engine.
+- Repair source is prepared for a 5-second muted seamless locally hosted clip; Luma generation did not start because the connected account has no active plan. Original layer composite remains as the fallback. When a reviewed silent clip is available, add a local video element with class service-motion-video, data-src, muted, loop, playsinline, preload=none and poster. Add media-src 'self' to CSP; do not permit any third-party video origin. Test media lifecycle and no-JS/mobile/reduced-motion fallback before enabling.

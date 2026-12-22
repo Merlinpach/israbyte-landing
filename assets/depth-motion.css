@@ -97,12 +97,10 @@ html[data-motion="off"] .v2-composite,html[data-motion="off"] .v2-surface-light{
 html[data-motion="off"] #services .service-default-photo.depth-replaced{opacity:1!important}
 
 /* Audit pass: colour contrast changes atomically; the registered photo never fades to black.
-   Typography and scene surfaces have different phases so two sets of text never overlap. */
+   The original V1 continuous reveal controls the chapter opacity, not individual text fades. */
 html[data-chapter-deck="on"] #services .service-tab{transition:border-color .18s,box-shadow .18s}
 #services .service-panel.is-switching .service-panel-copy{animation:v2-copy-settle .35s cubic-bezier(.2,.7,.2,1)}
 @keyframes v2-copy-settle{from{transform:translateY(8px)}to{transform:translateY(0)}}
-.chapter-current :is(.hero-grid>div:first-child,.hero-badges,.section-head,.service-tabs,.service-panel-copy,.plan-card,#sla,.quote-form,.cta-box>div:not(.v2-surface-light)){opacity:clamp(0,calc(1 - var(--depth-depart)*2.35),1)}
-.chapter-incoming :is(.hero-grid>div:first-child,.hero-badges,.section-head,.service-tabs,.service-panel-copy,.plan-card,#sla,.quote-form,.cta-box>div:not(.v2-surface-light)){opacity:clamp(0,calc((var(--depth-arrive) - .43)*1.755),1)}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){#services .service-panel.is-switching .service-panel-copy{animation:none!important}}
 html[data-motion="off"] #services .service-panel.is-switching .service-panel-copy{animation:none!important}
 
@@ -113,3 +111,64 @@ html[data-motion="off"] #services .service-panel.is-switching .service-panel-cop
 html[data-chapter-deck="on"] #services .service-art:not(:has(.service-photo)){background-image:var(--v2-still);background-position:center;background-size:cover;background-repeat:no-repeat}
 @media(max-width:760px){html[data-chapter-deck="on"] #services .service-art:not(:has(.service-photo)){background-size:contain}}
 #services .service-panel.is-switching .service-art img{animation:none!important}
+
+/* V2.1: a real viewport budget. Reserve the fixed dock once, not again in main. */
+html[data-chapter-deck="on"] body{padding-bottom:calc(var(--chapter-dock,62px) + 18px + env(safe-area-inset-bottom,0px))}
+html[data-chapter-deck="on"] main{padding-bottom:0;margin-bottom:0}
+@media(min-width:961px){
+ html[data-chapter-deck="on"]{--chapter-available:calc(100svh - var(--chapter-header,84px) - var(--chapter-dock,62px) - 26px - env(safe-area-inset-bottom,0px))}
+ html[data-chapter-deck="on"] main>.chapter-panel,html[data-chapter-deck="on"] #home.hero.hero-home{min-height:max(0px,var(--chapter-available))}
+ html[data-chapter-deck="on"] main>#contact{min-height:0}
+ html[data-chapter-deck="on"] main>#services,html[data-chapter-deck="on"] main>#plans{padding-block:clamp(18px,2.6vh,26px) clamp(16px,2.2vh,22px)}
+ html[data-chapter-deck="on"] #services .service-section-intro{margin-bottom:clamp(10px,1.7vh,16px)}
+ html[data-chapter-deck="on"] #services .service-brand{max-width:min(23%,235px)}
+ html[data-chapter-deck="on"] :is(#services,#plans) .section-head h2{font-size:clamp(28px,min(3vw,4.2vh),40px);line-height:1.12;margin-bottom:8px}
+ html[data-chapter-deck="on"] :is(#services,#plans) .section-kicker{margin-bottom:8px}
+ html[data-chapter-deck="on"] :is(#services,#plans) .section-head p{line-height:1.45}
+ html[data-chapter-deck="on"] #services .service-section-intro .section-head{max-width:75ch}
+ html[data-chapter-deck="on"] #services .service-tabs{margin-bottom:10px}
+ html[data-chapter-deck="on"] #services .service-tab{min-height:52px;padding-block:10px}
+ html[data-chapter-deck="on"] #services .service-art{min-height:clamp(274px,min(32vw,39vh),410px);margin-block:0 8px}
+ html[data-chapter-deck="on"] #services .service-panel-copy{margin-block:12px 0;padding:clamp(18px,2.3vh,24px) clamp(20px,2.2vw,30px)}
+ html[data-chapter-deck="on"] #services .service-panel-copy .check-list{gap:5px;padding-top:10px}
+ html[data-chapter-deck="on"] #services .service-panel-copy .service-actions{margin-top:10px;padding-top:9px}
+ html[data-chapter-deck="on"] #plans .section-head{margin-bottom:13px}
+ html[data-chapter-deck="on"] #plans .section-head h2{max-width:34ch}
+ html[data-chapter-deck="on"] #plans .section-head p{max-width:88ch}
+ html[data-chapter-deck="on"] #plans .grid-3{grid-template-columns:minmax(0,1.16fr) repeat(2,minmax(0,1fr));gap:12px}
+ html[data-chapter-deck="on"] #plans :is(.plan-card,.plan-card.featured){padding:clamp(16px,2vh,22px) clamp(15px,1.6vw,22px)}
+ html[data-chapter-deck="on"] #plans .plan-tag{margin-bottom:8px}
+ html[data-chapter-deck="on"] #plans .plan-card h3{font-size:clamp(20px,1.65vw,24px);line-height:1.2;margin-bottom:8px}
+ html[data-chapter-deck="on"] #plans .plan-card .plan-desc{margin-bottom:10px;line-height:1.4}
+ html[data-chapter-deck="on"] #plans .plan-list{gap:5px;margin-bottom:12px}
+ html[data-chapter-deck="on"] #plans .plan-list li{line-height:1.4}
+ html[data-chapter-deck="on"] #plans .plan-actions{gap:8px}
+ html[data-chapter-deck="on"] #plans .plan-actions .btn{padding-block:9px;min-height:42px}
+ html[data-chapter-deck="on"] #plans #sla{margin-top:14px;padding:12px 16px;gap:12px}
+}
+@media(min-width:961px) and (max-height:800px){
+ html[data-chapter-deck="on"] #home.hero.hero-home{padding-block:18px 14px}
+ html[data-chapter-deck="on"] #home .hero-grid h1{font-size:clamp(34px,5.9vh,49px)}
+ html[data-chapter-deck="on"] #home #brand-portal{width:min(100%,clamp(270px,44vh,360px))}
+ html[data-chapter-deck="on"] #home .hero-metrics{margin-top:12px}
+ html[data-chapter-deck="on"] #home .metric-item{padding-block:9px}
+ html[data-chapter-deck="on"] #services .service-panel-copy h3{font-size:clamp(22px,3.25vh,28px)}
+ html[data-chapter-deck="on"] #plans .section-head h2{max-width:none}
+ html[data-chapter-deck="on"] #plans .plan-card.featured h3{font-size:22px}
+}
+/* Plans: a single continuous metal plinth with distinct, live HTML cards floating above it.
+   The card motion uses exactly the chapter progress; no timer/second transition. */
+html[data-chapter-deck="on"] #plans .grid-3{position:relative;isolation:isolate}
+html[data-chapter-deck="on"] #plans .grid-3::before{content:"";position:absolute;inset:-7px -7px -10px;z-index:-1;border-radius:calc(var(--editorial-radius) + 4px);pointer-events:none;border:1px solid color-mix(in srgb,var(--brand-glow) 20%,transparent);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--blue-primary) 11%,transparent),transparent 80%),linear-gradient(160deg,#ffffff08,#0004);box-shadow:inset 0 1px 0 #ffffff13,inset 0 -7px 18px #0003}
+html[data-chapter-deck="on"] #plans .plan-card{--plan-travel:22px;--plan-delay:.04;--plan-tilt:5deg;box-shadow:0 10px 20px #0005,inset 0 1px 0 #ffffff15;transform-origin:50% 10%}
+html[data-chapter-deck="on"] #plans .plan-card:nth-child(2){--plan-travel:32px;--plan-delay:.12;--plan-tilt:6deg}
+html[data-chapter-deck="on"] #plans .plan-card:nth-child(3){--plan-travel:42px;--plan-delay:.20;--plan-tilt:7deg}
+html[data-chapter-deck="on"] #plans.chapter-incoming .plan-card{--plan-phase:clamp(0,calc((var(--depth-arrive) - var(--plan-delay))/(1 - var(--plan-delay))),1);transform:perspective(1100px) translate3d(0,calc((var(--plan-phase) - 1)*var(--plan-travel)),calc((1 - var(--plan-phase))*22px)) rotateX(calc((1 - var(--plan-phase))*var(--plan-tilt)));transition:none;will-change:transform}
+html[data-chapter-deck="on"] #plans.chapter-current .plan-card:hover{transform:translateY(-3px);box-shadow:0 15px 27px #0006,inset 0 1px 0 #ffffff20}
+@media(max-width:960px),(prefers-reduced-motion:reduce),(forced-colors:active){html[data-chapter-deck="on"] #plans.chapter-incoming .plan-card{transform:none;will-change:auto}}
+html[data-motion="off"] #plans.chapter-incoming .plan-card{transform:none;will-change:auto}
+/* Optional local repair clip; existing registered photo always stays behind it. */
+#services .service-motion-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#services .service-motion-video.is-playing{opacity:1}
+@media(max-width:760px),(prefers-reduced-motion:reduce),(forced-colors:active){#services .service-motion-video{display:none!important}}
+html[data-motion="off"] #services .service-motion-video{display:none!important}

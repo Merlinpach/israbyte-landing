@@ -17,6 +17,18 @@
  const readyImage=img=>typeof img.decode==='function'?img.decode().then(()=>{if(!img.naturalWidth)throw Error('layer missing')}):new Promise((resolve,reject)=>{if(img.complete){img.naturalWidth?resolve():reject(Error('layer missing'));return}img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true})});
  const original=art=>art.querySelector('.service-default-photo');
  const custom=art=>art.querySelector('.service-photo');
+ // Video is opt-in via a local video with a source in markup. Never fetch or play it off-screen.
+ const repairVideo=document.querySelector('#service-panel-3 .service-motion-video');
+ function syncRepairVideo(){
+  if(!repairVideo)return;
+  const panel=repairVideo.closest('[data-service-panel]'),art=repairVideo.closest('.service-art');
+  const visible=mode()!=='off'&&!compact.matches&&panel&&!panel.hidden&&panel.closest('#services.chapter-current')&&!custom(art);
+  if(!visible){repairVideo.pause();repairVideo.classList.remove('is-playing');return;}
+  if(!repairVideo.getAttribute('src')&&repairVideo.dataset.src)repairVideo.src=repairVideo.dataset.src;
+  repairVideo.play().then(()=>{if(!repairVideo.paused)repairVideo.classList.add('is-playing')}).catch(()=>repairVideo.classList.remove('is-playing'));
+ }
+ repairVideo?.addEventListener('error',()=>repairVideo.classList.remove('is-playing'));
+
  function fallback(s){
   s.stage?.remove();s.stage=null;s.world=null;s.ready=false;s.loading=false;s.art.classList.remove('v2-composed');
   original(s.art)?.classList.remove('depth-replaced');
@@ -141,6 +153,7 @@
   x=targetX=0;started=performance.now();phase=phaseStart=startAt;phaseEnd=1;transition=false;setSurface(phase);queue();
  }
  function syncScene(){
+  syncRepairVideo();
   if(mode()==='off'){reset();return}
   const id=currentChapter(),s=id==='services'?photoActive():null;
   if(sceneId!==id||s!==activeService)enqueueEntrance(id,s);
@@ -166,19 +179,20 @@
   transition=true;phase=clamp(raw);started=0;setSurface(phase);
   const service=incoming.id==='services'?photoActive():null;
   if(service){
-   init(service);activeService=service;
+   activeService=service;
    const passage=Number(incoming.style.getPropertyValue('--depth-passage'))||0;
    service.x=clamp(Math.sin(Math.PI*phase)*Math.sign(passage)*.95,-1,1);
    service.phase=phase;render(service);
   }
  }).observe(root,{attributes:true,attributeFilter:['data-chapter-motion']});
  document.addEventListener('depth:scene',event=>{
+  syncRepairVideo();
   const id=event.detail?.id||currentChapter();
   enqueueEntrance(id,null,id==='services'?.33:.22);
  });
  document.addEventListener('israbyte:appearance',()=>{for(const s of states.values())s.failed=false;reset();syncScene()});
  for(const mq of [reduced,fine,compact,forced])mq.addEventListener?.('change',()=>{reset();syncScene()});
- document.addEventListener('visibilitychange',()=>{reset();if(!document.hidden)syncScene()});
+ document.addEventListener('visibilitychange',()=>{reset();syncRepairVideo();if(!document.hidden)syncScene()});
  // Initial scene selection works on direct deep links and with the existing touch navigation.
  syncScene();
  if(currentChapter()==='home'&&mode()!=='off'){

@@ -215,7 +215,14 @@
   const settleWheel=()=>{clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{if(pending?.scrub)timed(pending.goal>.16?1:0,Math.max(180,580*(1-pending.progress)));},220);};
   const blocked=target=>root.dataset.languageMotion||target.closest?.('input,textarea,select,[contenteditable],details[open],.menu-open,[role="dialog"]')||document.activeElement?.matches('input,textarea,select,[contenteditable]')||target.closest?.('#depth-review');
   function nestedScroll(target){for(let node=target;node instanceof Element&&node!==document.body&&node!==root;node=node.parentElement){if(node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY))return true;}return false;}
-  function atBoundary(dir){const scroller=document.scrollingElement;return scroller&&(dir>0?scroller.scrollTop>=scroller.scrollHeight-scroller.clientHeight-2:scroller.scrollTop<=2);}
+  function atBoundary(dir){
+    const scroller=document.scrollingElement;if(!scroller)return false;
+    if(dir<0)return scroller.scrollTop<=2;
+    const scene=panels.get(active),dockTop=dock.getBoundingClientRect().top;
+    // Do not force scrolling through decorative bottom spacing on a fitting desktop chapter.
+    if(wheelDesktop.matches&&active!=='contact'&&scene&&scene.getBoundingClientRect().bottom<=dockTop+3)return true;
+    return scroller.scrollTop>=scroller.scrollHeight-scroller.clientHeight-2;
+  }
   const adjacent=dir=>panels.get(order()[order().indexOf(active)+dir]);
   const scrubDistance=()=>Math.max(280,Math.min(720,innerHeight*.66));
   function wheelChapter(event){
@@ -225,7 +232,7 @@
     const dir=Math.sign(event.deltaY),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
     if(pending){if(!pending.scrub)return;if(event.cancelable)event.preventDefault();scrubTo(pending.goal+delta*(pending.forward?1:-1)/scrubDistance());settleWheel();wheelUsed=true;return;}
     if(wheelUsed)return;
-    const atEdge=atBoundary(dir);if(!atEdge){wheelUsed=true;return;}
+    const atEdge=atBoundary(dir);if(!atEdge){wheelAmount=0;wheelDir=dir;return;}
     if(!adjacent(dir))return;
     if(wheelDir!==dir){wheelAmount=0;wheelDir=dir;}wheelAmount+=Math.abs(delta);if(wheelAmount<48)return;
     wheelUsed=true;const target=adjacent(dir),focus=panels.get(active)?.contains(document.activeElement);
