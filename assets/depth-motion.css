@@ -48,7 +48,7 @@ html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .de
 
 /* V2 scene-specific registered physical layers. V1 deck remains the visual baseline. */
 :root{--v2-pulse:0;--v2-surface-phase:1}
-#services .v2-composite{z-index:0;background:#081420;overflow:hidden;isolation:isolate}
+#services .v2-composite{z-index:1;background:transparent;overflow:hidden;isolation:isolate}
 #services .v2-composite[hidden]{display:none!important}
 .v2-world{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--v2-lens,1));--v2-offset:0;--v2-phase:1;isolation:isolate;pointer-events:none}
 #services .v2-slice{position:absolute;transform:translate3d(calc(var(--v2-dx,0)*var(--v2-offset,0)*1px),calc(var(--v2-dy,0)*var(--v2-offset,0)*1px),0);pointer-events:none;line-height:0}
@@ -64,10 +64,10 @@ html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .de
 #services .v2-light[data-effect="router"]{opacity:var(--v2-router,.08)}
 /* Incoming/outgoing artwork drifts on independent axes while all copy remains real HTML. */
 .chapter-incoming :is(.v2-composite,.hero-brand-stage){transform:translate3d(0,calc(var(--depth-passage)*-18px),0) scale(calc(1 + abs(var(--depth-passage))*.023))}
-.chapter-current .v2-composite{transform:translate3d(0,calc(var(--depth-depart)*-8px),0);opacity:calc(1 - var(--depth-depart)*.18)}
-#services .service-panel.is-switching .v2-composite{animation:depth-reveal .56s cubic-bezier(.2,.7,.2,1) both}
+.chapter-current .v2-composite{opacity:1}
+#services .service-panel.is-switching .v2-composite{animation:none!important}
 #services .service-panel.is-switching .v2-slice img{animation:none!important}
-#services .service-art.v2-composed .service-default-photo{opacity:0;animation:none!important}
+#services .service-art .service-default-photo{opacity:1!important;animation:none!important;transform:none!important}
 #home .depth-home-glint{opacity:calc(.15 + var(--v2-pulse)*.28)}
 #home .depth-home-signal{opacity:calc(.16 + var(--depth-light)*.30)}
 #home .depth-home-rim{opacity:calc(.24 + var(--v2-pulse)*.28)}
@@ -95,3 +95,13 @@ html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .de
 }
 html[data-motion="off"] .v2-composite,html[data-motion="off"] .v2-surface-light{display:none!important}
 html[data-motion="off"] #services .service-default-photo.depth-replaced{opacity:1!important}
+
+/* Audit pass: colour contrast changes atomically; the registered photo never fades to black.
+   Typography and scene surfaces have different phases so two sets of text never overlap. */
+html[data-chapter-deck="on"] #services .service-tab{transition:border-color .18s,box-shadow .18s}
+#services .service-panel.is-switching .service-panel-copy{animation:v2-copy-settle .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes v2-copy-settle{from{transform:translateY(8px)}to{transform:translateY(0)}}
+.chapter-current :is(.hero-grid>div:first-child,.hero-badges,.section-head,.service-tabs,.service-panel-copy,.plan-card,#sla,.quote-form,.cta-box>div:not(.v2-surface-light)){opacity:clamp(0,calc(1 - var(--depth-depart)*2.35),1)}
+.chapter-incoming :is(.hero-grid>div:first-child,.hero-badges,.section-head,.service-tabs,.service-panel-copy,.plan-card,#sla,.quote-form,.cta-box>div:not(.v2-surface-light)){opacity:clamp(0,calc((var(--depth-arrive) - .43)*1.755),1)}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){#services .service-panel.is-switching .service-panel-copy{animation:none!important}}
+html[data-motion="off"] #services .service-panel.is-switching .service-panel-copy{animation:none!important}

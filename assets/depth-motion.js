@@ -59,7 +59,8 @@
   Promise.all([...world.querySelectorAll('img')].map(readyImage)).then(()=>{
    if(s.stage!==layerStage||!syncCustom(s))return;
    s.ready=true;s.loading=false;layout(s);layerStage.hidden=false;s.art.classList.add('v2-composed');
-   original(s.art)?.classList.add('depth-replaced');render(s);
+   // Keep the decoded original underneath the composite; never expose an empty art frame.
+   original(s.art)?.classList.remove('depth-replaced');render(s);
   }).catch(()=>{if(s.stage===layerStage){s.failed=true;fallback(s)}});
  }
  scenes.forEach((scene,index)=>{
@@ -132,7 +133,10 @@
  }
  function enqueueEntrance(id,service=null,startAt=0){
   sceneId=id;activeService=id==='services'?(service||photoActive()):null;
-  if(activeService)init(activeService);
+  if(activeService){
+   for(const item of states.values()){const still=original(item.art);if(still)still.loading='eager'}
+   init(activeService);
+  }
   x=targetX=0;started=performance.now();phase=phaseStart=startAt;phaseEnd=1;transition=false;setSurface(phase);queue();
  }
  function syncScene(){
