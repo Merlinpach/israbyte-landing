@@ -1,0 +1,47 @@
+/* Approved V1 Depth & Light public motion. */
+:root{--depth-x:0;--depth-y:0;--depth-light:1;--depth-arrive:1;--depth-passage:0;--depth-depart:0;--depth-ink:#8bd2f7}
+html[data-chapter-deck=on] main::before,html[data-chapter-deck=on] main::after{display:none}
+html[data-chapter-deck=on] main>.chapter-panel{border-color:transparent;box-shadow:none}
+html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming,html[data-chapter-deck=on] main>.chapter-stage-backdrop{mask:none;-webkit-mask:none;opacity:var(--depth-arrive,0)}
+html[data-chapter-deck=on] main>.chapter-stage-backdrop{display:none!important}
+html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming{opacity:var(--depth-arrive,0)}
+.chapter-incoming :is(.hero-grid>div:first-child,.section-head,.service-panel-copy,.quote-form,.cta-box>div){transform:translate3d(0,calc(var(--depth-passage)*19px),0)}
+.chapter-incoming :is(.depth-composite,.hero-brand-stage){transform:translate3d(0,calc(var(--depth-passage)*-13px),0) scale(calc(1 + abs(var(--depth-passage))*.018))}
+.chapter-current .depth-composite{opacity:calc(1 - var(--depth-depart)*.24)}
+.depth-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;z-index:0}
+.depth-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none!important;border-radius:0!important;pointer-events:none}
+.depth-stage img.depth-base{transform:scale(1.026) translate3d(calc(var(--depth-x)*-3px),calc(var(--depth-y)*-2px),0)}
+.depth-stage .depth-plane{position:absolute;inset:0;transform:translate3d(calc(var(--depth-x)*var(--depth-dx,5px)),calc(var(--depth-y)*var(--depth-dy,3px)),0) scale(1.026)}
+.depth-stage .depth-light{mix-blend-mode:screen;opacity:calc(var(--depth-light)*var(--zone,1));transition:opacity .14s linear}
+.depth-stage .depth-led{opacity:calc(var(--zone,.2)*(.30 + var(--depth-light)*.70));mix-blend-mode:screen}
+.depth-stage .depth-foreground{transform:scale(1.026) translate3d(calc(var(--depth-x)*9px),calc(var(--depth-y)*5px),0)}
+.depth-stage .depth-shadow{opacity:.82;transform:scale(1.026) translate3d(calc(var(--depth-x)*9px),calc(var(--depth-y)*5px),0)}
+html[data-chapter-deck=on] #services .service-art{overflow:hidden;background:#081420;min-height:clamp(255px,32vw,450px)}
+#services .depth-composite{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;isolation:isolate}
+#services .service-default-photo.depth-replaced{opacity:0}
+#services .service-art::after{pointer-events:none}
+#services .service-panel.is-switching{animation:none!important}
+#services .service-panel.is-switching .service-panel-copy{animation:depth-copy .42s cubic-bezier(.2,.7,.2,1) both}
+#services .service-panel.is-switching .depth-composite{animation:depth-reveal .62s ease-out both}
+@keyframes depth-copy{from{opacity:.2;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes depth-reveal{from{opacity:.45}to{opacity:1}}
+#home .depth-home-plate{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 48%,#076a9e2d,transparent 62%),url('/assets/depth/01-dark-plate.webp') center/cover;pointer-events:none}
+#home .hero-brand-stage{position:relative}
+#home .depth-brandglint{position:absolute;inset:8%;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(ellipse,#00bdf4 0%,transparent 70%);filter:blur(18px);opacity:calc(var(--depth-light)*.14);transform:translate3d(calc(var(--depth-x)*7px),calc(var(--depth-y)*4px),0)}
+#home .depth-home-glint{mix-blend-mode:screen;opacity:calc(var(--depth-light)*.27)}
+#home .depth-home-signal{mix-blend-mode:screen;opacity:calc(var(--depth-light)*.5)}
+#home .depth-home-rim{mix-blend-mode:screen;opacity:calc(var(--depth-light)*.5)}
+#home .depth-scene-light{z-index:-1}
+#plans,#quote,#contact{isolation:isolate}
+#plans .depth-scene-light,#quote .depth-scene-light,#contact .depth-scene-light{z-index:-1;pointer-events:none}
+#plans .depth-scene-light img{mix-blend-mode:screen;opacity:calc(.10 + var(--depth-light)*.65)}
+#quote .depth-scene-light img{mix-blend-mode:screen;opacity:calc(.06 + var(--depth-light)*.34);transform:translate3d(calc(var(--depth-x)*14px),calc(var(--depth-y)*8px),0)}
+#contact .cta-box .depth-scene-light{z-index:-1}
+#contact .depth-scene-light img{mix-blend-mode:screen;opacity:calc(.08 + var(--depth-light)*.55);transform:translate3d(calc(var(--depth-x)*9px),calc(var(--depth-y)*5px),0)}
+html[data-depth-off] :is(.depth-scene-light,.depth-home-plate,.depth-brandglint){display:none!important}
+html[data-depth-off] .depth-composite :is(img,.depth-plane){transform:none!important;animation:none!important}
+html[data-depth-off] .depth-composite .depth-led,html[data-depth-off] .depth-composite .depth-light{opacity:0!important}
+html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .depth-composite{animation:none!important}
+@media(prefers-reduced-motion:reduce){.depth-composite *,.depth-scene-light *,#home .depth-brandglint{transform:none!important;animation:none!important;transition:none!important}}
+
+#services .depth-composite[hidden]{display:none!important}
