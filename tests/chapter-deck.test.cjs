@@ -31,3 +31,16 @@ test('all original V1 graphic layers are shipped; logo and service photos remain
  for(const f of ['01-dark-plate.webp','02-deep-background.webp','02-midground-left.webp','02-midground-right.webp','02-foreground.webp','03-background.webp','04-background.webp','07-cta-glint.webp'])assert.ok(fs.statSync(path.join(dir,f)).size>0,f);
  for(const f of ['assets/israbyte-brand-gradient.png','assets/premium-server.webp','assets/service-equipment.webp','assets/service-home.webp'])assert.ok(fs.existsSync(path.join(root,f)),f);
 });
+test('stable deck shares one fixed stage and prevents whole-document overflow',()=>{
+ const css=read('assets/chapter-deck.css'),js=read('assets/chapter-deck.js');
+ assert.match(css,/position:fixed;inset-inline:clamp/);
+ assert.match(css,/grid-template: minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
+ assert.match(css,/grid-area:1\/1;position:relative/);
+ assert.match(css,/overflow-y:auto!important;overscroll-behavior:contain/);
+ assert.match(js,/scroller=panels.get\(active\)/);
+ assert.match(js,/now-lastWheel>260/);
+ assert.match(js,/if\(pending\)\{wheelUsed=true/);
+ assert.match(js,/panels.get\('contact'\).append\(footer\)/);
+ assert.doesNotMatch(js,/window\.scrollTo|scrubTo\(|chapter-scene-mask|canvas\.toDataURL/);
+ assert.match(read('assets/site.js'),/chapter\.scrollTop=Math\.min\(scroll/);
+});

@@ -32,3 +32,6 @@
 ## 22.12.2026 — approved V1 release baseline
 - Owner selected the original Depth & Light V1 (`f6c73e8e1b0cea582c13c79931bc05a293aa4d35`) as the public visual baseline. See [V1 design and release](docs/depth-light-v1.md).
 - Preserve V1 layered scenes and logo menu. Do not introduce a full-screen circle, ellipse, geometric wipe, or the rejected V5. The later graphic-correction pack must be validated and integrated separately. Keep the private review UI out of public production.
+
+## 25.12.2026 — V1 stability candidate
+See [chapter stability contract](docs/chapter-stability-2026-12-25.md). Do not return to document-height-dependent chapter scrolling, fixed-vs-flow transition geometry or partial edge scrub. Preserve one viewport stage, local content overflow, one gesture per chapter, original visual layers, and the snapshot branch.

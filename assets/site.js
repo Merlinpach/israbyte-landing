@@ -78,6 +78,11 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       });
     }
     function preserveLanguageViewport(){
+      const chapter=document.querySelector('main>.chapter-current');
+      if(document.documentElement.dataset.chapterDeck==='on'&&chapter){
+        const scroll=chapter.scrollTop;
+        return ()=>{chapter.scrollTop=Math.min(scroll,Math.max(0,chapter.scrollHeight-chapter.clientHeight));};
+      }
       const top=window.scrollY,header=document.querySelector('header')?.getBoundingClientRect().height||0;
       if(top<100)return ()=>window.scrollTo({top:0,behavior:'instant'});
       const sections=[...document.querySelectorAll('main>section')];

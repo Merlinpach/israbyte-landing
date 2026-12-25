@@ -299,19 +299,77 @@ html[data-chapter-deck="on"] #contact .cta-box p {max-width:56ch}
 }
 
 
-/* Scroll-scrubbed alpha mask: both real chapters coexist only during the reveal.
-   A fixed viewport-local layer never alters the normal document's scroll height. */
-#chapter-mask-defs{position:absolute;width:0;height:0;pointer-events:none;overflow:hidden}
-html[data-chapter-deck="on"] main:has(>.chapter-incoming){overflow:visible}
-html[data-chapter-deck="on"] main>.chapter-stage-backdrop,
-html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{
-  position:fixed!important;left:var(--chapter-stage-left);right:auto;top:var(--chapter-stage-top);bottom:auto;
-  width:var(--chapter-stage-width);max-width:none!important;margin:0!important;
-  mask:url(#chapter-scene-mask);-webkit-mask:url(#chapter-scene-mask);pointer-events:none!important;
+/* V1 Stability — one stage fitting between the header and dock.
+   Both genuine panels use exactly the same containing block; only their internal
+   layers move. Tall content scrolls locally and never exposes the document. */
+html[data-chapter-deck="on"]{
+  overflow:hidden;scrollbar-gutter:auto;scroll-behavior:auto;
+  --chapter-gap:10px;--chapter-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px));
 }
-html[data-chapter-deck="on"] main>.chapter-stage-backdrop{z-index:3;height:var(--chapter-stage-height);background:var(--bg-dark,#070b12)}
-html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{z-index:4}
-.chapter-stage-backdrop[hidden],.chapter-ink[hidden]{display:none!important}
-html[data-chapter-deck="on"] main>.chapter-panel .chapter-ink{position:absolute!important;z-index:25;max-width:none!important;max-height:none!important;object-fit:fill;pointer-events:none;display:block}
-.chapter-ink-hidden{opacity:0!important}
-@media(prefers-reduced-motion:reduce){.chapter-ink,.chapter-stage-backdrop{display:none!important}.chapter-ink-hidden{opacity:1!important}}
+html[data-chapter-deck="on"] body{height:100%;overflow:hidden;padding-bottom:0}
+html[data-chapter-deck="on"] main{
+  position:fixed;inset-inline:clamp(8px,1.6vw,26px);
+  inset-block-start:calc(var(--chapter-header,84px) + 8px);
+  inset-block-end:calc(var(--chapter-dock,74px) + var(--chapter-dock-bottom) + var(--chapter-gap));
+  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);
+  margin:0;padding:0;overflow:hidden;min-height:0;
+  border-radius:var(--editorial-radius);isolation:isolate;
+}
+html[data-chapter-deck="on"] main>.chapter-panel,
+html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{
+  grid-area:1/1;position:relative;inset:auto;align-self:stretch;
+  min-width:0;max-width:none;width:100%;height:100%;min-height:0!important;
+  margin:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--blue-primary) 45%,#8496a3) transparent;
+  scroll-behavior:auto;scrollbar-gutter:auto;
+  overflow-anchor:none;
+}
+html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{z-index:4;pointer-events:none;mask:none;-webkit-mask:none}
+html[data-chapter-deck="on"] main>.chapter-panel[hidden]{display:none!important}
+html[data-chapter-deck="on"] #chapter-dock{bottom:var(--chapter-dock-bottom)}
+html[data-chapter-deck="on"] #home.hero.hero-home{justify-content:safe center}
+html[data-chapter-deck="on"] #quote{align-items:safe center}
+html[data-chapter-deck="on"] #contact.chapter-panel{
+  display:flex;flex-direction:column;padding:clamp(18px,3.6vh,42px) 0 0!important;
+}
+html[data-chapter-deck="on"] #contact>.container{display:flex;align-items:center;flex:1 0 auto;padding-bottom:clamp(18px,3vh,32px)}
+html[data-chapter-deck="on"] #contact .cta-box{width:100%;padding:clamp(24px,4vw,64px)}
+html[data-chapter-deck="on"] #contact footer{margin-top:auto;flex:none;position:relative;padding:24px 0 18px;border-radius:0 0 var(--editorial-radius) var(--editorial-radius)}
+html[data-chapter-deck="on"] #contact footer .footer-grid{gap:16px;padding-bottom:14px;margin-bottom:14px}
+html[data-chapter-deck="on"] #contact footer .footer-meta p{margin-bottom:3px}
+/* Remove unnecessary vertical overflow at normal laptop heights without reducing
+   body text below the original readable size. Short/zoomed screens may scroll. */
+@media(min-width:961px) and (max-height:1000px){
+  html[data-chapter-deck="on"] main>#services,html[data-chapter-deck="on"] main>#plans{padding-block:clamp(16px,2.5vh,25px)}
+  html[data-chapter-deck="on"] :is(#services,#plans) .section-head h2{font-size:clamp(29px,3.05vw,40px);line-height:1.1;margin-bottom:8px}
+  html[data-chapter-deck="on"] #services .service-section-intro{margin-bottom:14px}
+  html[data-chapter-deck="on"] #services .service-tabs{margin-bottom:10px}
+  html[data-chapter-deck="on"] #services .service-tab{min-height:48px;padding:10px 13px}
+  html[data-chapter-deck="on"] #services .service-art{min-height:clamp(240px,38vh,390px);margin-block:0 12px}
+  html[data-chapter-deck="on"] #services .service-panel-copy{margin-block:12px 0;padding:clamp(16px,2.2vh,24px)}
+  html[data-chapter-deck="on"] #services .service-panel-copy .service-actions{margin-top:10px;padding-top:10px}
+  html[data-chapter-deck="on"] #plans .section-head{margin-bottom:15px}
+  html[data-chapter-deck="on"] #plans .plan-card,html[data-chapter-deck="on"] #plans .plan-card.featured{padding:clamp(14px,2vh,20px)}
+  html[data-chapter-deck="on"] #plans .plan-card h3{font-size:clamp(20px,1.9vw,25px);margin-bottom:8px;line-height:1.18}
+  html[data-chapter-deck="on"] #plans .plan-card .plan-desc{margin-bottom:9px}
+  html[data-chapter-deck="on"] #plans .plan-list{gap:6px;margin-bottom:13px}
+  html[data-chapter-deck="on"] #plans #sla{margin-top:13px;padding:12px 16px;gap:12px}
+  html[data-chapter-deck="on"] #home.hero.hero-home{padding-block:clamp(16px,2.6vh,28px)}
+  html[data-chapter-deck="on"] #home #brand-portal{width:min(100%,clamp(240px,42vh,400px));max-width:400px}
+  html[data-chapter-deck="on"] #home h1{font-size:clamp(34px,4.1vw,58px)}
+  html[data-chapter-deck="on"] #home .hero-metrics{margin-top:16px}
+  html[data-chapter-deck="on"] #home .metric-item{padding:10px 12px}
+}
+@media(max-width:960px){
+  html[data-chapter-deck="on"]{--chapter-gap:7px;--chapter-dock-bottom:calc(5px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px))}
+  html[data-chapter-deck="on"] main{inset-inline:5px;inset-block-start:calc(var(--chapter-header,74px) + 5px);border-radius:18px}
+  html[data-chapter-deck="on"] main>.chapter-panel{border-radius:18px}
+  html[data-chapter-deck="on"] #contact>.container{padding-bottom:20px}
+  html[data-chapter-deck="on"] #contact footer{padding:20px 0 14px}
+}
+@media(max-height:420px){
+  html[data-chapter-deck="on"]{--chapter-gap:3px}
+  html[data-chapter-deck="on"] #chapter-dock{padding:3px}
+  html[data-chapter-deck="on"] .chapter-link{min-height:35px;padding:4px 2px;gap:3px}
+  html[data-chapter-deck="on"] .chapter-arrow{min-height:35px}
+}

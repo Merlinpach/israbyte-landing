@@ -31,8 +31,13 @@ function tick(){frame=0;if(!motionAllowed())return;px+=(goalX-px)*.12;py+=(goalY
 function aim(x,y){if(!motionAllowed())return;goalX=x;goalY=y;if(!frame)frame=requestAnimationFrame(tick);}
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;aim((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2)},{passive:true});
 document.addEventListener('pointerleave',()=>aim(0,0),{passive:true});
-let lastScroll=window.scrollY;
-window.addEventListener('scroll',()=>{if(manual||!motionAllowed())return;const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);setPhase(.45+.55*clamp(scrollY/max));const delta=window.scrollY-lastScroll;lastScroll=window.scrollY;aim(goalX,Math.max(-1,Math.min(1,delta/45)));},{passive:true});
+const scrollPositions=new WeakMap();
+document.querySelector('main')?.addEventListener('scroll',e=>{
+ const scene=e.target;if(!scene.matches?.('.chapter-current')||manual||!motionAllowed())return;
+ const y=scene.scrollTop,max=Math.max(1,scene.scrollHeight-scene.clientHeight),prev=scrollPositions.get(scene)??y;
+ scrollPositions.set(scene,y);setPhase(.45+.55*clamp(y/max));aim(goalX,Math.max(-1,Math.min(1,(y-prev)/45)));
+},{capture:true,passive:true});
+document.addEventListener('depth:scene',()=>{setPhase(1);aim(0,0)});
 function replayScene(){cancelAnimationFrame(replay);if(!motionAllowed()){setPhase(1);return;}manual=true;let start;function run(t){if(start===undefined)start=t;const p=clamp((t-start)/1450);setPhase(p);aim(Math.sin(p*Math.PI)*.56,Math.sin(p*Math.PI)*.32);if(p<1)replay=requestAnimationFrame(run);else{manual=false;aim(0,0)}}replay=requestAnimationFrame(run);}
 new MutationObserver(()=>{if(!manual&&!off&&root.dataset.chapterMotion!==undefined){const p=+root.dataset.chapterMotion;if(Number.isFinite(p))setPhase(p)}}).observe(root,{attributes:true,attributeFilter:['data-chapter-motion']});
 setPhase(1);replayScene();
