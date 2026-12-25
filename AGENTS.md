@@ -41,3 +41,6 @@ Owner approved the fixed stage at `0b5fe0dd3aa061fe1d3c1e520078dbbc4a90ce37`. Se
 
 ## 26.12.2026 — cinematic routing candidate
 See [fixed-time assembly and route continuity](docs/v1-cinematic-2026-12-26.md). Preserve the V1 Enhanced snapshot; the three service drill-downs are branches of the fixed stage, not additional sequential stops. Preserve canonical standalone service routes, data-i18n keys and the single shared form. Never tie animation progress to scroll distance or reintroduce circle wipes. All normal incoming layers settle on the fixed 1580ms schedule.
+
+## 26.12.2026 — persistent preview and compact dock
+Cinematic d23084e was approved and merged via PR #14. Use branch `preview` for the owner’s persistent review URL (https://israbyte-landing-git-preview-israbyte-projects-09633688.vercel.app/). The compact dock and B2B graphics handoff are in [compact dock brief](docs/v1-compact-dock-2026-12-26.md); retain the fixed stage, the 1580ms clock and the same navigation semantics.
