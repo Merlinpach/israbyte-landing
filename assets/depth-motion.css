@@ -5,9 +5,7 @@ html[data-chapter-deck=on] main>.chapter-panel{border-color:transparent;box-shad
 html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming,html[data-chapter-deck=on] main>.chapter-stage-backdrop{mask:none;-webkit-mask:none;opacity:var(--depth-arrive,0)}
 html[data-chapter-deck=on] main>.chapter-stage-backdrop{display:none!important}
 html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming{opacity:var(--depth-arrive,0)}
-.chapter-incoming :is(.hero-grid>div:first-child,.section-head,.service-panel-copy,.quote-form,.cta-box>div){transform:translate3d(0,calc(var(--depth-passage)*19px),0)}
-.chapter-incoming :is(.depth-composite,.hero-brand-stage){transform:translate3d(0,calc(var(--depth-passage)*-13px),0) scale(calc(1 + abs(var(--depth-passage))*.018))}
-.chapter-current .depth-composite{opacity:calc(1 - var(--depth-depart)*.24)}
+
 .depth-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;z-index:0}
 .depth-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none!important;border-radius:0!important;pointer-events:none}
 .depth-stage img.depth-base{transform:scale(1.026) translate3d(calc(var(--depth-x)*-3px),calc(var(--depth-y)*-2px),0)}
@@ -21,11 +19,11 @@ html[data-chapter-deck=on] #services .service-art{overflow:hidden;background:#08
 #services .service-default-photo.depth-replaced{opacity:0}
 #services .service-art::after{pointer-events:none}
 #services .service-panel.is-switching{animation:none!important}
-#services .service-panel.is-switching .service-panel-copy{animation:depth-copy 1.12s cubic-bezier(.2,.7,.2,1) .30s both}
-#services .service-panel.is-switching .depth-composite{animation:depth-reveal 1.58s linear both}
+#services .service-panel.is-switching .service-panel-copy{animation:depth-copy 1.00s cubic-bezier(.18,.7,.2,1) .12s both}
+#services .service-panel.is-switching .depth-composite{animation:depth-reveal 1.20s linear both}
 #services .service-panel.is-switching .depth-composite img{animation:none}
-@keyframes depth-copy{from{opacity:.48;transform:translateY(78px)}to{opacity:1;transform:translateY(0)}}
-@keyframes depth-reveal{from{opacity:.64}26%,to{opacity:1}}
+@keyframes depth-copy{from{opacity:0;translate:0 54px}to{opacity:1;translate:0 0}}
+@keyframes depth-reveal{from{opacity:.18}30%,to{opacity:1}}
 #home .depth-home-plate{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 48%,#076a9e2d,transparent 62%),url('/assets/depth/01-dark-plate.webp') center/cover;pointer-events:none}
 #home .hero-brand-stage{position:relative}
 #home .depth-brandglint{position:absolute;inset:8%;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(ellipse,#00bdf4 0%,transparent 70%);filter:blur(18px);opacity:calc(var(--depth-light)*.14);transform:translate3d(calc(var(--depth-x)*7px),calc(var(--depth-y)*4px),0)}
@@ -47,131 +45,137 @@ html[data-depth-off] .service-panel-copy,html[data-depth-off] .service-panel .de
 
 #services .depth-composite[hidden]{display:none!important}
 
-/* V1 assembly: the stage and base plates stay registered. Separate physical
-   depth planes and interface components settle at different rates; all offsets
-   are driven by the deck's single eased progress, including reverse navigation.
-   Individual translate composes with the original image/parallax transforms. */
+/* V1 Counterpoint: a cinematic exchange, never a moving slide.
+   The two registered opaque plates share the same stationary viewport.
+   Outgoing ink is gone before the new typography appears. All individual
+   role channels come from the single reversible chapter clock. */
+html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming{opacity:var(--depth-arrive,0)}
+html[data-chapter-deck=on] main>.chapter-panel.chapter-outgoing{pointer-events:none}
+html[data-chapter-deck=on][data-chapter-motion] .depth-stage .depth-light{transition:none}
+html[data-chapter-deck=on][data-chapter-motion] .orbit-signal{animation-play-state:paused}
+/* Stop unrelated in-flow entrances from restarting on every display change.
+   The native deck owns all visibility; non-deck canonical pages keep their effects. */
+html[data-chapter-deck=on].premium-ready main :is(.hero-grid>div:first-child>.badge,.hero-grid h1,.hero-grid>div:first-child>p,.hero-grid .cta-group,.hero-card){animation:none!important}
+html[data-chapter-deck=on] main .reveal-wait{opacity:1;translate:none}
+html[data-chapter-deck=on] main .reveal-in{transition-delay:0s}
+
+/* Fade each outgoing content group exactly once. Do not fade its background. */
+html[data-chapter-deck=on] .chapter-outgoing:is(#home) :is(.hero-grid,.hero-metrics),
+html[data-chapter-deck=on] .chapter-outgoing:is(#services) :is(.service-section-intro,.service-explorer),
+html[data-chapter-deck=on] .chapter-outgoing:is(#plans) :is(.section-head,#chapter-plan-tabs,.grid-3,.sla-strip),
+html[data-chapter-deck=on] .chapter-outgoing:is(#quote) :is(.section-head,.quote-form),
+html[data-chapter-deck=on] .chapter-outgoing:is(#contact) :is(.cta-box>div:not(.depth-stage),footer),
+html[data-chapter-deck=on] .chapter-outgoing.detail-chapter :is(.detail-top,.detail-process-compact,.detail-questions,.detail-related-links){
+  opacity:var(--assembly-out-ink,1);transition:none!important;
+}
+html[data-chapter-deck=on] .chapter-incoming{
+  --assembly-strength:1;
+}
+/* The following are independent actual objects, not a flattened image of a
+   screen. Alpha is separate from position; ink never overlaps old ink. */
+html[data-chapter-deck=on] .chapter-incoming :is(.hero-grid>div:first-child,.hero-brand-stage,.hero-card-header,.metric-item,.section-head,.service-brand,.service-tab,.service-art,.service-panel-copy,#chapter-plan-tabs,.plan-card,.sla-strip,.quote-form,.cta-box>div:not(.depth-stage),footer,.detail-copy,.detail-art,.detail-included,.detail-process-compact,.detail-questions,.detail-related-links){
+  --role-rest:var(--assembly-middle);
+  --role-ink:var(--assembly-ink-middle);
+  --role-shift:54px;
+  opacity:var(--role-ink,1);
+  transition:none!important;
+}
+/* Titles and navigation descend, focal objects and call-to-action rise. */
+html[data-chapter-deck=on] .chapter-incoming :is(.hero-grid>div:first-child,.section-head,.cta-box>div:not(.depth-stage):not(.cta-group),.detail-copy){
+  --role-rest:var(--assembly-early);--role-ink:var(--assembly-ink-early);--role-shift:-42px;
+}
+html[data-chapter-deck=on] .chapter-incoming :is(.hero-brand-stage,.service-panel-copy,.quote-form,.cta-box>.cta-group,.detail-included){
+  --role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:76px;
+}
+html[data-chapter-deck=on] .chapter-incoming :is(.service-brand,.service-tab,#chapter-plan-tabs){
+  --role-rest:var(--assembly-middle);--role-ink:var(--assembly-ink-middle);--role-shift:-26px;
+}
+html[data-chapter-deck=on] .chapter-incoming :is(.service-art,.detail-art){
+  /* The photographic aperture is fixed. Only its real transparent cuts travel. */
+  --role-rest:var(--assembly-early);--role-ink:var(--assembly-ink-middle);--role-shift:0px;
+}
+html[data-chapter-deck=on] .chapter-incoming :is(.hero-card-header,.metric-item,.sla-strip,footer,.detail-questions,.detail-related-links){
+  --role-rest:var(--assembly-front);--role-ink:var(--assembly-ink-front);--role-shift:30px;
+}
+html[data-chapter-deck=on] .chapter-incoming .metric-item:nth-child(even){--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:24px}
+html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(1){--role-rest:var(--assembly-middle);--role-ink:var(--assembly-ink-middle);--role-shift:54px}
+html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(2){--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:-66px}
+html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(3){--role-rest:var(--assembly-front);--role-ink:var(--assembly-ink-front);--role-shift:78px}
+html[data-chapter-deck=on] .chapter-incoming .detail-process-compact{--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:36px}
+
+/* Motion is a physical counterpoint of two opposing paths. Only transforms
+   and opacity change; the panel, photo base and scroll geometry stay fixed.
+   Fallback browsers and reduced-motion never need translated content. */
 @supports (translate:0 calc(1 * .5 * 32px * 1)){
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming{
-    --assembly-strength:1;
-    /* The clock supplies four staggered smoothstep phases. Every incoming
-       stack rises from below, including Back; wheel speed never affects them. */
-    --assembly-direction:1;
-    /* Incoming is inert; translated content must not show a transient scrollbar.
-       Programmatic anchor positioning still works; natural scroll returns on activation. */
-    overflow-y:hidden!important;
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-grid>div:first-child,.hero-brand-stage,.hero-card-header,.metric-item,.section-head,.service-brand,.service-tab,.service-art,.service-panel-copy,#chapter-plan-tabs,.plan-card,.sla-strip,.quote-form,.cta-box>div:not(.depth-stage),footer,.detail-copy,.detail-art,.detail-included,.detail-process-compact,.detail-questions,.detail-related-links){
+    translate:0 calc(var(--role-shift) * var(--role-rest) * var(--assembly-strength));
   }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-grid>div:first-child,.section-head,.service-panel-copy,.quote-form,.cta-box>div,.depth-composite,.hero-brand-stage){
-    transform:none;
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-outgoing#home .hero-grid,
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-outgoing#services .service-section-intro,
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-outgoing:is(#plans,#quote) .section-head{
+    translate:0 calc(-10px * var(--assembly-out-travel,0));
   }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-grid>div:first-child,.section-head,.service-tab,.service-brand,.service-panel-copy,.hero-brand-stage,.plan-card,.quote-form,.cta-box>div:not(.depth-stage)){
-    --assembly-rest:var(--assembly-middle);
-    --assembly-distance:72px;
-    translate:0 calc(var(--assembly-direction) * var(--assembly-rest) * var(--assembly-distance) * var(--assembly-strength));
-    opacity:calc(1 - var(--assembly-rest) * .22);
-    /* Progress is already eased frame-by-frame: do not start a second transition. */
-    transition:none;
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .hero-brand-stage{
+    scale:calc(1 - var(--assembly-late) * .035);
   }
-  /* Title first, then brand, tabs and the content plate. */
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-grid>div:first-child,.section-head,.service-brand){
-    --assembly-rest:var(--assembly-early);
-    --assembly-distance:52px;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .service-tab{
-    --assembly-distance:42px;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-brand-stage,.service-panel-copy,.quote-form,.cta-box>.cta-group){
-    --assembly-rest:var(--assembly-late);
-    --assembly-distance:108px;
-  }
-  /* Pricing plates rise into place independently, not as a pre-composed slide. */
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .plan-card:nth-child(1){
-    --assembly-rest:var(--assembly-early);
-    --assembly-distance:74px;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .plan-card:nth-child(2){
-    --assembly-rest:var(--assembly-middle);
-    --assembly-distance:108px;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .plan-card:nth-child(3){
-    --assembly-rest:var(--assembly-late);
-    --assembly-distance:142px;
-  }
-  /* Bottom-edge SLA/metrics stay in place, joining by light/opacity rather than
-     adding scrolling area during the transition. */
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.hero-metrics-inner,.sla-strip){
-    opacity:calc(1 - var(--assembly-late) * .30);
-    transition:none;
-  }
-  /* Fill is never displaced. These are the supplied transparent cuts, in
-     registered back-to-front order. LEDs and their geometry travel together. */
+  /* B2B reconstructed base stays in place. Far lamps and the right door
+     descend; the left door rises; LED masks never move independently.
+     The nearest rack was not reconstructed, so its offset remains restrained. */
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-composite>.depth-plane{
-    --assembly-rest:var(--assembly-middle);
-    --assembly-distance:82px;
-    translate:0 calc(var(--assembly-direction) * var(--assembly-rest) * var(--assembly-distance) * var(--assembly-strength));
-    opacity:calc(1 - var(--assembly-rest) * .24);
+    --cut-rest:var(--assembly-middle);--cut-shift:54px;
+    translate:0 calc(var(--cut-shift) * var(--cut-rest) * var(--assembly-strength));
   }
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-composite>.depth-plane:nth-child(2){
-    --assembly-rest:var(--assembly-early);
-    --assembly-distance:42px;
+    --cut-rest:var(--assembly-early);--cut-shift:-18px;
   }
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-composite>.depth-plane:nth-child(4){
-    --assembly-distance:108px;
+    --cut-rest:var(--assembly-late);--cut-shift:-50px;
   }
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-composite>.depth-plane:nth-child(5){
-    --assembly-rest:var(--assembly-front);
-    --assembly-distance:142px;
+    --cut-rest:var(--assembly-front);--cut-shift:20px;
   }
-  /* Foreground and its physical cast shadow must stay registered as a pair. */
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-composite>:is(.depth-foreground,.depth-shadow){
-    translate:0 calc(var(--assembly-direction) * var(--assembly-front) * 128px * var(--assembly-strength));
+    translate:0 calc(44px * var(--assembly-front) * var(--assembly-strength));
   }
-  /* The already cut specular passes advance at a gentle offset; no composite
-     scaling, no circular mask, and no independent timing controller. */
+  /* Subtle commissioned light passes stay attached to the incoming geometry. */
   html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-scene-light img{
-    translate:0 calc(var(--assembly-direction) * var(--assembly-middle) * 52px * var(--assembly-strength));
+    translate:0 calc(-15px * var(--assembly-middle) * var(--assembly-strength));
   }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .depth-scene-light :is(.depth-home-signal,.depth-home-rim){
-    translate:0 calc(var(--assembly-direction) * var(--assembly-late) * 80px * var(--assembly-strength));
+  /* A service-family selection repeats the same counterpoint at lower travel,
+     with the fixed aperture and real cut layers. */
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current:not(.chapter-outgoing):not(.chapter-incoming) .service-panel.is-switching .depth-composite>.depth-plane{
+    --tab-travel:44px;animation:depth-tab-assembly .94s cubic-bezier(.18,.63,.3,1) .10s backwards;
   }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .detail-copy{
-    translate:0 calc(var(--assembly-early) * 56px * var(--assembly-strength));
-    opacity:calc(1 - var(--assembly-early) * .22);
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current:not(.chapter-outgoing):not(.chapter-incoming) .service-panel.is-switching .depth-composite>.depth-plane:nth-child(2){--tab-travel:-16px;animation-duration:.80s;animation-delay:0s}
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current:not(.chapter-outgoing):not(.chapter-incoming) .service-panel.is-switching .depth-composite>.depth-plane:nth-child(4){--tab-travel:-42px;animation-duration:.98s;animation-delay:.12s}
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current:not(.chapter-outgoing):not(.chapter-incoming) .service-panel.is-switching .depth-composite>.depth-plane:nth-child(5){--tab-travel:18px;animation-duration:.90s;animation-delay:.22s}
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current:not(.chapter-outgoing):not(.chapter-incoming) .service-panel.is-switching .depth-composite>:is(.depth-foreground,.depth-shadow){
+    --tab-travel:38px;animation:depth-tab-assembly .95s cubic-bezier(.18,.63,.3,1) .20s backwards;
   }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming .detail-included{
-    translate:0 calc(var(--assembly-late) * 88px * var(--assembly-strength));
-    opacity:calc(1 - var(--assembly-late) * .4);
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming :is(.detail-step,.detail-faq-grid details,.detail-related-links){
-    translate:0 calc(var(--assembly-front) * 72px * var(--assembly-strength));
-    opacity:calc(1 - var(--assembly-front) * .36);
-  }
-  /* Service tabs use a matching fixed-duration reveal and physical assembly.
-     The generic photo animation must not overwrite LED and shadow opacity. */
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane{
-    --tab-travel:86px;
-    animation:depth-tab-assembly 1.12s cubic-bezier(.18,.63,.3,1) .16s backwards;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane:nth-child(2){
-    --tab-travel:42px;animation-duration:.86s;animation-delay:0s;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane:nth-child(5){
-    --tab-travel:142px;animation-duration:1.16s;animation-delay:.40s;
-  }
-  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current .service-panel.is-switching .depth-composite>:is(.depth-foreground,.depth-shadow){
-    --tab-travel:128px;
-    animation:depth-tab-assembly 1.18s cubic-bezier(.18,.63,.3,1) .36s backwards;
-  }
-  @keyframes depth-tab-assembly{
-    from{translate:0 var(--tab-travel)}
-    to{translate:0 0}
-  }
-  @media(max-width:760px){
-    html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) .chapter-incoming{--assembly-strength:.48}
-    html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) #services.chapter-current .service-panel.is-switching .depth-composite>:is(.depth-plane,.depth-foreground,.depth-shadow){--tab-travel:42px}
+  @keyframes depth-tab-assembly{from{translate:0 var(--tab-travel)}to{translate:0 0}}
+  @media(max-width:760px),(max-height:580px){
+    html[data-chapter-deck=on] .chapter-incoming{--assembly-strength:.42}
+    html[data-chapter-deck=on] #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane{--tab-travel:22px!important}
+    html[data-chapter-deck=on] #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane:nth-child(2){--tab-travel:-8px!important}
+    html[data-chapter-deck=on] #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane:nth-child(4){--tab-travel:-20px!important}
+    html[data-chapter-deck=on] #services.chapter-current .service-panel.is-switching .depth-composite>.depth-plane:nth-child(5){--tab-travel:9px!important}
+    html[data-chapter-deck=on] #services.chapter-current .service-panel.is-switching .depth-composite>:is(.depth-foreground,.depth-shadow){--tab-travel:18px!important}
+    html[data-chapter-deck=on] #services .service-panel.is-switching .service-panel-copy{animation-name:depth-copy-mobile}
+    @keyframes depth-copy-mobile{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
   }
 }
+}
+/* A restrained reflection on the stage edge, not an independent wipe or
+   bright overlay. It leaves all text untouched and is off at neutral rest. */
+html[data-chapter-deck=on][data-chapter-motion]:not([data-motion=off]):not([data-motion=subtle]):not([data-depth-off]) main::after{
+  display:block;position:absolute;inset:0;z-index:6;border-radius:inherit;
+  border:0;background:linear-gradient(90deg,transparent 12%,color-mix(in srgb,var(--blue-cyan) 58%,transparent) 58%,transparent 96%) top center/100% 1px no-repeat;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue-cyan) 12%,transparent);
+  opacity:var(--chapter-edge-light,0);pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+  html[data-chapter-deck=on][data-chapter-motion] main::after{display:none!important}
 }
 
 /* Direct hash entry starts with a full background; only its actual layers

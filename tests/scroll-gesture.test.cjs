@@ -71,3 +71,10 @@ test('visual keyboard and touch viewport preserve the measured stage without hid
  assert.match(css,/\[data-chapter-keyboard\] #chapter-dock\{display:none\}/);
  assert.match(css,/touch-action:auto/);
 });
+test('tiny decorative overflow does not create a dead notch, but real text overflow stays native',()=>{
+ assert.equal(story.atScrollEdge(0,9,1,2,true),true);
+ assert.equal(story.atScrollEdge(0,9,1,2,false),false);
+ assert.equal(story.atScrollEdge(0,30,1,2,true),false);
+ assert.equal(story.atScrollEdge(0,300,1,2,true),false);
+ assert.match(read('assets/chapter-deck.js'),/if\(pending\|\|max>12\)return false/);
+});

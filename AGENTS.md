@@ -50,3 +50,6 @@ See [gesture and viewport contract](docs/v1-scroll-2026-12-26.md). Do not suppre
 
 ## 26.12.2026 — B2B server room asset repair
 The owner supplied the corrected registered base and two door plates. See [B2B asset release](docs/v1-b2b-assets-2026-12-26.md). Keep the original canvas, motion, old LED masks attached to the corresponding doors, and the unchanged foreground. The stable production rollback point before this release is main 96591b0.
+
+## 26.12.2026 — Counterpoint preview
+See [counterpoint and reversible clock](docs/v1-counterpoint-2026-12-26.md). Keep V1 registration and real cut assets; old ink exits before new ink appears. Incoming titles and foreground travel on opposing paths. A gesture reversal retargets the same progress; never queue a full duplicate transition. Review on preview before publishing.

@@ -50,10 +50,11 @@ html[data-chapter-deck=on] .detail-chapter{
 .detail-route-art{border-radius:22px;border:1px solid #83bce040;height:clamp(180px,25vh,260px)}
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
  html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane{
-   --route-travel:88px;animation:detail-route-assemble 1.12s cubic-bezier(.18,.63,.3,1) .15s backwards
+   --route-travel:44px;animation:detail-route-assemble 1.12s cubic-bezier(.18,.63,.3,1) .15s backwards
  }
- html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane:nth-child(2){--route-travel:40px;animation-delay:0s;animation-duration:.85s}
- html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane:nth-child(5){--route-travel:124px;animation-delay:.38s;animation-duration:1.18s}
- html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>:is(.depth-foreground,.depth-shadow){--route-travel:112px;animation:detail-route-assemble 1.18s cubic-bezier(.18,.63,.3,1) .34s backwards}
+ html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane:nth-child(2){--route-travel:-16px;animation-delay:0s;animation-duration:.85s}
+ html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane:nth-child(4){--route-travel:-42px;animation-delay:.20s;animation-duration:1.04s}
+ html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>.depth-plane:nth-child(5){--route-travel:18px;animation-delay:.38s;animation-duration:1.18s}
+ html:not([data-motion=off]):not([data-motion=subtle]) body[data-service-page] .detail-route-art .depth-composite>:is(.depth-foreground,.depth-shadow){--route-travel:38px;animation:detail-route-assemble 1.18s cubic-bezier(.18,.63,.3,1) .34s backwards}
  @keyframes detail-route-assemble{from{translate:0 var(--route-travel)}to{translate:0 0}}
 }

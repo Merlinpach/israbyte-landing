@@ -36,7 +36,7 @@ test('stable deck shares one fixed stage and prevents whole-document overflow',(
  assert.match(css,/position:fixed;inset-inline:clamp/);
  assert.match(css,/grid-template: minmax\(0,1fr\) \/ minmax\(0,1fr\)/);
  assert.match(css,/grid-area:1\/1;position:relative/);
- assert.match(css,/overflow-y:auto!important;overscroll-behavior:contain/);
+ assert.match(css,/overflow-y:auto!important;overscroll-behavior:none/);
  assert.match(js,/scroller=panels.get\(active\)/);
  assert.match(js,/const wheelGate=story.createWheelGate\(\)/);
  assert.match(js,/wheelGate.sample\(now,delta,!!target\)/);
