@@ -47,3 +47,10 @@ test('history and explicit links queue rather than truncate an active story',()=
  assert.match(deck,/if\(pending\)return;/);
  assert.match(read('assets/site.js'),/if\(root.hasAttribute\('data-chapter-motion'\)\)\{afterChapterLanguage=lang;return;/);
 });
+
+test('header menus are not clipped by a header-height root and nested detail sections are compact',()=>{
+ const css=read('assets/chapter-deck.css'),details=read('assets/detail-scenes.css');
+ assert.match(css,/height:100%;min-height:100%;\s*overflow:hidden/);
+ assert.match(css,/header \.brand-menu\{max-height:calc\(100dvh/);
+ assert.match(details,/\.detail-chapter :is\(\.detail-process-compact,\.detail-questions\)\{padding:0;margin:0\}/);
+});

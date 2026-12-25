@@ -7,6 +7,7 @@ Owner approved V1 Enhanced preview at `cdf58e0bbac115914f1dd73ad27f71813631088e`
 - The five primary chapters shared one fixed viewport stage, but "More details" and the logo-menu service links navigated to three independent HTML documents. Those documents had no chapter/depth controller. Consequently the experience became a normal scrolling page.
 - The previous 860ms transition faded the incoming panel over its whole duration. Distinct layer offsets existed, but appeared late and were visually compressed by the fade.
 - Browser history and language/layout mutation could complete or interrupt a pending transition before its physical layers had settled.
+- Browser QA revealed a further header overlay bug: the fixed-stage document root/body were only 86px tall (the in-flow header), so body overflow clipped the logo dropdown. The root now has a definite full viewport height; menu overflow is local, never a page scroll. Nested detail sections explicitly cancel the generic 84px section padding.
 
 ## New architecture
 - `chapter-story.js`: pure allow-listed service-route recognition, primary order/branch navigation, one timeline (normal 1580ms, subtle 280ms). Four smoothstep rest windows: rear .025–.57, middle .14–.74, late .29–.91 and foreground .43–1. The base plate becomes fully visible at .26, then stays static. All normal incoming cuts rise from below even on Back.

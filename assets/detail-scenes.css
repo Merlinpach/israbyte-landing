@@ -25,6 +25,7 @@ html[data-chapter-deck=on] .detail-chapter{
 .detail-included-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0;padding:0}
 .detail-included-list li{position:relative;padding-inline-start:18px;color:#d1dfe9;font-size:13px;line-height:1.45}
 .detail-included-list li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--blue-cyan);font-weight:bold}
+.detail-chapter :is(.detail-process-compact,.detail-questions){padding:0;margin:0}
 .detail-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .detail-step,.detail-faq-grid details{min-width:0;background:linear-gradient(145deg,#213545a8,#121c25c9);border:1px solid #83bce030;border-radius:14px;padding:13px 16px}
 .detail-step h4{margin:0 0 5px;color:#f4f8fd;font-size:15px;line-height:1.35}

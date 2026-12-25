@@ -303,6 +303,9 @@ html[data-chapter-deck="on"] #contact .cta-box p {max-width:56ch}
    Both genuine panels use exactly the same containing block; only their internal
    layers move. Tall content scrolls locally and never exposes the document. */
 html[data-chapter-deck="on"]{
+  /* Definite viewport height prevents body overflow from clipping the header
+     disclosure at the bottom of its in-flow (header-only) content. */
+  height:100%;min-height:100%;
   overflow:hidden;scrollbar-gutter:auto;scroll-behavior:auto;
   --chapter-gap:10px;--chapter-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px));
 }
@@ -393,3 +396,6 @@ html[data-chapter-deck="on"] #contact footer .footer-meta p{margin-bottom:3px}
 }
 /* Navigation stays usable while the site's existing language animation runs. */
 html[data-chapter-deck="on"][data-language-motion]::view-transition{pointer-events:none}
+
+/* All header menus live above the fixed scene; short screens scroll the menu itself. */
+html[data-chapter-deck=on] header .brand-menu{max-height:calc(100dvh - var(--chapter-header,84px) - 16px);overflow-y:auto;overscroll-behavior:contain}
