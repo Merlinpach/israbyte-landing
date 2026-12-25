@@ -14,7 +14,9 @@ test('counterpoint moves real cut layers in opposite directions while plates and
  assert.match(assembly,/:not\(\[data-motion=off\]\):not\(\[data-motion=subtle\]\):not\(\[data-depth-off\]\)/);
  assert.match(read('assets/chapter-deck.css'),/overflow-y:hidden!important;scrollbar-gutter:stable;pointer-events:none/);
  assert.doesNotMatch(assembly,/\.depth-base\b|--assembly-direction|clip-path/);
+ assert.match(assembly,/\.chapter-incoming :where\(\.hero-grid[^}]+#chapter-plan-tabs[^}]+--role-shift:54px/);
  assert.match(assembly,/--role-shift:-42px/);
+ assert.match(assembly,/\.plan-card:nth-child\(2\)\{[^}]+--role-shift:-50px/);
  assert.match(assembly,/--role-shift:76px/);
  assert.match(assembly,/\.depth-plane\{\s*--cut-rest:var\(--assembly-middle\);--cut-shift:54px/);
  assert.match(assembly,/\.depth-plane:nth-child\(4\)\{\s*--cut-rest:var\(--assembly-late\);--cut-shift:-50px/);

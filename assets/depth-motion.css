@@ -71,9 +71,9 @@ html[data-chapter-deck=on] .chapter-outgoing.detail-chapter :is(.detail-top,.det
 html[data-chapter-deck=on] .chapter-incoming{
   --assembly-strength:1;
 }
-/* The following are independent actual objects, not a flattened image of a
-   screen. Alpha is separate from position; ink never overlaps old ink. */
-html[data-chapter-deck=on] .chapter-incoming :is(.hero-grid>div:first-child,.hero-brand-stage,.hero-card-header,.metric-item,.section-head,.service-brand,.service-tab,.service-art,.service-panel-copy,#chapter-plan-tabs,.plan-card,.sla-strip,.quote-form,.cta-box>div:not(.depth-stage),footer,.detail-copy,.detail-art,.detail-included,.detail-process-compact,.detail-questions,.detail-related-links){
+/* Actual objects, separate alpha and position. Use :where for the shared
+   defaults: the #chapter-plan-tabs ID must not override individual roles. */
+html[data-chapter-deck=on] .chapter-incoming :where(.hero-grid>div:first-child,.hero-brand-stage,.hero-card-header,.metric-item,.section-head,.service-brand,.service-tab,.service-art,.service-panel-copy,#chapter-plan-tabs,.plan-card,.sla-strip,.quote-form,.cta-box>div:not(.depth-stage),footer,.detail-copy,.detail-art,.detail-included,.detail-process-compact,.detail-questions,.detail-related-links){
   --role-rest:var(--assembly-middle);
   --role-ink:var(--assembly-ink-middle);
   --role-shift:54px;
@@ -87,7 +87,7 @@ html[data-chapter-deck=on] .chapter-incoming :is(.hero-grid>div:first-child,.sec
 html[data-chapter-deck=on] .chapter-incoming :is(.hero-brand-stage,.service-panel-copy,.quote-form,.cta-box>.cta-group,.detail-included){
   --role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:76px;
 }
-html[data-chapter-deck=on] .chapter-incoming :is(.service-brand,.service-tab,#chapter-plan-tabs){
+html[data-chapter-deck=on] .chapter-incoming :where(.service-brand,.service-tab,#chapter-plan-tabs){
   --role-rest:var(--assembly-middle);--role-ink:var(--assembly-ink-middle);--role-shift:-26px;
 }
 html[data-chapter-deck=on] .chapter-incoming :is(.service-art,.detail-art){
@@ -99,8 +99,9 @@ html[data-chapter-deck=on] .chapter-incoming :is(.hero-card-header,.metric-item,
 }
 html[data-chapter-deck=on] .chapter-incoming .metric-item:nth-child(even){--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:24px}
 html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(1){--role-rest:var(--assembly-middle);--role-ink:var(--assembly-ink-middle);--role-shift:54px}
-html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(2){--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:-66px}
+html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(2){--role-rest:var(--assembly-early);--role-ink:var(--assembly-ink-late);--role-shift:-50px}
 html[data-chapter-deck=on] .chapter-incoming .plan-card:nth-child(3){--role-rest:var(--assembly-front);--role-ink:var(--assembly-ink-front);--role-shift:78px}
+html[data-chapter-deck=on] .chapter-incoming :is(.sla-strip){--role-rest:var(--assembly-front);--role-ink:clamp(0,calc((var(--assembly-time) - .76) * 6),1);--role-shift:30px}
 html[data-chapter-deck=on] .chapter-incoming .detail-process-compact{--role-rest:var(--assembly-late);--role-ink:var(--assembly-ink-late);--role-shift:36px}
 
 /* Motion is a physical counterpoint of two opposing paths. Only transforms
