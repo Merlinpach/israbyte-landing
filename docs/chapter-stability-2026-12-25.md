@@ -14,3 +14,5 @@ At 1363 × 936, Russian, the home and quote ended at y=824; services at y=876 wi
 
 ## Acceptance
 Run `node --test tests/*.cjs`. In a real browser check all 5 panels with RU/HE/EN, both directions, multiple rapid wheel events, browser back/forward, SLA link, service tabs, quote controls without submitting, footer, different viewport heights, narrow touch screens and reduced motion. Active/incoming panels should have the same stage geometry; document scroll height must equal viewport. Tall chapter content may still scroll internally, by design.
+
+Preview measurement (Chromium, 1363 × 936): every chapter shared y=94..854, dock started at y=864, 0 document overflow for all 15 language/chapter combinations. Home↔Services wheel gestures, all three service tabs, SLA anchor, Back/Forward and quote field editing were verified without sending a message. First preview retained 26px of local EN plan overflow (5px RU); a second revision rebalances the plan columns and caption to remove those small leftovers.

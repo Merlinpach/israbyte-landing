@@ -219,7 +219,7 @@
     if(!sceneFor(target))return;
     event.preventDefault();go(target,u.hash||'#home');
   });
-  const restore=()=>{queued=null;const target=getTarget();show(sceneFor(target)?target:panels.get('home'),{focus:true});};
+  const restore=()=>{queued=null;const target=getTarget();if(pending?.target===target)return;show(sceneFor(target)?target:panels.get('home'),{focus:true});};
   window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);
   document.addEventListener('israbyte:appearance',()=>{if(pending)complete();syncDock();});
   reduced.addEventListener?.('change',()=>{if(pending)complete();});
