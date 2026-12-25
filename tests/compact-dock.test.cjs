@@ -1,0 +1,21 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+test('compact dock is a single labellled rail with a single active indicator and mobile-sized touch targets',()=>{
+ const css=read('assets/chapter-deck.css').split('/* Compact dock —')[1];
+ assert.ok(css);
+ assert.match(css,/width:min\(536px,/);
+ assert.match(css,/grid-template-columns:40px minmax\(0,1fr\) 40px/);
+ assert.match(css,/\.chapter-indicator\{[^}]*opacity:0/s);
+ assert.match(css,/\[aria-current="page"\] \.chapter-indicator\{[^}]*opacity:1/s);
+ assert.match(css,/@media\(max-width:640px\)\{[\s\S]*?min-height:44px/);
+ assert.match(css,/focus-visible/);
+ assert.match(css,/forced-colors:active/);
+ const deck=read('assets/chapter-deck.js');
+ assert.match(deck,/const ids=\['home','services','plans','quote','contact'\]/);
+ assert.match(deck,/a\.setAttribute\('aria-current','page'\)/);
+ assert.match(deck,/--chapter-dock.*dock\.getBoundingClientRect\(\)\.height/);
+ assert.match(deck,/he:\{labels:/);
+});

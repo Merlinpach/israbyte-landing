@@ -28,7 +28,6 @@
   let active=null,revision=0,pending=null,motionFrame=0,queued=null;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:640px)');
-  const wheelDesktop=matchMedia('(hover:hover) and (pointer:fine)');
   const planGrid=panels.get('plans').querySelector('.grid-3');
   const planCards=planGrid?[...planGrid.querySelectorAll(':scope > .plan-card')]:[];
   const planTabs=document.createElement('div');planTabs.id='chapter-plan-tabs';planTabs.hidden=true;planTabs.setAttribute('role','tablist');
@@ -95,11 +94,11 @@
     for(const panel of panels.values())for(const name of ['--depth-arrive','--depth-passage','--depth-depart','--assembly-time','--assembly-early','--assembly-middle','--assembly-late','--assembly-front'])panel.style.removeProperty(name);
     hideInactive();
   }
-  function focusAndScroll(target,focus,localMotion=false){
+  function focusAndScroll(target,focus,localMotion=false,landing="start"){
     const scene=panels.get(active);if(!scene)return;
     const nested=target&&target!==scene;
-    const top=nested?scene.scrollTop+target.getBoundingClientRect().top-scene.getBoundingClientRect().top-12:0;
-    scene.scrollTo({top:Math.max(0,top),behavior:localMotion&&nested&&canAnimate()?'smooth':'instant'});
+    const top=nested?scene.scrollTop+target.getBoundingClientRect().top-scene.getBoundingClientRect().top-12:landing==="end"?scene.scrollHeight-scene.clientHeight:0;
+    scene.scrollTo({top:Math.max(0,top),behavior:localMotion&&nested&&canAnimate()?'smooth':'auto'});
     if(focus){
       const node=nested?(target.id==='brand-portal'?target.querySelector('summary'):target):scene.querySelector('h1,h2')||scene;
       if(!node)return;
@@ -109,11 +108,11 @@
       node.focus({preventScroll:true});
     }
   }
-  function activate(target,focus){
+  function activate(target,focus,landing="start"){
     active=sceneFor(target);hideInactive();
     if(detailId(active))document.dispatchEvent(new CustomEvent('israbyte:select-service-tab',{detail:{index:[...details.values()].indexOf(panels.get(active))}}));
     panels.get(active).querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    syncDock();focusAndScroll(target,focus);document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
+    syncDock();focusAndScroll(target,focus,false,landing);document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
   }
   function canAnimate(){return active&&!reduced.matches&&root.dataset.motion!=='off'&&!document.hidden&&!matchMedia('(forced-colors: active)').matches;}
   function paintProgress(p){
@@ -131,22 +130,25 @@
     outgoing.style.setProperty('--depth-depart',(pending.entry?0:eased).toFixed(4));
     root.dataset.chapterMotion=v.toFixed(3);
   }
-  function begin(target,focus){
+  function begin(target,focus,landing="start",direction=0){
     const id=sceneFor(target),incoming=panels.get(id),outgoing=panels.get(active);
     if(!incoming||!outgoing||id===active)return false;
-    pending={target,focus,forward:order().indexOf(primaryId(id))>=order().indexOf(primaryId(active))};
+    const inferred=order().indexOf(primaryId(id))-order().indexOf(primaryId(active));
+    const travel=direction||Math.sign(inferred)||(detailId(active)&&!detailId(id)?-1:1);
+    pending={target,focus,landing,direction:travel,forward:travel>0};
     incoming.hidden=false;incoming.inert=true;incoming.setAttribute('aria-hidden','true');
     incoming.classList.add('chapter-incoming');incoming.scrollTop=0;
     if(target!==incoming)incoming.scrollTop=Math.max(0,target.getBoundingClientRect().top-incoming.getBoundingClientRect().top-12);
+    else if(landing==="end")incoming.scrollTop=incoming.scrollHeight-incoming.clientHeight;
     incoming.querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
     paintProgress(0);return true;
   }
   function complete(){
     if(!pending)return;
-    const {target,focus}=pending, nextIntent=queued;queued=null;
+    const {target,focus,landing}=pending, nextIntent=queued;queued=null;
     // Switch the two real panels in one task: no intermediate empty stage.
-    clearMotion();activate(target,focus);
-    if(nextIntent)go(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push);
+    clearMotion();activate(target,focus,landing);
+    if(nextIntent)go(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push,nextIntent.landing,nextIntent.direction,nextIntent.kind);
     if(!pending)document.dispatchEvent(new Event('depth:idle'));
   }
   function timed(duration){
@@ -159,71 +161,97 @@
     }
     motionFrame=requestAnimationFrame(tick);
   }
-  function show(target,{focus=false,motion=true}={}){
+  function show(target,{focus=false,motion=true,landing="start",direction=0}={}){
     const id=sceneFor(target);if(!id||!panels.has(id))return;
     if(pending)return;
-    if(id===active){focusAndScroll(target,focus,motion);return;}
-    if(!motion||!canAnimate()||!begin(target,focus)){activate(target,focus);return;}
+    if(id===active){focusAndScroll(target,focus,motion,landing);return;}
+    if(!motion||!canAnimate()||!begin(target,focus,landing,direction)){activate(target,focus,landing);return;}
     timed(story.duration(root.dataset.motion));
   }
-  function go(target,hash,focus=true,push=true){
+  function go(target,hash,focus=true,push=true,landing="start",direction=0,kind="explicit"){
     if(!target||!sceneFor(target))return;
     if(pending||root.dataset.languageMotion){
-      // Latest deliberate link/history intent waits for the full timed assembly.
-      // Wheel input never queues another chapter.
-      queued=pending?.target===target?null:{target,hash,focus,push};return;
+      // Explicit navigation/history takes precedence over a queued scroll reversal.
+      // Every accepted intent waits for the full timed assembly.
+      if(kind==="scroll"&&queued?.kind==="explicit")return;
+      queued=pending?.target===target?null:{target,hash,focus,push,landing,direction,kind};return;
     }
     if(push&&location.hash!==hash)history.pushState(null,'',hash);
-    show(target,{focus});
+    show(target,{focus,landing,direction});
   }
   const adjacent=dir=>panels.get(story.nextChapter(order(),active,detailId(active),dir));
   const step=(delta,focus=true)=>{const target=adjacent(delta);if(target&&!pending)go(target,'#'+target.id,focus);};
   prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
-  // Scroll belongs to the active chapter, not the document. Ensure one physical
-  // gesture can advance at most one chapter, even if the browser sends momentum.
-  let lastWheel=-Infinity,wheelAmount=0,wheelDir=0,wheelUsed=false;
-  const blocked=target=>root.dataset.languageMotion||target.closest?.('input,textarea,select,[contenteditable],details[open],.menu-open,[role="dialog"]')||document.activeElement?.matches('input,textarea,select,[contenteditable]');
+  // All input methods navigate the same stage. A chapter transition always
+  // finishes in 1580ms; a deliberate contrary gesture queues exactly one
+  // return, while same-direction momentum cannot skip the next screen.
+  const wheelGate=story.createWheelGate();
+  const isEditable=target=>target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+  const blocked=target=>!!root.dataset.languageMotion||!!isEditable(target)||!!target?.closest?.('[data-brand-disclosure][open],.menu-open,[role="dialog"]');
   function nestedScroll(target){for(let node=target;node instanceof Element&&node!==main&&node!==document.body;node=node.parentElement){if(node.classList.contains('chapter-panel'))break;if(node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY))return true;}return false;}
-  function atBoundary(dir){const scroller=panels.get(active);return scroller&&(dir>0?scroller.scrollTop>=scroller.scrollHeight-scroller.clientHeight-2:scroller.scrollTop<=2);}
-  const tabAnimating=()=>active==='services'&&!!panels.get(active).querySelector('.service-panel.is-switching:not([hidden])');
+  function atBoundary(dir){const scroller=panels.get(active);return !!scroller&&story.atScrollEdge(scroller.scrollTop,scroller.scrollHeight-scroller.clientHeight,dir);}
+  function scrollTarget(dir){
+    if(root.dataset.languageMotion)return null;
+    if(pending){
+      if(queued?.kind==="explicit")return null;
+      const destination=story.reversalTarget(active,sceneFor(pending.target),pending.direction,dir,pending.entry,atBoundary(dir)?adjacent(dir)?.id:null);
+      return panels.get(destination)||null;
+    }
+    return atBoundary(dir)?adjacent(dir):null;
+  }
+  function requestScroll(dir,focus=false){
+    const target=scrollTarget(dir);if(!target)return false;
+    go(target,'#'+target.id,focus,true,dir<0?"end":"start",dir,"scroll");return true;
+  }
   function wheelChapter(event){
-    if(!wheelDesktop.matches||event.ctrlKey||event.metaKey||event.shiftKey||!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
-    const now=performance.now();
-    if(now-lastWheel>260){wheelAmount=0;wheelDir=0;wheelUsed=false;}lastWheel=now;
-    if(blocked(event.target)||nestedScroll(event.target)){wheelUsed=true;return;}
-    if(pending||tabAnimating()){wheelUsed=true;if(event.cancelable)event.preventDefault();return;}
-    const dir=Math.sign(event.deltaY),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?main.clientHeight:1);
-    if(!atBoundary(dir)){wheelUsed=true;return;}
-    if(wheelUsed||!adjacent(dir)){return;}
-    if(wheelDir!==dir){wheelAmount=0;wheelDir=dir;}
-    wheelAmount+=Math.abs(delta);
-    if(event.cancelable)event.preventDefault();
-    if(wheelAmount<48)return;
-    wheelUsed=true;step(dir,panels.get(active)?.contains(document.activeElement));
+    // A wheel event is valid even on hybrid devices whose primary pointer is
+    // coarse. Keep pinch zoom, horizontal trackpad and modifier gestures native.
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    const now=performance.now(),dir=Math.sign(event.deltaY),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?Math.max(1,main.clientHeight):1);
+    // Do not let an old focused form field freeze wheel navigation elsewhere.
+    if(blocked(event.target)||nestedScroll(event.target)){wheelGate.sample(now,delta,false);return;}
+    const target=scrollTarget(dir);
+    const accepted=wheelGate.sample(now,delta,!!target);
+    if((pending||target)&&event.cancelable)event.preventDefault();
+    if(accepted)requestScroll(dir,panels.get(active)?.contains(document.activeElement)&&!isEditable(document.activeElement));
   }
   window.addEventListener('wheel',wheelChapter,{passive:false});
-  // A touch gesture starting in scrollable content reads that content first.
-  // Advance only after an intentional edge swipe ends; no transient partial slide.
+  // Touch uses native local scrolling until a gesture STARTS at an edge.
+  // Own the first vertical move only at that edge so browsers do not cancel
+  // the end event as a native overscroll. A fresh swipe is required after
+  // reading to the bottom/top; horizontal swipes and multi-touch stay native.
   let touch=null;
   window.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1||blocked(e.target)||nestedScroll(e.target)||pending||tabAnimating()||!panels.get(active)?.contains(e.target)){touch=null;return;}
-    const t=e.touches[0];touch={x:t.clientX,y:t.clientY,down:atBoundary(1),up:atBoundary(-1),scroll:panels.get(active).scrollTop,id:active};
+    if(e.touches.length!==1||blocked(e.target)||nestedScroll(e.target)||!panels.get(active)?.contains(e.target)){touch=null;return;}
+    const t=e.touches[0];touch={x:t.clientX,y:t.clientY,down:!!scrollTarget(1),up:!!scrollTarget(-1),scroll:panels.get(active).scrollTop,id:active,owned:0,native:false};
   },{passive:true});
+  window.addEventListener('touchmove',e=>{
+    const g=touch;if(!g||g.native)return;
+    if(e.touches.length!==1||g.id!==active){touch=null;return;}
+    const t=e.touches[0],dy=g.y-t.clientY,dx=t.clientX-g.x;
+    if(g.owned){if(e.cancelable)e.preventDefault();return;}
+    const dir=story.verticalIntent(dx,dy);
+    if(!dir){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*.65)g.native=true;return;}
+    if(!(dir>0?g.down:g.up)||!scrollTarget(dir)||Math.abs(panels.get(active).scrollTop-g.scroll)>4){g.native=true;return;}
+    g.owned=dir;if(e.cancelable)e.preventDefault();
+  },{passive:false});
   window.addEventListener('touchend',e=>{
-    const gesture=touch;touch=null;
-    if(!gesture||pending||tabAnimating()||gesture.id!==active||e.touches.length||!e.changedTouches.length)return;
-    const t=e.changedTouches[0],dy=gesture.y-t.clientY,dx=t.clientX-gesture.x,dir=Math.sign(dy);
-    if(Math.abs(dy)<68||Math.abs(dx)>Math.abs(dy)*.65||Math.abs(panels.get(active).scrollTop-gesture.scroll)>4||!(dir>0?gesture.down:gesture.up)||!atBoundary(dir))return;
-    step(dir,false);
-  },{passive:true});
+    const g=touch;touch=null;
+    if(!g||g.native||g.id!==active||e.touches.length||!e.changedTouches.length)return;
+    const t=e.changedTouches[0],dy=g.y-t.clientY,dx=t.clientX-g.x,dir=story.verticalIntent(dx,dy,68);
+    if(!dir||(g.owned&&g.owned!==dir)||!(dir>0?g.down:g.up)||Math.abs(panels.get(active).scrollTop-g.scroll)>4||!scrollTarget(dir))return;
+    if(e.cancelable)e.preventDefault();requestScroll(dir,false);
+  },{passive:false});
   window.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
   document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||blocked(e.target)||nestedScroll(e.target)||e.target.closest?.('button,a,summary,[role="tab"]'))return;
-    const dir=e.key==='PageDown'?1:e.key==='PageUp'?-1:0;
-    if(!dir)return;
-    if(pending){e.preventDefault();return;}
-    if(atBoundary(dir)&&adjacent(dir)){e.preventDefault();step(dir,true);}
-    else {e.preventDefault();panels.get(active)?.scrollBy({top:dir*main.clientHeight*.85,behavior:reduced.matches?'instant':'smooth'});}
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||blocked(e.target)||nestedScroll(e.target))return;
+    const page=e.key==='PageDown'||e.key==='PageUp';
+    const dir=e.key==='PageDown'||e.key==='ArrowDown'?1:e.key==='PageUp'||e.key==='ArrowUp'?-1:0;
+    if(!dir||(!page&&e.target.closest?.('button,a,summary,[role="tab"]')))return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(requestScroll(dir,true))return;
+    if(!pending)panels.get(active)?.scrollBy({top:dir*(page?main.clientHeight*.85:56),behavior:reduced.matches?'auto':'smooth'});
   });
   // Resolve the three canonical service routes into true drill-down chapters.
   // Their real URL remains in href for no-JS, new tabs, direct visits and SEO.
@@ -247,16 +275,23 @@
   document.addEventListener('israbyte:appearance',()=>{if(pending&&root.dataset.motion==='off')complete();syncDock();});
   reduced.addEventListener?.('change',()=>{if(pending&&reduced.matches)complete();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)complete();});
-  new MutationObserver(()=>{syncDock();if(!pending&&!root.dataset.languageMotion&&queued){const intent=queued;queued=null;go(intent.target,intent.hash,intent.focus,intent.push);}}).observe(root,{attributes:true,attributeFilter:['lang','dir','data-language-motion']});
+  new MutationObserver(()=>{syncDock();if(!pending&&!root.dataset.languageMotion&&queued){const intent=queued;queued=null;go(intent.target,intent.hash,intent.focus,intent.push,intent.landing,intent.direction,intent.kind);}}).observe(root,{attributes:true,attributeFilter:['lang','dir','data-language-motion']});
   const measure=()=>{
     root.style.setProperty('--chapter-header',Math.ceil(header.getBoundingClientRect().height)+'px');
     root.style.setProperty('--chapter-dock',Math.ceil(dock.getBoundingClientRect().height)+'px');
     const v=window.visualViewport;
-    root.style.setProperty('--chapter-keyboard-inset',(v&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0)+'px');
+    const keyboardInset=v&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+    root.style.setProperty('--chapter-keyboard-inset',keyboardInset+'px');
+    // In a short visual viewport, the dock would steal the last editable space.
+    // Restore it as soon as the virtual keyboard closes or focus leaves a field.
+    const editing=keyboardInset>80&&!!isEditable(document.activeElement)&&v.height<510;
+    root.toggleAttribute('data-chapter-keyboard',editing);
   };
   if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);observer.observe(dock);}
   window.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('resize',measure,{passive:true});
+  window.visualViewport?.addEventListener('scroll',measure,{passive:true});
+  document.addEventListener('focusin',measure);document.addEventListener('focusout',()=>requestAnimationFrame(measure));
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   // The contact scene includes the full legal footer, rather than revealing it
   // below the fixed dock. Without JavaScript it retains its original placement.
@@ -270,6 +305,6 @@
   const fromDetail=(()=>{try{return new URL(document.referrer).origin===location.origin&&/\/services\/(business|equipment|home)\/?$/.test(new URL(document.referrer).pathname);}catch(_){return false;}})();
   if((location.hash||fromDetail)&&canAnimate()){
     const panel=panels.get(active);panel.classList.add('chapter-incoming','chapter-entry');
-    pending={target:initial,focus:false,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
+    pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
   }
 })();

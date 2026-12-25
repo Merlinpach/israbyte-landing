@@ -18,7 +18,36 @@
     if(isDetail&&delta<0)return 'services';
     return sequence[sequence.indexOf(isDetail?'services':active)+delta]||null;
   };
-  const api=Object.freeze({duration,timeline,serviceRoute,nextChapter});
+  // A wheel burst can navigate once in a direction. A measured reversal is a
+  // new deliberate gesture even without an idle gap; tiny recoil is not.
+  const createWheelGate=({idleMs=260,threshold=48}={})=>{
+    let time=-Infinity,dir=0,amount=0,reverse=0,consumed=false;
+    function sample(now,pixels,eligible){
+      const sign=Math.sign(pixels),mag=Math.abs(pixels);
+      if(!sign||!Number.isFinite(mag))return false;
+      if(now-time>idleMs||!dir){dir=sign;amount=0;reverse=0;consumed=false;}
+      time=now;
+      if(sign!==dir){
+        reverse+=mag;
+        if(reverse<threshold)return false;
+        dir=sign;amount=reverse;reverse=0;consumed=false;
+      }else{reverse=0;amount+=mag;}
+      // Native reading, protected controls, momentum during a transition and
+      // the deck endpoints consume this burst; arriving at another edge will
+      // not unexpectedly navigate without a fresh gesture.
+      if(!eligible){consumed=true;return false;}
+      if(consumed||amount<threshold)return false;
+      consumed=true;return true;
+    }
+    return Object.freeze({sample});
+  };
+  const atScrollEdge=(top,max,dir,tolerance=2)=>dir>0?top>=Math.max(0,max)-tolerance:top<=tolerance;
+  const reversalTarget=(current,incoming,direction,requested,entry,adjacent)=>{
+    if(entry)return adjacent||null;
+    return requested===-direction&&current!==incoming?current:null;
+  };
+  const verticalIntent=(dx,dy,minimum=8)=>Math.abs(dy)>=minimum&&Math.abs(dx)<=Math.abs(dy)*.65?Math.sign(dy):0;
+  const api=Object.freeze({duration,timeline,serviceRoute,nextChapter,createWheelGate,atScrollEdge,reversalTarget,verticalIntent});
   if(typeof module==='object'&&module.exports)module.exports=api;
   else window.IsrabyteStory=api;
 })();

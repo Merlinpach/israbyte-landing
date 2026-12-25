@@ -38,7 +38,7 @@ test('four staggered phases settle independently to exact rest on the fixed cloc
  assert.equal(story.timeline(.60).early,0);
  assert.ok(story.timeline(.60).middle>0&&story.timeline(.60).front>story.timeline(.60).late);
  assert.equal(story.timeline(.95).late,0);assert.ok(story.timeline(.95).front>0);
- assert.match(deck,/if\(pending\|\|tabAnimating\(\)\)\{wheelUsed=true/);
+ assert.match(deck,/story.reversalTarget\(active,sceneFor\(pending.target\),pending.direction,dir/);
  assert.doesNotMatch(deck,/paintProgress\(.*deltaY|paintProgress\(.*wheelAmount/);
 });
 test('service tab assembly keeps the cast shadow paired and does not restamp cut opacity',()=>{
