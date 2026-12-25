@@ -1,0 +1,47 @@
+/* Local enhancement: message topics + two accessible draft destinations. */
+#quote .quote-form { min-width:0; }
+#quote .quote-form .request-topic-field[hidden] { display:none !important; }
+#quote .quote-form .request-topic-field { display:grid; gap:7px; min-width:0; }
+#quote .quote-form .request-help { color:#c9dce9; font-size:.84rem; line-height:1.4; }
+#quote .quote-form select:disabled { opacity:.75; cursor:not-allowed; }
+#quote .quote-form textarea { min-height:100px; resize:vertical; line-height:1.45; }
+#quote .quote-form .request-actions {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch;
+}
+#quote .quote-form .request-actions .btn {
+  margin:0; width:100%; min-width:0; min-height:48px; padding:12px 10px;
+  white-space:normal; text-align:center; overflow-wrap:anywhere;
+}
+#quote .quote-form .btn-mail, #contact .cta-box .btn-mail {
+  display:inline-flex; align-items:center; justify-content:center;
+  color:#f5faff; background:linear-gradient(145deg,#1a3445,#0f1923);
+  border:1px solid color-mix(in srgb,var(--brand-glow,#72ccf7) 48%,#344552);
+}
+#quote .quote-form .btn-mail:is(:hover,:focus-visible), #contact .cta-box .btn-mail:is(:hover,:focus-visible) {
+  color:white; border-color:var(--brand-glow,#72ccf7);
+}
+#quote .quote-form .btn-mail:focus-visible, #contact .cta-box .btn-mail:focus-visible {
+  outline:2px solid var(--brand-glow,#72ccf7); outline-offset:3px;
+}
+@media (min-width:641px) and (max-height:820px) {
+  html[data-chapter-deck="on"] #quote .quote-form { gap:8px; padding:20px 24px; }
+  html[data-chapter-deck="on"] #quote .quote-form textarea { min-height:100px; }
+}
+@media (max-width:640px) {
+  #quote .quote-form .request-topic-field { gap:6px; }
+  #quote .quote-form .request-help { font-size:.875rem; }
+  #contact .cta-box .cta-group .btn-mail { grid-column:1/-1; }
+}
+#quote .quote-form .request-select-fields {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; align-items:start;
+}
+#quote .quote-form .request-category-field { display:grid; gap:7px; min-width:0; }
+/* Tall displays show the complete service and topic names at full width.
+   Compact screens keep the selectors beside each other to protect stage height. */
+@media (min-width:1100px) and (max-height:820px), (min-width:1800px) {
+  #quote .quote-form .request-select-fields {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  }
+}
+#quote .quote-form select, #quote .quote-form textarea { font-size:16px; }
+#quote .quote-form .request-category-field select, #quote .quote-form .request-topic-field select { min-height:48px; }

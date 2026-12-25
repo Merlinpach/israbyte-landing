@@ -32,3 +32,12 @@
 ## 22.12.2026 — approved V1 release baseline
 - Owner selected the original Depth & Light V1 (`f6c73e8e1b0cea582c13c79931bc05a293aa4d35`) as the public visual baseline. See [V1 design and release](docs/depth-light-v1.md).
 - Preserve V1 layered scenes and logo menu. Do not introduce a full-screen circle, ellipse, geometric wipe, or the rejected V5. The later graphic-correction pack must be validated and integrated separately. Keep the private review UI out of public production.
+
+## 25.12.2026 — V1 stability candidate
+See [chapter stability contract](docs/chapter-stability-2026-12-25.md). Do not return to document-height-dependent chapter scrolling, fixed-vs-flow transition geometry or partial edge scrub. Preserve one viewport stage, local content overflow, one gesture per chapter, original visual layers, and the snapshot branch.
+
+## 25.12.2026 — V1 enhanced candidate
+Owner approved the fixed stage at `0b5fe0dd3aa061fe1d3c1e520078dbbc4a90ce37`. See [enhanced motion and requests](docs/v1-enhanced-2026-12-25.md). Preserve the approved stability snapshot. Use cut layers inside the fixed stage (no geometric page wipe). Prepared requests are client-only, localized and editable, and must never submit to a backend or silently send a message.
+
+## 26.12.2026 — cinematic routing candidate
+See [fixed-time assembly and route continuity](docs/v1-cinematic-2026-12-26.md). Preserve the V1 Enhanced snapshot; the three service drill-downs are branches of the fixed stage, not additional sequential stops. Preserve canonical standalone service routes, data-i18n keys and the single shared form. Never tie animation progress to scroll distance or reintroduce circle wipes. All normal incoming layers settle on the fixed 1580ms schedule.

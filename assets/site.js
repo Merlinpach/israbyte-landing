@@ -34,6 +34,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       try {
         if (!editorPreview) localStorage.setItem('israbyte_lang', lang);
       } catch (e) {}
+      document.dispatchEvent(new CustomEvent('israbyte:language',{detail:{lang}}));
     }
 
     function detectInitialLanguage() {
@@ -55,7 +56,8 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
     /* Keep the real page accessible and translated in one atomic update.
        View Transitions move shared elements from their old to new physical
        position, including inherited RTL direction. The fallback uses FLIP. */
-    let activeLanguageMotion=null,pendingLanguage=null;
+    let activeLanguageMotion=null,pendingLanguage=null,afterChapterLanguage=null;
+    document.addEventListener('depth:idle',()=>{const lang=afterChapterLanguage;afterChapterLanguage=null;if(lang)switchLanguage(lang);});
     const languageParts=[
       ['.hero-home .hero-grid>div:first-child','ib-hero-copy',true],
       ['.hero-home #brand-portal','ib-hero-logo',false],
@@ -78,6 +80,11 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       });
     }
     function preserveLanguageViewport(){
+      const chapter=document.querySelector('main>.chapter-current');
+      if(document.documentElement.dataset.chapterDeck==='on'&&chapter){
+        const scroll=chapter.scrollTop;
+        return ()=>{chapter.scrollTop=Math.min(scroll,Math.max(0,chapter.scrollHeight-chapter.clientHeight));};
+      }
       const top=window.scrollY,header=document.querySelector('header')?.getBoundingClientRect().height||0;
       if(top<100)return ()=>window.scrollTo({top:0,behavior:'instant'});
       const sections=[...document.querySelectorAll('main>section')];
@@ -112,6 +119,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       if(!animate||languageMotionDisabled()){
         stopLanguageMotion();setLanguage(lang);return;
       }
+      if(root.hasAttribute('data-chapter-motion')){afterChapterLanguage=lang;return;}
       if(activeLanguageMotion){pendingLanguage=lang;return;}
       if(lang===root.lang){setLanguage(lang);return;}
       cancelAnchor();
@@ -173,7 +181,7 @@ mobileNav.addEventListener?.('change',closeMenu);
 
 /* Service selection and on-demand message. No backend or storage. */
 const serviceSelect = document.getElementById('quote-service');
-document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;}));
+document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;serviceSelect.dispatchEvent(new Event('change',{bubbles:true}));}));
 const quoteForm=document.getElementById('quote-form');
 quoteForm.addEventListener('submit', e=>{
   e.preventDefault();

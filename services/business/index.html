@@ -15,9 +15,11 @@
   <link rel="stylesheet" href="/assets/premium.css">
   <link rel="stylesheet" href="/assets/brand-experience.css">
   <link rel="stylesheet" href="/assets/mobile-compat.css">
+  <link rel="stylesheet" href="/assets/depth-motion.css">
+  <link rel="stylesheet" href="/assets/request-assistance.css">
+  <link rel="stylesheet" href="/assets/detail-scenes.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
-  <link rel="canonical" href="https://israbyte.net/services/business/">
-</head>
+  <link rel="canonical" href="https://israbyte.net/services/business/"></head>
 <body data-service-page="s1">
   <header>
     <div class="container nav-wrap">
@@ -61,9 +63,12 @@
           <p data-i18n="s1_desc">ניהול ותחזוקה שוטפת של תשתיות המחשוב בארגון כדי שתוכלו להתמקד בצמיחת העסק.</p>
           <div class="cta-group"><a href="#quote" class="btn btn-wa" data-i18n="request">בקשת הצעת מחיר</a><a href="/#services" class="btn btn-outline" data-i18n="back">לכל השירותים</a></div>
         </div>
-        <div class="detail-summary">
+        <div class="detail-route-media">
+          <div class="detail-route-art" data-depth-art="1" aria-hidden="true"><img class="service-default-photo" src="/assets/premium-server.webp" alt="" decoding="async"></div>
+          <div class="detail-summary">
           <h2 data-i18n="included">מה כולל השירות?</h2>
           <ul class="detail-list"><li data-i18n="s1_li1">הקמת רשתות תקשורת וניהול שרתים</li><li data-i18n="s1_li2">תמיכת Help Desk בהשתלטות מרחוק ובאתר הלקוח</li><li data-i18n="s1_li3">הטמעת פתרונות Microsoft, גיבויים ואבטחת מידע</li><li data-i18n="s1_li4">מיפוי ואפיון מלא של מערך המחשוב והרישוי</li></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -83,23 +88,35 @@
       <div class="container quote-grid">
         <div class="section-head">
           <h2 data-i18n="quote_title">בואו נמצא את הפתרון שמתאים לכם</h2>
-          <p data-i18n="quote_desc">בחרו את סוג השירות וספרו בקצרה מה אתם צריכים. נקבל פנייה מסודרת ב-WhatsApp ונוכל להציע פתרון מותאם.</p>
-          <p class="quote-note" data-i18n="quote_privacy">הטופס אינו שומר מידע באתר. ההודעה נפתחת ב-WhatsApp ורק אתם מחליטים אם לשלוח אותה.</p>
+          <p data-i18n="quote_desc">בחרו את סוג השירות. נכין עבורכם הודעה שתוכלו לערוך ולפתוח ב-WhatsApp או בדוא״ל.</p>
+          <p class="quote-note" data-i18n="quote_privacy">הטופס אינו שומר מידע באתר. ההודעה תיפתח כטיוטה; רק אתם מחליטים אם לשלוח אותה.</p>
         </div>
         <form class="quote-form" id="quote-form">
-          <label for="quote-service" data-i18n="quote_service">איזה שירות דרוש לכם?</label>
-          <select id="quote-service"  required>
-            <option value="" disabled data-i18n="quote_choose">בחרו שירות</option>
-            <option value="s1_title" selected data-i18n="s1_title">תמיכת IT לעסקים (B2B)</option>
-            <option value="s2_title" data-i18n="s2_title">אספקת מחשבים וציוד</option>
-            <option value="s3_title" data-i18n="s3_title">לקוחות פרטיים</option>
-            <option value="p1_title" data-i18n="p1_title">הסכם GOLD</option>
-            <option value="p2_title" data-i18n="p2_title">חבילת שעות</option>
-            <option value="p3_title" data-i18n="p3_title">קריאה חד-פעמית / פרויקט</option>
-          </select>
-          <label for="quote-details" data-i18n="quote_details">תיאור קצר (אופציונלי)</label>
-          <textarea id="quote-details"  rows="4" maxlength="600" data-i18n-placeholder="quote_placeholder" placeholder="למשל: 10 עמדות עבודה ותמיכה שוטפת"></textarea>
-          <button class="btn btn-wa" type="submit" data-i18n="quote_send" disabled>הכנת הודעה ב-WhatsApp</button>
+          <div class="request-select-fields">
+            <div class="request-category-field">
+              <label for="quote-service" data-i18n="quote_service">איזה שירות דרוש לכם?</label>
+              <select id="quote-service"  required>
+                <option value="" disabled data-i18n="quote_choose">בחרו שירות</option>
+                <option value="s1_title" selected data-i18n="s1_title">תמיכת IT לעסקים (B2B)</option>
+                <option value="s2_title" data-i18n="s2_title">אספקת מחשבים וציוד</option>
+                <option value="s3_title" data-i18n="s3_title">לקוחות פרטיים</option>
+                <option value="p1_title" data-i18n="p1_title">הסכם GOLD</option>
+                <option value="p2_title" data-i18n="p2_title">חבילת שעות</option>
+                <option value="p3_title" data-i18n="p3_title">קריאה חד-פעמית / פרויקט</option>
+              </select>
+            </div>
+            <div class="request-topic-field" hidden>
+              <label for="quote-topic" data-request-ui="topic">נושא הפנייה</label>
+              <select id="quote-topic" disabled aria-describedby="quote-topic-help"></select>
+              <span id="quote-topic-help" class="request-help" data-request-ui="topicHelp">בחרו נושא לקבלת טיוטה מתאימה.</span>
+            </div>
+          </div>
+          <label for="quote-details" data-i18n="quote_details">טיוטת ההודעה (ניתנת לעריכה)</label>
+          <textarea id="quote-details"  rows="4" maxlength="600" data-i18n-placeholder="quote_placeholder" placeholder="בחרו שירות או כתבו את ההודעה שלכם"></textarea>
+          <div class="request-actions">
+            <button class="btn btn-wa" type="submit" data-i18n="quote_send" disabled>WhatsApp</button>
+            <a class="btn btn-mail" id="quote-mail" data-contact="ft_email" data-request-ui="email" href="mailto:pasha@israbyte.net">דוא״ל</a>
+          </div>
         </form>
       </div>
     </section>
@@ -130,7 +147,9 @@
   <script src="/assets/appearance.js" defer></script>
   <script src="/assets/site-appearance.js" defer></script>
   <script src="/assets/site.js" defer></script>
+  <script src="/assets/request-assistance.js" defer></script>
   <script src="/assets/premium.js" defer></script>
   <script src="/assets/brand-experience.js" defer></script>
+  <script src="/assets/depth-motion.js" defer></script>
 </body>
 </html>

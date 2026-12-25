@@ -1,0 +1,11 @@
+# Client-only request composer
+
+Included on the landing page and all three service detail pages. Existing form IDs, existing six service option values and the editor's content dictionary contract remain unchanged.
+
+- `assets/request-assistance.js`: stable category and topic identifiers with localized, ready-to-send text in Hebrew, Russian and English. Modify the `scenarios` dictionary to add or adjust a topic. Each entry is `[id, [he,ru,en] labels, [he,ru,en] messages]`. Existing content dictionary keys still control the request description and labels, greeting, service name, message prefix, and contact address.
+- `assets/request-assistance.css`: quote-only responsive fields, equal-height WhatsApp and email buttons, and the new contact CTA email button. Input font size remains 16px for mobile browsers; category and topic selectors share a row when the form has room, otherwise stack.
+- `assets/site.js`: existing service deep links now dispatch a bubbling change event, and language changes dispatch `israbyte:language` after translation/contact updates. The existing WhatsApp submit handler is unchanged in behavior.
+- First selecting a service fills the default topic's draft. Selecting a more specific topic writes its prepared text; if visitors edited a previous topic, that text is remembered for that topic in page memory. Switching languages retranslates untouched templates, not edited drafts; returning to a category restores its last topic and any edited text.
+- The email link uses the validated `ft_email` from the current content dictionary (fallback `pasha@israbyte.net`). It builds a standards-style encoded `mailto:` URL from the current message. Email and WhatsApp open an external draft; they never send automatically. The existing editor preview link guard prevents their external launch in preview. Without JavaScript, the direct email fallback still works.
+- No form backend, analytics, storage of typed text, or additional third-party dependencies are introduced. The external email/WhatsApp client controls its own draft and sending. Visitors should avoid including confidential data when composing.
+- Test with `node --test tests/request-assistance.test.cjs` (all three languages, preset coverage, edits preserved, encoded email, static route integration, no storage/network).
