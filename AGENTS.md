@@ -44,3 +44,6 @@ See [fixed-time assembly and route continuity](docs/v1-cinematic-2026-12-26.md).
 
 ## 26.12.2026 — persistent preview and compact dock
 Cinematic d23084e was approved and merged via PR #14. Use branch `preview` for the owner’s persistent review URL (https://israbyte-landing-git-preview-israbyte-projects-09633688.vercel.app/). The compact dock and B2B graphics handoff are in [compact dock brief](docs/v1-compact-dock-2026-12-26.md); retain the fixed stage, the 1580ms clock and the same navigation semantics.
+
+## 26.12.2026 — bidirectional scroll repair
+See [gesture and viewport contract](docs/v1-scroll-2026-12-26.md). Do not suppress deliberate reversals during an active transition, or treat stale form focus as a global wheel lock. Native reading and explicit link/history intents take priority. Preserve the 1580ms timeline.

@@ -39,8 +39,8 @@ test('drill-downs are branches, not extra unsolicited scroll stops',()=>{
 test('history and explicit links queue rather than truncate an active story',()=>{
  const deck=read('assets/chapter-deck.js');
  assert.match(deck,/if\(pending\|\|root.dataset.languageMotion\)/);
- assert.match(deck,/queued=pending\?\.target===target\?null:\{target,hash,focus,push\}/);
- assert.match(deck,/if\(nextIntent\)go\(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push\)/);
+ assert.match(deck,/queued=pending\?\.target===target\?null:\{target,hash,focus,push,landing,direction,kind\}/);
+ assert.match(deck,/if\(nextIntent\)go\(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push,nextIntent.landing,nextIntent.direction,nextIntent.kind\)/);
  assert.match(deck,/location.hash\|\|'#home',true,false/);
  assert.match(deck,/if\(push&&location.hash!==hash\)history.pushState/);
  assert.match(deck,/window.addEventListener\('popstate',restore\)/);

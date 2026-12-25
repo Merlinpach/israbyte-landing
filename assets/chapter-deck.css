@@ -461,3 +461,18 @@ html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow):focus-visible{
   html[data-chapter-deck="on"] .chapter-link[aria-current="page"] .chapter-indicator{background:Highlight}
   html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow):focus-visible{outline-color:Highlight}
 }
+
+/* The native mobile keyboard may leave little more than the header visible.
+   Only during actual field editing in a short visual viewport, give that
+   height to the scene; the measured navigation rail returns on keyboard close. */
+html[data-chapter-deck="on"][data-chapter-keyboard] #chapter-dock{display:none}
+html[data-chapter-deck="on"][data-chapter-keyboard]{
+  --chapter-gap:3px;
+  --chapter-dock:0px!important;
+}
+/* A short/wide touch viewport retains the full readable local scroll region
+   and never gains a separate document scrollbar. */
+html[data-chapter-deck="on"] .chapter-panel{
+  -webkit-overflow-scrolling:touch;
+  touch-action:auto;
+}
