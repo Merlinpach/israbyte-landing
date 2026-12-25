@@ -47,3 +47,6 @@ Cinematic d23084e was approved and merged via PR #14. Use branch `preview` for t
 
 ## 26.12.2026 — bidirectional scroll repair
 See [gesture and viewport contract](docs/v1-scroll-2026-12-26.md). Do not suppress deliberate reversals during an active transition, or treat stale form focus as a global wheel lock. Native reading and explicit link/history intents take priority. Preserve the 1580ms timeline.
+
+## 26.12.2026 — B2B server room asset repair
+The owner supplied the corrected registered base and two door plates. See [B2B asset release](docs/v1-b2b-assets-2026-12-26.md). Keep the original canvas, motion, old LED masks attached to the corresponding doors, and the unchanged foreground. The stable production rollback point before this release is main 96591b0.
