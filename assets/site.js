@@ -34,6 +34,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       try {
         if (!editorPreview) localStorage.setItem('israbyte_lang', lang);
       } catch (e) {}
+      document.dispatchEvent(new CustomEvent('israbyte:language',{detail:{lang}}));
     }
 
     function detectInitialLanguage() {
@@ -178,7 +179,7 @@ mobileNav.addEventListener?.('change',closeMenu);
 
 /* Service selection and on-demand message. No backend or storage. */
 const serviceSelect = document.getElementById('quote-service');
-document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;}));
+document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{serviceSelect.value=link.dataset.service;serviceSelect.dispatchEvent(new Event('change',{bubbles:true}));}));
 const quoteForm=document.getElementById('quote-form');
 quoteForm.addEventListener('submit', e=>{
   e.preventDefault();

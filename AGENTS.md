@@ -35,3 +35,6 @@
 
 ## 25.12.2026 — V1 stability candidate
 See [chapter stability contract](docs/chapter-stability-2026-12-25.md). Do not return to document-height-dependent chapter scrolling, fixed-vs-flow transition geometry or partial edge scrub. Preserve one viewport stage, local content overflow, one gesture per chapter, original visual layers, and the snapshot branch.
+
+## 25.12.2026 — V1 enhanced candidate
+Owner approved the fixed stage at `0b5fe0dd3aa061fe1d3c1e520078dbbc4a90ce37`. See [enhanced motion and requests](docs/v1-enhanced-2026-12-25.md). Preserve the approved stability snapshot. Use cut layers inside the fixed stage (no geometric page wipe). Prepared requests are client-only, localized and editable, and must never submit to a backend or silently send a message.

@@ -38,7 +38,20 @@ document.querySelector('main')?.addEventListener('scroll',e=>{
  scrollPositions.set(scene,y);setPhase(.45+.55*clamp(y/max));aim(goalX,Math.max(-1,Math.min(1,(y-prev)/45)));
 },{capture:true,passive:true});
 document.addEventListener('depth:scene',()=>{setPhase(1);aim(0,0)});
+// The tab controller marks an entering service as switching. Retire that
+// class after its existing composite reveal so a later chapter visit does
+// not replay a stale tab animation (without another timer).
+document.getElementById('services')?.addEventListener('animationend',e=>{
+ if(e.animationName==='depth-reveal')e.target.closest('.service-panel')?.classList.remove('is-switching');
+});
 function replayScene(){cancelAnimationFrame(replay);if(!motionAllowed()){setPhase(1);return;}manual=true;let start;function run(t){if(start===undefined)start=t;const p=clamp((t-start)/1450);setPhase(p);aim(Math.sin(p*Math.PI)*.56,Math.sin(p*Math.PI)*.32);if(p<1)replay=requestAnimationFrame(run);else{manual=false;aim(0,0)}}replay=requestAnimationFrame(run);}
-new MutationObserver(()=>{if(!manual&&!off&&root.dataset.chapterMotion!==undefined){const p=+root.dataset.chapterMotion;if(Number.isFinite(p))setPhase(p)}}).observe(root,{attributes:true,attributeFilter:['data-chapter-motion']});
+// The first-frame welcome light must relinquish control if a visitor navigates
+// before it has finished. Chapter progress remains the only assembly clock.
+new MutationObserver(()=>{
+ if(root.dataset.chapterMotion===undefined)return;
+ if(manual){cancelAnimationFrame(replay);manual=false;aim(0,0)}
+ const p=+root.dataset.chapterMotion;
+ if(motionAllowed()&&Number.isFinite(p))setPhase(p);
+}).observe(root,{attributes:true,attributeFilter:['data-chapter-motion']});
 setPhase(1);replayScene();
 })();

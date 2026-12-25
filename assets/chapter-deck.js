@@ -150,7 +150,7 @@
     if(pending){queued=null;clearMotion();}
     if(id===active){focusAndScroll(target,focus);return;}
     if(!motion||!canAnimate()||!begin(target,focus)){activate(target,focus);return;}
-    timed(root.dataset.motion==='subtle'?280:700);
+    timed(root.dataset.motion==='subtle'?280:860);
   }
   function go(target,hash,focus=true){
     if(!target||!sceneFor(target))return;
