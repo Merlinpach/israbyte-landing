@@ -56,7 +56,8 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
     /* Keep the real page accessible and translated in one atomic update.
        View Transitions move shared elements from their old to new physical
        position, including inherited RTL direction. The fallback uses FLIP. */
-    let activeLanguageMotion=null,pendingLanguage=null;
+    let activeLanguageMotion=null,pendingLanguage=null,afterChapterLanguage=null;
+    document.addEventListener('depth:idle',()=>{const lang=afterChapterLanguage;afterChapterLanguage=null;if(lang)switchLanguage(lang);});
     const languageParts=[
       ['.hero-home .hero-grid>div:first-child','ib-hero-copy',true],
       ['.hero-home #brand-portal','ib-hero-logo',false],
@@ -118,6 +119,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       if(!animate||languageMotionDisabled()){
         stopLanguageMotion();setLanguage(lang);return;
       }
+      if(root.hasAttribute('data-chapter-motion')){afterChapterLanguage=lang;return;}
       if(activeLanguageMotion){pendingLanguage=lang;return;}
       if(lang===root.lang){setLanguage(lang);return;}
       cancelAnchor();

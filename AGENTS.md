@@ -38,3 +38,6 @@ See [chapter stability contract](docs/chapter-stability-2026-12-25.md). Do not r
 
 ## 25.12.2026 — V1 enhanced candidate
 Owner approved the fixed stage at `0b5fe0dd3aa061fe1d3c1e520078dbbc4a90ce37`. See [enhanced motion and requests](docs/v1-enhanced-2026-12-25.md). Preserve the approved stability snapshot. Use cut layers inside the fixed stage (no geometric page wipe). Prepared requests are client-only, localized and editable, and must never submit to a backend or silently send a message.
+
+## 26.12.2026 — cinematic routing candidate
+See [fixed-time assembly and route continuity](docs/v1-cinematic-2026-12-26.md). Preserve the V1 Enhanced snapshot; the three service drill-downs are branches of the fixed stage, not additional sequential stops. Preserve canonical standalone service routes, data-i18n keys and the single shared form. Never tie animation progress to scroll distance or reintroduce circle wipes. All normal incoming layers settle on the fixed 1580ms schedule.

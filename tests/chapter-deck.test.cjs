@@ -39,7 +39,7 @@ test('stable deck shares one fixed stage and prevents whole-document overflow',(
  assert.match(css,/overflow-y:auto!important;overscroll-behavior:contain/);
  assert.match(js,/scroller=panels.get\(active\)/);
  assert.match(js,/now-lastWheel>260/);
- assert.match(js,/if\(pending\)\{wheelUsed=true/);
+ assert.match(js,/if\(pending\|\|tabAnimating\(\)\)\{wheelUsed=true/);
  assert.match(js,/panels.get\('contact'\).append\(footer\)/);
  assert.doesNotMatch(js,/window\.scrollTo|scrubTo\(|chapter-scene-mask|canvas\.toDataURL/);
  assert.match(read('assets/site.js'),/chapter\.scrollTop=Math\.min\(scroll/);
