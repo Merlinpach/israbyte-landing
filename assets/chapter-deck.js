@@ -63,11 +63,14 @@
   function syncDock(){
     syncPlans();
     const t=words[root.lang]||words.he,sequence=order(),primary=primaryId(active),index=sequence.indexOf(primary);
+    const arriving=pending&&!pending.entry?primaryId(pending.reversing?active:sceneFor(pending.target)):null;
     dock.setAttribute('aria-label',t.nav);prev.setAttribute('aria-label',t.previous);next.setAttribute('aria-label',t.next);
-    prev.disabled=!detailId(active)&&index<=0;next.disabled=index>=sequence.length-1;
+    const navScene=pending&&!pending.entry&&!pending.reversing?sceneFor(pending.target):active,navIndex=sequence.indexOf(primaryId(navScene));
+    prev.disabled=!detailId(navScene)&&navIndex<=0;next.disabled=navIndex>=sequence.length-1;
     for(const id of sequence){
       const a=links.get(id);a.querySelector('.chapter-label').textContent=t.labels[ids.indexOf(id)];
       if(id===primary)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+      a.toggleAttribute('data-chapter-arriving',arriving===id);a.toggleAttribute('data-chapter-leaving',!!arriving&&primary===id&&arriving!==id);
       if(list.children[sequence.indexOf(id)]!==a)list.append(a);
     }
     // Fix order after appearance changes without moving focus on ordinary language changes.
@@ -83,15 +86,15 @@
     for(const [id,panel] of panels){
       const current=id===active;
       panel.classList.toggle('chapter-current',current);
-      panel.classList.remove('chapter-incoming','chapter-entry');
+      panel.classList.remove('chapter-incoming','chapter-entry','chapter-outgoing');
       panel.hidden=!current;panel.inert=!current;
       if(current)panel.removeAttribute('aria-hidden');else panel.setAttribute('aria-hidden','true');
     }
   }
   function clearMotion(){
     pending=null;revision++;cancelAnimationFrame(motionFrame);motionFrame=0;
-    delete root.dataset.chapterMotion;
-    for(const panel of panels.values())for(const name of ['--depth-arrive','--depth-passage','--depth-depart','--assembly-time','--assembly-early','--assembly-middle','--assembly-late','--assembly-front'])panel.style.removeProperty(name);
+    delete root.dataset.chapterMotion;main.style.removeProperty('--chapter-edge-light');
+    for(const panel of panels.values())for(const name of ['--depth-arrive','--depth-passage','--depth-depart','--assembly-time','--assembly-early','--assembly-middle','--assembly-late','--assembly-front','--assembly-ink-early','--assembly-ink-middle','--assembly-ink-late','--assembly-ink-front','--assembly-out-ink','--assembly-out-travel','--assembly-seam'])panel.style.removeProperty(name);
     hideInactive();
   }
   function focusAndScroll(target,focus,localMotion=false,landing="start"){
@@ -117,17 +120,20 @@
   function canAnimate(){return active&&!reduced.matches&&root.dataset.motion!=='off'&&!document.hidden&&!matchMedia('(forced-colors: active)').matches;}
   function paintProgress(p){
     if(!pending)return;
-    const phase=story.timeline(p),v=phase.progress,eased=phase.eased,dir=pending.forward?1:-1;
+    const phase=story.timeline(p),v=phase.progress;
     const incoming=panels.get(sceneFor(pending.target)),outgoing=panels.get(active);
-    // The static plate arrives first. Separate cuts then settle by fixed time windows.
-    incoming.style.setProperty('--depth-arrive',(root.dataset.motion==='subtle'?eased:phase.plate).toFixed(4));
+    pending.progress=v;
+    // Background never translates; only the registered layer roles move.
+    incoming.style.setProperty('--depth-arrive',phase.plate.toFixed(4));
     incoming.style.setProperty('--assembly-time',v.toFixed(4));
-    incoming.style.setProperty('--assembly-early',phase.early.toFixed(4));
-    incoming.style.setProperty('--assembly-middle',phase.middle.toFixed(4));
-    incoming.style.setProperty('--assembly-late',phase.late.toFixed(4));
-    incoming.style.setProperty('--assembly-front',phase.front.toFixed(4));
-    incoming.style.setProperty('--depth-passage',((1-eased)*dir).toFixed(4));
-    outgoing.style.setProperty('--depth-depart',(pending.entry?0:eased).toFixed(4));
+    for(const key of ['early','middle','late','front'])incoming.style.setProperty('--assembly-'+key,phase[key].toFixed(4));
+    for(const key of ['early','middle','late','front'])incoming.style.setProperty('--assembly-ink-'+key,phase['ink'+key[0].toUpperCase()+key.slice(1)].toFixed(4));
+    incoming.style.setProperty('--assembly-seam',phase.seam.toFixed(4));
+    main.style.setProperty('--chapter-edge-light',(phase.seam*.66).toFixed(4));
+    if(!pending.entry){
+      outgoing.style.setProperty('--assembly-out-ink',phase.outInk.toFixed(4));
+      outgoing.style.setProperty('--assembly-out-travel',phase.outTravel.toFixed(4));
+    }
     root.dataset.chapterMotion=v.toFixed(3);
   }
   function begin(target,focus,landing="start",direction=0){
@@ -135,31 +141,56 @@
     if(!incoming||!outgoing||id===active)return false;
     const inferred=order().indexOf(primaryId(id))-order().indexOf(primaryId(active));
     const travel=direction||Math.sign(inferred)||(detailId(active)&&!detailId(id)?-1:1);
-    pending={target,focus,landing,direction:travel,forward:travel>0};
+    pending={target,focus,landing,direction:travel,forward:travel>0,progress:0,reversing:false};
+    outgoing.classList.add('chapter-outgoing');outgoing.querySelectorAll('.is-switching').forEach(el=>el.classList.remove('is-switching'));
     incoming.hidden=false;incoming.inert=true;incoming.setAttribute('aria-hidden','true');
     incoming.classList.add('chapter-incoming');incoming.scrollTop=0;
     if(target!==incoming)incoming.scrollTop=Math.max(0,target.getBoundingClientRect().top-incoming.getBoundingClientRect().top-12);
     else if(landing==="end")incoming.scrollTop=incoming.scrollHeight-incoming.clientHeight;
-    incoming.querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    paintProgress(0);return true;
+    incoming.querySelectorAll('.reveal-wait,.is-switching').forEach(e=>e.classList.remove('reveal-wait','is-switching'));
+    paintProgress(0);document.dispatchEvent(new Event('depth:busy'));syncDock();return true;
+  }
+  function drain(intent){
+    if(intent)go(intent.target,intent.hash,intent.focus,intent.push,intent.landing,intent.direction,intent.kind);
+    if(!pending)document.dispatchEvent(new Event('depth:idle'));
   }
   function complete(){
     if(!pending)return;
+    if(pending.reversing){
+      const restore=pending.returnIntent, nextIntent=queued;queued=null;
+      // Keep the original real panel and its exact locally scrolled position.
+      clearMotion();syncDock();
+      if(restore?.kind==='explicit'&&!nextIntent)focusAndScroll(restore.target,restore.focus,false,restore.landing);
+      document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
+      drain(nextIntent);return;
+    }
     const {target,focus,landing}=pending, nextIntent=queued;queued=null;
-    // Switch the two real panels in one task: no intermediate empty stage.
-    clearMotion();activate(target,focus,landing);
-    if(nextIntent)go(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push,nextIntent.landing,nextIntent.direction,nextIntent.kind);
-    if(!pending)document.dispatchEvent(new Event('depth:idle'));
+    clearMotion();activate(target,focus&&!nextIntent,landing);drain(nextIntent);
   }
-  function timed(duration){
-    if(!pending)return;const token=revision;let start;
+  function timed(duration,to=1){
+    if(!pending)return;
+    cancelAnimationFrame(motionFrame);
+    const token=++revision,from=pending.progress??0;let start;
+    pending.reversing=to===0;
+    if(!duration){paintProgress(to);complete();return;}
     function tick(time){
       if(token!==revision||!pending)return;
       if(start===undefined)start=time;
-      const t=clamp((time-start)/duration);paintProgress(t);
+      const t=clamp((time-start)/duration);
+      paintProgress(story.segmentProgress(from,to,t));
       if(t<1)motionFrame=requestAnimationFrame(tick);else complete();
     }
     motionFrame=requestAnimationFrame(tick);
+  }
+  function retarget(to,intent){
+    if(!pending||pending.entry)return;
+    if(intent.push&&location.hash!==intent.hash)history.pushState(null,'',intent.hash);
+    queued=null;
+    if(to===0)pending.returnIntent=intent;
+    else{pending.focus=intent.focus;pending.returnIntent=null;}
+    const from=pending.progress??0;
+    timed(story.segmentDuration(root.dataset.motion,from,to),to);
+    if(pending)syncDock();
   }
   function show(target,{focus=false,motion=true,landing="start",direction=0}={}){
     const id=sceneFor(target);if(!id||!panels.has(id))return;
@@ -170,31 +201,52 @@
   }
   function go(target,hash,focus=true,push=true,landing="start",direction=0,kind="explicit"){
     if(!target||!sceneFor(target))return;
-    if(pending||root.dataset.languageMotion){
-      // Explicit navigation/history takes precedence over a queued scroll reversal.
-      // Every accepted intent waits for the full timed assembly.
+    if(root.dataset.languageMotion){
       if(kind==="scroll"&&queued?.kind==="explicit")return;
-      queued=pending?.target===target?null:{target,hash,focus,push,landing,direction,kind};return;
+      queued={target,hash,focus,push,landing,direction,kind};return;
+    }
+    if(pending){
+      if(kind==="scroll"&&queued?.kind==="explicit")return;
+      const intent={target,hash,focus,push,landing,direction,kind};
+      const id=sceneFor(target);
+      if(!pending.entry&&id===active&&!pending.reversing){retarget(0,intent);return;}
+      if(!pending.entry&&target===pending.target&&pending.reversing){retarget(1,intent);return;}
+      if(!pending.entry&&id===active&&pending.reversing){if(push&&location.hash!==hash)history.pushState(null,"",hash);pending.returnIntent=intent;return;}
+      if(target===pending.target&&!pending.reversing){if(kind==="explicit")queued=null;return;}
+      // Other destinations still queue once; no same-direction momentum skip.
+      queued=intent;return;
     }
     if(push&&location.hash!==hash)history.pushState(null,'',hash);
     show(target,{focus,landing,direction});
   }
   const adjacent=dir=>panels.get(story.nextChapter(order(),active,detailId(active),dir));
-  const step=(delta,focus=true)=>{const target=adjacent(delta);if(target&&!pending)go(target,'#'+target.id,focus);};
+  const step=(delta,focus=true)=>{
+    const base=pending&&!pending.entry&&!pending.reversing?sceneFor(pending.target):active;
+    const target=panels.get(story.nextChapter(order(),base,detailId(base),delta));if(target)go(target,'#'+target.id,focus);
+  };
   prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
-  // All input methods navigate the same stage. A chapter transition always
-  // finishes in 1580ms; a deliberate contrary gesture queues exactly one
-  // return, while same-direction momentum cannot skip the next screen.
+  // All input methods navigate the same stage. A complete transition has one independent 1580ms clock; a deliberate opposite
+  // gesture reverses the current rendered progress, while momentum cannot skip screens.
   const wheelGate=story.createWheelGate();
   const isEditable=target=>target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
   const blocked=target=>!!root.dataset.languageMotion||!!isEditable(target)||!!target?.closest?.('[data-brand-disclosure][open],.menu-open,[role="dialog"]');
   function nestedScroll(target){for(let node=target;node instanceof Element&&node!==main&&node!==document.body;node=node.parentElement){if(node.classList.contains('chapter-panel'))break;if(node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY))return true;}return false;}
-  function atBoundary(dir){const scroller=panels.get(active);return !!scroller&&story.atScrollEdge(scroller.scrollTop,scroller.scrollHeight-scroller.clientHeight,dir);}
+  function atBoundary(dir){
+    const scroller=panels.get(active);if(!scroller)return false;
+    const max=scroller.scrollHeight-scroller.clientHeight;
+    if(story.atScrollEdge(scroller.scrollTop,max,dir))return true;
+    // Ignore only tiny decorative overflow, never a partially cut-off content box.
+    if(pending||max>12)return false;
+    const bounds=scroller.getBoundingClientRect();
+    const content=[...scroller.children].filter(el=>!el.hidden&&!el.matches('[aria-hidden=true],canvas')&&!['absolute','fixed'].includes(getComputedStyle(el).position));
+    const fits=content.length>0&&content.every(el=>{const r=el.getBoundingClientRect();return r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1;});
+    return story.atScrollEdge(scroller.scrollTop,max,dir,2,fits);
+  }
   function scrollTarget(dir){
     if(root.dataset.languageMotion)return null;
     if(pending){
       if(queued?.kind==="explicit")return null;
-      const destination=story.reversalTarget(active,sceneFor(pending.target),pending.direction,dir,pending.entry,atBoundary(dir)?adjacent(dir)?.id:null);
+      const destination=story.reversalTarget(active,sceneFor(pending.target),pending.direction,dir,pending.entry,atBoundary(dir)?adjacent(dir)?.id:null,pending.reversing);
       return panels.get(destination)||null;
     }
     return atBoundary(dir)?adjacent(dir):null;
@@ -209,7 +261,7 @@
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
     const now=performance.now(),dir=Math.sign(event.deltaY),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?Math.max(1,main.clientHeight):1);
     // Do not let an old focused form field freeze wheel navigation elsewhere.
-    if(blocked(event.target)||nestedScroll(event.target)){wheelGate.sample(now,delta,false);return;}
+    if(blocked(event.target)||nestedScroll(event.target)){wheelGate.sample(now,delta,false);if(pending&&main.contains(event.target)&&event.cancelable)event.preventDefault();return;}
     const target=scrollTarget(dir);
     const accepted=wheelGate.sample(now,delta,!!target);
     if((pending||target)&&event.cancelable)event.preventDefault();
@@ -222,7 +274,7 @@
   // reading to the bottom/top; horizontal swipes and multi-touch stay native.
   let touch=null;
   window.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1||blocked(e.target)||nestedScroll(e.target)||!panels.get(active)?.contains(e.target)){touch=null;return;}
+    if(e.touches.length!==1||blocked(e.target)||nestedScroll(e.target)||!(pending?main.contains(e.target):panels.get(active)?.contains(e.target))){touch=null;return;}
     const t=e.touches[0];touch={x:t.clientX,y:t.clientY,down:!!scrollTarget(1),up:!!scrollTarget(-1),scroll:panels.get(active).scrollTop,id:active,owned:0,native:false};
   },{passive:true});
   window.addEventListener('touchmove',e=>{
@@ -305,6 +357,6 @@
   const fromDetail=(()=>{try{return new URL(document.referrer).origin===location.origin&&/\/services\/(business|equipment|home)\/?$/.test(new URL(document.referrer).pathname);}catch(_){return false;}})();
   if((location.hash||fromDetail)&&canAnimate()){
     const panel=panels.get(active);panel.classList.add('chapter-incoming','chapter-entry');
-    pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
+    pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true,progress:0,reversing:false};paintProgress(0);document.dispatchEvent(new Event('depth:busy'));timed(story.duration(root.dataset.motion));
   }
 })();

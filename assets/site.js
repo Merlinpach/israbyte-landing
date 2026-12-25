@@ -306,6 +306,7 @@ if(ctx){
   function animate(t){if(t-lastPaint>=32){drawNetwork(t);lastPaint=t;}frame=requestAnimationFrame(animate);}
   function syncNetwork(){
     if(frame){cancelAnimationFrame(frame);frame=0;}
+    if(document.documentElement.hasAttribute('data-chapter-motion'))return;
     if(!compactCanvas.matches&&!motionOff()&&visible&&!document.hidden) frame=requestAnimationFrame(animate);
     else drawNetwork(0);
   }
@@ -313,6 +314,8 @@ if(ctx){
   if('ResizeObserver' in window)new ResizeObserver(resizeNetwork).observe(canvas);else window.addEventListener('resize',resizeNetwork);
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncNetwork();}).observe(canvas);
   document.addEventListener('visibilitychange',syncNetwork);
+  document.addEventListener('depth:busy',syncNetwork);
+  document.addEventListener('depth:idle',syncNetwork);
   motionPreference.addEventListener?.('change',syncNetwork);
   compactCanvas.addEventListener?.('change',syncNetwork);
   document.addEventListener('israbyte:appearance',syncNetwork);

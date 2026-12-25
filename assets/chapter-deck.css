@@ -309,7 +309,7 @@ html[data-chapter-deck="on"]{
   overflow:hidden;scrollbar-gutter:auto;scroll-behavior:auto;
   --chapter-gap:10px;--chapter-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px));
 }
-html[data-chapter-deck="on"] body{height:100%;overflow:hidden;padding-bottom:0}
+html[data-chapter-deck="on"] body{height:100%;overflow:hidden;padding-bottom:0;overscroll-behavior:none}
 html[data-chapter-deck="on"] main{
   position:fixed;inset-inline:clamp(8px,1.6vw,26px);
   inset-block-start:calc(var(--chapter-header,84px) + 8px);
@@ -322,7 +322,7 @@ html[data-chapter-deck="on"] main>.chapter-panel,
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{
   grid-area:1/1;position:relative;inset:auto;align-self:stretch;
   min-width:0;max-width:none;width:100%;height:100%;min-height:0!important;
-  margin:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  margin:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none;
   scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--blue-primary) 45%,#8496a3) transparent;
   scroll-behavior:auto;scrollbar-gutter:auto;
   overflow-anchor:none;
@@ -476,3 +476,20 @@ html[data-chapter-deck="on"] .chapter-panel{
   -webkit-overflow-scrolling:touch;
   touch-action:auto;
 }
+
+/* Counterpoint: reserve the same scroll geometry during the entire exchange.
+   Both scene scrollers are frozen only during the exchange, so native reading
+   and pinch zoom are preserved in the settled scene. */
+html[data-chapter-deck=on]{overscroll-behavior:none}
+html[data-chapter-deck=on] main>.chapter-panel{scrollbar-gutter:stable}
+html[data-chapter-deck=on][data-chapter-motion] main>.chapter-panel:is(.chapter-current,.chapter-incoming){
+  overflow-y:hidden!important;scrollbar-gutter:stable;pointer-events:none;
+}
+html[data-chapter-deck=on] .chapter-link[data-chapter-arriving]{
+  color:#f8fbff;font-weight:650;background:color-mix(in srgb,var(--blue-primary,#0066ff) 20%,#172936);
+}
+html[data-chapter-deck=on] .chapter-link[data-chapter-arriving] .chapter-indicator{
+  opacity:1;background:var(--blue-cyan,#00c2ff);box-shadow:0 0 8px color-mix(in srgb,var(--blue-cyan,#00c2ff) 70%,transparent);
+}
+html[data-chapter-deck=on] .chapter-link[data-chapter-leaving]{color:#b8c8d6;background:transparent;font-weight:550}
+html[data-chapter-deck=on] .chapter-link[data-chapter-leaving] .chapter-indicator{opacity:0}

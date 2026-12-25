@@ -36,11 +36,14 @@ test('drill-downs are branches, not extra unsolicited scroll stops',()=>{
  assert.equal(story.nextChapter(order,'contact',false,1),null);
  assert.equal(story.nextChapter(order,'home',false,-1),null);
 });
-test('history and explicit links queue rather than truncate an active story',()=>{
+test('history and explicit links reverse the same story or queue other destinations',()=>{
  const deck=read('assets/chapter-deck.js');
- assert.match(deck,/if\(pending\|\|root.dataset.languageMotion\)/);
- assert.match(deck,/queued=pending\?\.target===target\?null:\{target,hash,focus,push,landing,direction,kind\}/);
- assert.match(deck,/if\(nextIntent\)go\(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push,nextIntent.landing,nextIntent.direction,nextIntent.kind\)/);
+ assert.match(deck,/if\(root.dataset.languageMotion\)/);
+ assert.match(deck,/if\(pending\)\{/);
+ assert.match(deck,/id===active&&!pending.reversing\)\{retarget\(0,intent\)/);
+ assert.match(deck,/target===pending.target&&pending.reversing\)\{retarget\(1,intent\)/);
+ assert.match(deck,/queued=intent;return;/);
+ assert.match(deck,/if\(intent\)go\(intent.target,intent.hash,intent.focus,intent.push,intent.landing,intent.direction,intent.kind\)/);
  assert.match(deck,/location.hash\|\|'#home',true,false/);
  assert.match(deck,/if\(push&&location.hash!==hash\)history.pushState/);
  assert.match(deck,/window.addEventListener\('popstate',restore\)/);

@@ -4,11 +4,24 @@
   const clamp=n=>Math.max(0,Math.min(1,n));
   const smooth=n=>n*n*(3-2*n);
   const duration=mode=>mode==='subtle'?280:1580;
+  // Counterpoint: one registered composition, no readable double exposure.
+  // Interpolating the same progress backwards renders the exact reverse path.
   const timeline=progress=>{
-    const v=clamp(progress),rest=(start,end)=>1-smooth(clamp((v-start)/(end-start)));
-    return {progress:v,eased:smooth(v),plate:smooth(clamp(v/.26)),
-      early:rest(.025,.57),middle:rest(.14,.74),late:rest(.29,.91),front:rest(.43,1)};
+    const v=clamp(progress),rise=(start,end)=>smooth(clamp((v-start)/(end-start))),rest=(start,end)=>1-rise(start,end);
+    return {progress:v,eased:smooth(v),outInk:rest(0,.16),outTravel:rise(0,.19),
+      plate:rise(.12,.29),early:rest(.17,.59),middle:rest(.21,.72),late:rest(.30,.84),front:rest(.38,.94),
+      inkEarly:rise(.17,.37),inkMiddle:rise(.21,.44),inkLate:rise(.29,.53),inkFront:rise(.36,.63),
+      seam:rise(.10,.25)*rest(.30,.55)};
   };
+  // Full forward choreography stays at the approved fixed duration; a reversal
+  // only traverses the portion already painted rather than waiting another cycle.
+  const segmentDuration=(mode,from,to)=>{
+    const distance=Math.abs(clamp(to)-clamp(from));
+    if(distance<.0001)return 0;
+    if(from===0&&to===1)return duration(mode);
+    return Math.max(mode==='subtle'?60:105,Math.min(duration(mode)*.74,duration(mode)*distance*.82));
+  };
+  const segmentProgress=(from,to,t)=>clamp(from+(to-from)*(from===0&&to===1?clamp(t):smooth(clamp(t))));
   const serviceRoute=(pathname,search='',hash='')=>{
     if(search||hash)return null;
     const match=pathname.match(/^\/services\/(business|equipment|home)\/?$/);
@@ -41,13 +54,15 @@
     }
     return Object.freeze({sample});
   };
-  const atScrollEdge=(top,max,dir,tolerance=2)=>dir>0?top>=Math.max(0,max)-tolerance:top<=tolerance;
-  const reversalTarget=(current,incoming,direction,requested,entry,adjacent)=>{
+  const atScrollEdge=(top,max,dir,tolerance=2,contentFits=false)=>
+    (contentFits&&max<=12)|| (dir>0?top>=Math.max(0,max)-tolerance:top<=tolerance);
+  const reversalTarget=(current,incoming,direction,requested,entry,adjacent,reversing=false)=>{
     if(entry)return adjacent||null;
-    return requested===-direction&&current!==incoming?current:null;
+    if(current===incoming)return null;
+    return reversing?(requested===direction?incoming:null):(requested===-direction?current:null);
   };
   const verticalIntent=(dx,dy,minimum=8)=>Math.abs(dy)>=minimum&&Math.abs(dx)<=Math.abs(dy)*.65?Math.sign(dy):0;
-  const api=Object.freeze({duration,timeline,serviceRoute,nextChapter,createWheelGate,atScrollEdge,reversalTarget,verticalIntent});
+  const api=Object.freeze({duration,timeline,segmentDuration,segmentProgress,serviceRoute,nextChapter,createWheelGate,atScrollEdge,reversalTarget,verticalIntent});
   if(typeof module==='object'&&module.exports)module.exports=api;
   else window.IsrabyteStory=api;
 })();
