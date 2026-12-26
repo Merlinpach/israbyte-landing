@@ -15,10 +15,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test the checked-out public files with touch emulation
+      - name: Test the Vercel phone preview with touch emulation
         run: |
           npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
-          python3 -m http.server 4173 --bind 127.0.0.1 >/dev/null 2>&1 &
+          export TEST_URL="https://israbyte-landing-git-mobile-layout-israbyte-projects-09633688.vercel.app/"
           NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-output" node .github/phone-qa.cjs
       - uses: actions/upload-artifact@v4
         if: always()

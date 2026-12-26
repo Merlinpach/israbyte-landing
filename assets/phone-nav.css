@@ -65,3 +65,6 @@ html[data-phone-layout] :is(a,button,summary):focus-visible {outline:2px solid #
 html[data-phone-layout] :is(.reveal-wait,.reveal-in) {opacity:1;transform:none;transition:none}
 html[data-phone-layout] .footer-grid > *,html[data-phone-layout] main .container > * {min-width:0}
 html[data-phone-layout] :is(input,textarea,select) {font-size:16px}
+html[data-phone-layout] .detail-route-art:is([data-depth-art="2"],[data-depth-art="3"]) {
+  height:auto;min-height:0;aspect-ratio:16/9;
+}

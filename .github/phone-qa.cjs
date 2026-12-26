@@ -20,6 +20,7 @@ const tab = n=>'#service-tab-'+n;
 const panel = n=>'#service-panel-'+n;
 const detail = n=>panel(n)+' .service-details';
 const servicesMenu = '#site-nav a[href$="#services"]';
+const repair = '#service-panel-3 .service-art video';
 const settings = (w,h,lang) => ({
  viewport:{width:w,height:h},screen:{width:w,height:h},
  locale:{ru:'ru-RU',en:'en-US',he:'he-IL'}[lang],
@@ -71,6 +72,56 @@ async function activate(page,n){
  await tap(page,tab(n));
  await page.waitForFunction(i=>document.getElementById('service-tab-'+i)?.getAttribute('aria-selected')==='true'&&!document.getElementById('service-panel-'+i)?.hidden,n,{timeout:1000});
 }
+async function playing(page){
+ // Do not call play() here. The site must start playback on its own.
+ try{
+  const state=await page.waitForFunction(selector=>{
+   const v=document.querySelector(selector);if(!v)return false;
+   const r=v.getBoundingClientRect();
+   if(v.paused||v.ended||v.readyState<2||v.currentTime<.08||!v.videoWidth||!v.muted||!v.loop||!v.playsInline||v.playbackRate!==1)return false;
+   if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return false;
+   for(let el=v;el;el=el.parentElement){
+    const s=getComputedStyle(el);
+    if(s.visibility!=='visible'||Number(s.opacity)<.9)return false;
+   }
+   return {src:new URL(v.currentSrc).pathname,time:v.currentTime,duration:v.duration,width:v.videoWidth,height:v.videoHeight};
+  },repair,{timeout:4600});
+  return await state.jsonValue();
+ }catch(e){
+  const diagnostic=await page.evaluate(selector=>{
+   const v=document.querySelector(selector);
+   return v?{src:v.currentSrc,error:v.error?.message||v.error?.code,paused:v.paused,time:v.currentTime,opacity:getComputedStyle(v).opacity,mp4:v.canPlayType('video/mp4; codecs="avc1.42E01E"'),webm:v.canPlayType('video/webm; codecs="vp9"')}:'missing video';
+  },repair);
+  throw Error('B2C playback '+JSON.stringify(diagnostic)+' '+shortError(e));
+ }
+}
+async function paused(page){
+ await page.waitForFunction(selector=>document.querySelector(selector)?.paused===true,repair,{timeout:1600});
+}
+async function watchLoops(page){
+ // Observe two natural wraps, requiring forward playback after each one.
+ return page.evaluate(selector=>new Promise((resolve,reject)=>{
+  const v=document.querySelector(selector),wraps=[];
+  let last=v.currentTime,waiting=false,timeout;
+  function deadline(){
+   clearTimeout(timeout);
+   timeout=setTimeout(()=>{clearInterval(sample);reject(Error('B2C loop timeout at '+v.currentTime+' of '+v.duration))},7000);
+  }
+  const sample=setInterval(()=>{
+   const now=v.currentTime;
+   if(!waiting&&last>v.duration*.65&&now<v.duration*.35&&last>now){
+    wraps.push([last,now]);waiting=true;
+   }
+   if(waiting&&now>last&&now>.10&&!v.paused&&!v.ended&&v.loop&&v.muted&&v.playbackRate===1){
+    waiting=false;
+    if(wraps.length===2){clearTimeout(timeout);clearInterval(sample);resolve(wraps);return;}
+    deadline();
+   }
+   last=now;
+  },40);
+  deadline();
+ }),repair);
+}
 async function settleArt(page,n){
  if(n<3)await page.waitForFunction(i=>{
    const el=document.querySelector('#service-panel-'+i+' .depth-composite');
@@ -85,7 +136,8 @@ async function measure(page,where,n=0){
  return page.evaluate(({where,n})=>{
   const root=document.documentElement;
   const shown=el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&Number(getComputedStyle(el).opacity)>.01;
-  const rect=el=>{if(!shown(el))return null;const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10)};
+  const geometry=el=>{if(!el)return null;const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*10)/10)};
+  const rect=el=>shown(el)?geometry(el):null;
   const get=sel=>document.querySelector(sel);
   const pick=sel=>[...document.querySelectorAll(sel)].find(shown);
   const note=el=>el?.getAttribute('id')||el?.getAttribute('href')?.slice(0,70)||String(el?.className).slice(0,70);
@@ -105,7 +157,10 @@ async function measure(page,where,n=0){
    dock:rect(get('#chapter-dock')),menu:rect(get('#site-nav')),navLanguages:[...document.querySelectorAll('#site-nav .lang-btn')].filter(shown).length,
    desc:rect(desc),descText:desc?.textContent.trim().slice(0,100),whatsapp:rect(pick('#home [data-contact=whatsapp]')),decor:rect(get('#home .hero-brand-stage')),
    tabs:rect(get('#services .service-tabs')),active:visibleTab?.id,cta:rect(get(p+' .service-details')),art:rect(get(p+' .service-art')),summaryLogo:rect(get('#services .service-brand')),
-   hardware:n===2?{matte:rect(hardware),indicator:rect(indicator),screen:rect(screen)}:undefined,targets,
+   // The rect overlays the LCD. It must become transparent when the LCD lights up.
+   hardware:n===2?{matte:rect(hardware),indicator:rect(indicator),screen:geometry(screen),
+    ledOpacity:indicator&&Number(getComputedStyle(indicator).opacity),
+    dimmerOpacity:screen&&Number(getComputedStyle(screen).opacity)}:undefined,targets,
    broken:[...document.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth&&shown(i)).map(i=>i.getAttribute('src')).slice(0,5)};
  },{where,n});
 }
@@ -145,7 +200,13 @@ async function runCase(browser,name,w,h,lang){
    check(inside(m.cta,ceiling)&&m.art&&m.cta[3]<=m.art[1]+1,prefix+'details in viewport before scene');
    if(n===2){
     const covers=r=>m.art&&r&&r[0]>=m.art[0]-1&&r[1]>=m.art[1]-1&&r[2]<=m.art[2]+1&&r[3]<=m.art[3]+1;
-    check(covers(m.hardware.indicator)&&covers(m.hardware.screen),prefix+'case LED and screen both inside crop');
+    const {indicator,screen,ledOpacity,dimmerOpacity}=m.hardware;
+    check(covers(screen)&&inside(screen,ceiling)&&screen[2]>screen[0]&&screen[3]>screen[1]&&dimmerOpacity===0,prefix+'LCD unobscured, inside scene and viewport');
+    check(covers(indicator)&&inside(indicator,ceiling)&&ledOpacity>.5,prefix+'case LED lit, inside scene and viewport');
+    const [x,y,x2,y2]=m.art||[],[l,t,r,b]=indicator||[];
+    const offset=Math.hypot((l+r)/2-x-(x2-x)*117/1100,(t+b)/2-y-(y2-y)*438/619);
+    m.hardware.ledOffsetPx=+offset.toFixed(2);
+    check(offset<=1,prefix+'LED center within 1px of case switch');
    }
   }
  }
@@ -161,6 +222,14 @@ async function runCase(browser,name,w,h,lang){
    await page.locator('#services.chapter-current').waitFor({state:'visible',timeout:4200});
    await attempt('B2B settles',()=>settleArt(page,1));
    await shot('services',1);
+   await attempt('desktop B2C plays muted inline when active',async()=>{
+    await page.locator(tab(3)).click();
+    item.repair=await playing(page);
+   });
+   await attempt('desktop B2C pauses when returning to B2B',async()=>{
+    await page.locator(tab(1)).click();
+    await paused(page);
+   });
   }else{
    await opened(page);check(true,'first tap opened menu');
    await pause(page,230);await shot('menu');
@@ -169,13 +238,26 @@ async function runCase(browser,name,w,h,lang){
    for(const [n,label] of [[1,'b2b'],[2,'hardware'],[3,'b2c']]){
     if(n!==1)await activate(page,n);
     await attempt(label+' layers settled',()=>settleArt(page,n));
+    if(n===3)await attempt('B2C plays muted inline on screen',async()=>{item.repair=await playing(page)});
     await shot(label,n);
    }
+   await attempt('B2C pauses off screen and resumes on return',async()=>{
+    const top=await page.evaluate(()=>window.scrollY);
+    try{
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+     await page.waitForFunction(()=>document.querySelector('#service-panel-3 .service-art')?.getBoundingClientRect().top>=innerHeight);
+     await paused(page);
+    }finally{
+     await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top);
+    }
+    await playing(page);
+   });
    await attempt('fast tap sequence B2B / B2C / Hardware, latest wins',async()=>{
     for(const n of [1,3,2])await tap(page,tab(n));
     await pause(page,180);
     if(!await page.locator(tab(2)+'[aria-selected=true]').count())throw Error('Hardware lost');
    });
+   await attempt('B2C remains paused after rapid tab changes',()=>paused(page));
    await attempt('language switch retains Hardware and closes menu',async()=>{
     const next=lang==='he'?'ru':'he';
     await opened(page);await pause(page,180);
@@ -186,10 +268,12 @@ async function runCase(browser,name,w,h,lang){
     await page.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#service-tab-2[aria-selected=true]'),lang);
    });
    await attempt('details link and browser Back return to selected Hardware',async()=>{
+    const origin=page.url();
     await tap(page,detail(2));
-    await page.waitForFunction(()=>location.pathname.includes('/equipment')||location.hash.includes('detail-equipment'));
+    await page.waitForURL(/\/services\/equipment\/?(?:[?#].*)?$/,{waitUntil:'domcontentloaded',timeout:5000});
+    await page.locator('body[data-service-page="s2"]').waitFor({state:'visible'});
     await page.goBack({waitUntil:'domcontentloaded',timeout:5000});
-    await page.waitForFunction(()=>document.querySelector('#service-tab-2[aria-selected=true]')&&document.querySelector('#services')?.getBoundingClientRect().top<innerHeight*.55,null,{timeout:2600});
+    await page.waitForFunction(url=>location.href===url&&document.querySelector('#service-tab-2[aria-selected=true]')&&Math.abs(document.querySelector('#services').getBoundingClientRect().top)<innerHeight*.35,origin,{timeout:2600});
    });
    await attempt('fast menu transitions end on latest section',async()=>{
     for(const id of ['plans','services']){
@@ -203,10 +287,54 @@ async function runCase(browser,name,w,h,lang){
     await tap(page,'header a.phone-home');
     await page.waitForFunction(()=>window.scrollY<30&&(!location.hash||location.hash==='#home'),null,{timeout:2000});
    });
-   await attempt('direct #services route',async()=>{
-    await load(page,lang,'services');
-    await page.waitForFunction(()=>Math.abs(document.querySelector('#services').getBoundingClientRect().top)<innerHeight*.35,null,{timeout:2500});
-   });
+   // A fragment navigation on the existing page has no HTTP response.
+   // Start from about:blank so this really exercises a pasted URL.
+   const direct=await context.newPage();
+   direct.setDefaultTimeout(3000);direct.setDefaultNavigationTimeout(12000);
+   direct.on('pageerror',e=>item.pageErrors.push(shortError(e)));
+   await direct.emulateMedia({reducedMotion:'reduce'});
+   if(await attempt('direct #services route',async()=>{
+    await load(direct,lang,'services');
+    await direct.waitForFunction(()=>location.hash==='#services'&&Math.abs(document.querySelector('#services').getBoundingClientRect().top)<innerHeight*.35);
+   })){
+    await attempt('native document scroll down and back up',async()=>{
+     const start=await direct.evaluate(()=>window.scrollY);
+     await direct.evaluate(()=>window.scrollBy(0,115));
+     await direct.waitForFunction(y=>window.scrollY>y+100&&document.querySelector('#services').scrollTop===0,start);
+     await direct.evaluate(y=>window.scrollTo(0,y),start);
+     await direct.waitForFunction(y=>Math.abs(window.scrollY-y)<=1,start);
+    });
+    await attempt('reduced motion: static lighting and still B2C',async()=>{
+     for(const n of [1,2,3]){
+      if(n>1)await activate(direct,n);
+      await direct.locator(panel(n)+' .depth-composite[data-layers-ready=true]').waitFor({state:'visible'});
+      const ok=await direct.evaluate(i=>{
+       const art=document.querySelector('#service-panel-'+i+' .depth-composite');
+       if(!matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
+       if(i===3){
+        const v=document.querySelector('#service-panel-3 .service-art video');
+        const still=art.querySelector('.depth-foreground');
+        return v&&v.paused&&!v.currentSrc&&!v.getAttribute('src')&&!v.querySelector('source[src]')
+         &&(!v.getClientRects().length||getComputedStyle(v).visibility==='hidden'||Number(getComputedStyle(v).opacity)===0)
+         &&still?.naturalWidth>0&&still.getClientRects().length>0&&Number(getComputedStyle(still).opacity)>.5
+         &&!art.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations===Infinity);
+       }
+       const dimmers=[...art.querySelectorAll('.b2b-dimmer,.hardware-screen-dimmer')];
+       const led=art.querySelector('.hardware-power-led');
+       return art.dataset.lightState==='lit'&&dimmers.length>0&&dimmers.every(d=>Number(getComputedStyle(d).opacity)===0&&!d.getAnimations().length)
+        &&(i===1||led&&Number(getComputedStyle(led).opacity)>.5&&!led.getAnimations().length);
+      },n);
+      if(!ok)throw Error('Panel '+n);
+     }
+    });
+    await attempt('Hardware hash link and browser Back restore B2C',async()=>{
+     await direct.evaluate(()=>{location.hash='#service-tab-2'});
+     await direct.waitForFunction(()=>location.hash==='#service-tab-2'&&document.querySelector('#service-tab-2[aria-selected=true]'));
+     await direct.goBack({waitUntil:'domcontentloaded',timeout:4500});
+     await direct.waitForFunction(()=>location.hash==='#services'&&document.querySelector('#service-tab-3[aria-selected=true]')&&Math.abs(document.querySelector('#services').getBoundingClientRect().top)<innerHeight*.35);
+    });
+   }
+   await direct.close();
   }
  }catch(err){
   item.failures.push(shortError(err));
@@ -223,13 +351,16 @@ async function record(browser){
  let page,context,clip;
  try{
   ({page,context}=await prepare(browser,390,844,'ru',true));clip=page.video();
-  await load(page,'ru');await pause(page,1100);
-  await opened(page);await pause(page,700);
-  await goServices(page);await pause(page,4000);
-  await activate(page,2);await pause(page,3150);
-  await activate(page,3);await pause(page,2200);
-  await page.goBack({waitUntil:'domcontentloaded',timeout:5000});await pause(page,1250);
-  report.video={status:'recorded',scope:'Chromium touch emulation, RU, 390x844, no audio'};
+  const start=Date.now();
+  await load(page,'ru');await pause(page,950);
+  await opened(page);await pause(page,650);
+  await goServices(page);await pause(page,3650);
+  await activate(page,2);await pause(page,2850);
+  await activate(page,3);
+  const video=await playing(page),wraps=await watchLoops(page);
+  await pause(page,Math.max(280,16400-(Date.now()-start)));
+  await page.goBack({waitUntil:'domcontentloaded',timeout:5000});await pause(page,1100);
+  report.video={status:'recorded',scope:'Chromium touch emulation, RU, 390x844, no audio',video,wraps,elapsedMs:Date.now()-start};
  }catch(e){report.video={status:'failed',error:shortError(e)}}
  finally{
   if(context)await context.close().catch(()=>{});

@@ -33,8 +33,12 @@ html[data-phone-layout] #home .cta-group .btn-wa {
   box-shadow:inset 0 1px 0 #ffffff45,0 7px 24px #0071bc36;
 }
 html[data-phone-layout] #home .cta-group .btn:not(.btn-wa) {
-  color:#e6f3fa;background:#edf7ff0a;border:1px solid #b3d9f334;
+  color:#e6f3fa;background:#12212b;border:1px solid #b3d9f334;
 }
+/* Anchor the plans' absolute signal layer to its own section. Without the
+   desktop deck it would otherwise draw across the hero at 80% of the viewport. */
+html[data-phone-layout] #plans {position:relative}
+html[data-phone-layout] #plans .depth-scene-light {opacity:.18}
 html[data-phone-layout] #home .hero-brand-stage {order:2;pointer-events:none}
 html[data-phone-layout] #home #brand-portal {width:min(76vw,324px)}
 html[data-phone-layout] #home #brand-portal .portal-menu {display:none}
@@ -64,7 +68,7 @@ html[data-phone-layout] #services .service-tabs:not([hidden]) {
 html[data-phone-layout] #services .service-tab {
   display:flex;justify-content:center;align-items:center;min-height:46px;
   min-width:0;padding:6px 2px;line-height:1.25;font-size:clamp(14px,3.8vw,16px);
-  font-weight:700;border-radius:13px;touch-action:manipulation;letter-spacing:0;
+  font-weight:700;border-radius:13px;touch-action:manipulation;letter-spacing:0;transition:none;
 }
 html[data-phone-layout] #services .service-tab > span,
 html[data-phone-layout] #services .service-tab::after {display:none}
@@ -103,6 +107,10 @@ html[data-phone-layout] #services .depth-hardware > :is(.depth-base,.depth-plane
 html[data-phone-layout] #services .depth-hardware .hardware-power-led {
   transform-box:fill-box;transform-origin:center;transform:scale(1.45);
 }
+/* Give the existing sub-pixel light a legible core, concentric with the source lens. */
+html[data-phone-layout] #services .hardware-power-led circle {
+  fill:#f2fdff;stroke:#61e3ff;stroke-width:3;filter:drop-shadow(0 0 4px #00caff);
+}
 html[data-phone-layout] #services .service-panel-copy {
   padding:clamp(17px,5vw,26px);background:linear-gradient(135deg,#162834,#080f14);
   border-radius:0 0 20px 20px;box-shadow:0 12px 30px #08283f20;
@@ -127,10 +135,15 @@ html[data-phone-layout] :is(#home,#services) :is(.btn,.service-tab,.service-link
   html[data-phone-layout] #home .badge {margin-bottom:10px}
   html[data-phone-layout] #home h1 {margin-bottom:11px}
   html[data-phone-layout] #home p {font-size:15px;line-height:1.4;margin-bottom:17px}
-}
-/* The repair photo contains the hand, the tool and the laptop in one cut. */
-html[data-phone-layout] #service-panel-3 .depth-composite,
-html[data-phone-layout] #service-panel-3 .depth-composite > img,
-html[data-phone-layout] [data-depth-art="3"] .depth-composite > img {
-  animation:none!important;transform:none!important;translate:none!important;opacity:1;
+  html[data-phone-layout] #services {padding-top:18px}
+  html[data-phone-layout] #services .section-kicker {display:none}
+  html[data-phone-layout] #services .section-head h2 {
+    font-size:clamp(22px,6.65vw,29px);line-height:1.1;margin-bottom:7px;
+  }
+  html[data-phone-layout] #services .section-head p {line-height:1.4}
+  html[data-phone-layout] #services .service-section-intro {margin-bottom:13px}
+  html[data-phone-layout] #services .service-tabs:not([hidden]) {margin-bottom:8px}
+  html[data-phone-layout] #services :is(#service-panel-1,#service-panel-2,#service-panel-3) > .service-quick-action {
+    margin-bottom:10px;
+  }
 }

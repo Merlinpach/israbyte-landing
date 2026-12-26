@@ -27,7 +27,7 @@ test('V1 uses depth planes without a geometric full-screen transition',()=>{
 });
 test('all original V1 graphic layers are shipped; logo and service photos remain local',()=>{
  const dir=path.join(root,'assets','depth');const files=fs.readdirSync(dir);
- assert.equal(files.filter(f=>f.endsWith('.webp')&&f!=='02-deep-background-mobile.webp').length,22);
+ assert.equal(files.filter(f=>f.endsWith('.webp')&&!['02-deep-background-mobile.webp','04-repair.webp'].includes(f)).length,22);
  for(const f of ['01-dark-plate.webp','02-deep-background.webp','02-midground-left.webp','02-midground-right.webp','02-foreground.webp','03-background.webp','04-background.webp','07-cta-glint.webp'])assert.ok(fs.statSync(path.join(dir,f)).size>0,f);
  for(const f of ['assets/israbyte-brand-gradient.png','assets/premium-server.webp','assets/service-equipment.webp','assets/service-home.webp'])assert.ok(fs.existsSync(path.join(root,f)),f);
 });
