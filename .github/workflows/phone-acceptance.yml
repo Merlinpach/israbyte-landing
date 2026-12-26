@@ -5,64 +5,24 @@ on:
 permissions:
   contents: read
 jobs:
-  iphone-safari:
-    runs-on: macos-latest
+  screenshots:
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Capture the preview build in Mobile Safari
-        shell: bash
-        env:
-          PREVIEW: http://127.0.0.1:4173/
+      - name: Test the checked-out public files with touch emulation
         run: |
-          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
           node .github/server.cjs &
-          out="$RUNNER_TEMP/iphone-safari"
-          mkdir -p "$out"
-          xcodebuild -version | tee "$out/device.txt"
-          xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
-          udid=$(python3 - "$RUNNER_TEMP/simulators.json" "$out/device.txt" <<'PY'
-          import json,sys
-          devices=json.load(open(sys.argv[1]))["devices"]
-          choices=[]
-          for runtime,group in devices.items():
-              if ".iOS-" not in runtime: continue
-              version=tuple(map(int,runtime.split(".iOS-")[-1].split("-")))
-              for device in group:
-                  name=device["name"]
-                  if not name.startswith("iPhone ") or device["state"]!="Shutdown": continue
-                  choices.append((name=="iPhone 16e",version[0]==18,version,name,device["udid"]))
-          if not choices: raise SystemExit("No available iPhone Simulator in Xcode")
-          _,_,version,name,udid=max(choices)
-          with open(sys.argv[2],"a") as out:
-              print("Simulator:",name,"iOS",".".join(map(str,version)),"Safari",file=out)
-          print(udid)
-          PY
-          )
-          cat "$out/device.txt"
-          trap 'xcrun simctl shutdown "$udid" || true' EXIT
-          xcrun simctl bootstatus "$udid" -b
-          capture() {
-            echo "$1 $PREVIEW$2" | tee -a "$out/device.txt"
-            xcrun simctl openurl "$udid" "$PREVIEW$2"
-            sleep "$3"
-            xcrun simctl io "$udid" screenshot "$out/$1.png"
-            test -s "$out/$1.png"
-          }
-          capture 01-home "" 15
-          capture 02-services "#services" 8
-          capture 03-hardware "#service-tab-2" 6
-          capture 04-b2c "#service-tab-3" 5
-          if cmp -s "$out/01-home.png" "$out/02-services.png"; then
-            echo "::error::Home and Services screenshots are identical"
-            exit 1
-          fi
-          bash .github/interactive.sh "$udid" "$out"
+          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-output" node .github/phone-qa.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-safari
-          path: ${{ runner.temp }}/iphone-safari/
+          name: phone-acceptance
+          path: ${{ runner.temp }}/isra-output/
           retention-days: 3
