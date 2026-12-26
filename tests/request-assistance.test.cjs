@@ -111,3 +111,40 @@ test('all five direct WhatsApp links follow language and plan without losing Heb
     }
   });
 });
+
+test('service shortcuts share the existing editable drafts across the deck and standalone pages',()=>{
+  const paths=require('../assets/service-paths.js');
+  assert.deepEqual(Object.keys(paths),['s1','s2','s3']);
+  for(const [key,path] of Object.entries(paths)){
+    const category=key+'_title';
+    const ids=path.links.map(link=>link[0]);
+    assert.equal(new Set(ids).size,ids.length);
+    assert.ok(pages.includes('services/'+path.scene+'/index.html'));
+    for (const lang of languages) {
+      assert.ok(path.prompt[lang]);
+      const drafts=draftStore();
+      let text='';
+      const saved=new Map();
+      for(const [id,...labels] of path.links){
+        assert.ok(local(labels,lang));
+        const scenario=getTopics(category).find(item=>item[0]===id);
+        assert.ok(scenario,category+' / '+id);
+        const template=local(scenario[2],lang);
+        text=drafts.select(category+'/'+id,template,text);
+        assert.equal(text,template);
+        text+=' + '+id;
+        saved.set(id,text);
+      }
+      for (const id of ids) {
+        text=drafts.select(category+'/'+id,'translated',text);
+        assert.equal(text,saved.get(id));
+      }
+      if(lang!=='he')assert.equal(path[lang].length,4);
+    }
+  }
+  for (const page of pages) {
+    const html=read(page);
+    assert.match(html,/service-paths\.css"/);
+    assert.ok(html.indexOf('/assets/service-paths.js')>html.indexOf('/assets/request-assistance.js'));
+  }
+});

@@ -718,7 +718,10 @@ html[dir="rtl"] .service-link::after { content:"←"; }
 }
 @media(prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
-  *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+  /* A nonzero duration arms the implicit transition:all even on sections
+     that have no transitions. WebKit can then retain inherited hidden state
+     on a cold fragment visit. Reveal controls and layers atomically. */
+  *,*::before,*::after { animation-duration:.01ms!important; transition:none!important; }
   .reveal-wait { opacity:1; translate:none; }
   .network-canvas { opacity:.4; }
 }
@@ -797,3 +800,4 @@ html[data-motion="off"] :is(.btn,.service-card,.plan-card,.icon-box,.related-car
 .sla-brand-title { font-size: 16px; }
 .footer-brand-title { color: #fff; font-size: 17px; }
 .footer-bottom-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+

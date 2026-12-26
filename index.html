@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="/assets/detail-scenes.css">
   <link rel="stylesheet" href="/assets/phone-nav.css">
   <link rel="stylesheet" href="/assets/phone-content.css">
+  <link rel="stylesheet" href="/assets/service-paths.css">
+  <link rel="stylesheet" href="/assets/studio.css">
   <link rel="icon" type="image/png" href="/assets/israbyte-favicon.png">
 </head>
 <body>
@@ -150,7 +152,7 @@
           <h2 id="services-title" data-i18n="srv_title">מעטפת טכנולוגית מלאה תחת קורת גג אחת</h2>
           <p data-i18n="srv_subtitle">פתרונות מחשוב אמינים לעסקים, מפעלים, משרדים ולקוחות פרטיים — מייעוץ ואספקת חומרה ועד תחזוקה שוטפת.</p>
         </div>
-        <a class="service-brand" href="#brand-portal" data-open-brand aria-label="Israbyte IT"><span class="service-brand-orbit" aria-hidden="true"></span><img src="/assets/israbyte-brand-color.png" alt="Israbyte IT" width="376" height="80"></a>
+        <div class="service-brand" aria-hidden="true"><img src="/assets/israbyte-brand-color.png" alt="" width="376" height="80"></div>
         </div>
         <div class="service-explorer">
           <div class="service-tabs" hidden aria-labelledby="services-title">
@@ -289,25 +291,40 @@
           </div>
         </div>
 
-        <!-- SLA Strip -->
-        <div id="sla" class="sla-strip">
-          <div class="sla-item">
+      </div>
+    </section>
+
+    <section id="sla" class="section-light service-level" aria-labelledby="sla-title">
+      <div class="container sla-layout">
+        <div class="sla-info">
+          <div class="section-kicker" data-i18n="nav_sla">אמנת שירות (SLA)</div>
+          <h2 id="sla-title" data-studio="timing">זמני תגובה והגעה</h2>
+          <div class="sla-response">
+            <div class="sla-item">
             <strong data-i18n="sla1_t">עד 3 שעות</strong>
             <span data-i18n="sla1_d">זמן מענה טלפוני והתחברות מרחוק</span>
           </div>
-          <div class="sla-item">
+            <div class="sla-item">
             <strong data-i18n="sla2_t">עד 8 שעות עבודה</strong>
             <span data-i18n="sla2_d">הגעה לאתר בתקלת רשת או שרת משביתה</span>
           </div>
-          <div class="sla-item">
-            <strong data-i18n="sla3_t">א׳–ה׳ 09:00–19:00</strong>
-            <span data-i18n="sla3_d">וביום ו׳ 09:00–12:00 זמינות מלאה</span>
           </div>
-          <div class="sla-item">
+          <div class="sla-timing">
+            <div><span data-studio="hours">שעות פעילות בישראל</span>
+              <b data-i18n="sla3_t">א׳–ה׳ 09:00–19:00</b>
+              <b data-i18n="sla3_d">וביום ו׳ 09:00–12:00 זמינות מלאה</b></div>
+            <div><span data-i18n="m3_label">תחזוקה יזומה שוטפת</span>
+              <b data-i18n="m3_val">אחת לחודשיים</b><small dir="ltr">SLA GOLD</small></div>
+          </div>
+          <a class="btn btn-wa" href="#quote" data-service="p1_title" data-studio="talk">בירור תנאי השירות</a>
+        </div>
+        <figure class="coverage">
+          <div class="coverage-art" aria-hidden="true"></div>
+          <figcaption><div class="sla-item">
             <strong data-i18n="sla4_t">בכל רחבי ישראל</strong>
             <span data-i18n="sla4_d">תמיכה מרחוק והגעה לבית העסק והלקוח</span>
-          </div>
-        </div>
+          </div></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -354,17 +371,22 @@
     <section id="contact" class="section-light">
       <div class="contact-brand-backdrop" aria-hidden="true"></div>
       <div class="container">
-        <div class="cta-box">
+        <div class="cta-box studio-contact">
           <div>
+            <div class="studio-owner"><i aria-hidden="true"></i><span><strong data-studio="owner">פבל צ׳צ׳ולין</strong><small dir="ltr">IsraByte IT</small></span></div>
             <h2 data-i18n="cta_title">צריכים ייעוץ, הצעת מחיר או תמיכה דחופה?</h2>
             <p data-i18n="cta_desc">שלחו הודעה ב-WhatsApp, ב-Telegram או בדוא״ל ונחזור אליכם בהקדם עם פתרון מותאם.</p>
           </div>
-          <div class="cta-group">
+          <div class="studio-channel">
+            <a href="tel:+972542653361" data-contact="ft_mobile"><span data-studio="call">התקשרו</span> <bdi dir="ltr" data-i18n="ft_mobile">+972-54-2653361</bdi></a>
+            <div class="studio-hours"><span data-i18n="sla3_t">א׳–ה׳ 09:00–19:00</span><span data-i18n="sla3_d">וביום ו׳ 09:00–12:00 זמינות מלאה</span></div>
+            <div class="cta-group">
             <a data-contact="whatsapp" href="https://wa.me/972542653361?text=שלום%20Israbyte,%20אשמח%20לדבר" target="_blank" rel="noopener" class="btn btn-wa">WhatsApp</a>
             <a data-contact="telegram" href="https://t.me/merlinpach" target="_blank" rel="noopener" class="btn btn-tg">Telegram</a>
             <a data-contact="ft_email" data-request-ui="email" href="mailto:pasha@israbyte.net" class="btn btn-mail">דוא״ל</a>
           </div>
         </div>
+      </div>
       </div>
     </section>
   </main>
@@ -377,10 +399,11 @@
           <p data-i18n="ft_slogan">זה בית לכל בייט בעסק שלך ובבית</p>
           <p data-i18n="ft_reg">ע.מ. 323722397 • פבל צ'צ'ולין • ת.ד. 584, ירוחם 8055402</p>
         </div>
-        <div class="footer-links" dir="ltr">
-          <a href="tel:+972542653361" data-contact="ft_mobile">Mobile / WhatsApp: <span data-i18n="ft_mobile">+972-54-2653361</span></a>
-          <a href="tel:+97283740325" data-contact="ft_office">Office: <span data-i18n="ft_office">+972-8-3740325</span></a>
-          <a href="mailto:pasha@israbyte.net" data-contact="ft_email">Email: <span data-i18n="ft_email">pasha@israbyte.net</span></a>
+        <div class="footer-links">
+          <a href="tel:+972542653361" data-contact="ft_mobile"><span data-studio="call">התקשרו</span> <span dir="ltr" data-i18n="ft_mobile">+972-54-2653361</span></a>
+          <a data-contact="whatsapp" class="footer-wa" href="https://wa.me/972542653361" target="_blank" rel="noopener">WhatsApp ↗</a>
+          <a href="tel:+97283740325" data-contact="ft_office"><span data-studio="office">משרד</span> <span dir="ltr" data-i18n="ft_office">+972-8-3740325</span></a>
+          <a href="mailto:pasha@israbyte.net" data-contact="ft_email"><span data-studio="mail">דוא״ל</span> <span dir="ltr" data-i18n="ft_email">pasha@israbyte.net</span></a>
         </div>
       </div>
       <div class="footer-bottom-row">
@@ -397,6 +420,7 @@
   <script src="/assets/site-appearance.js" defer></script>
   <script src="/assets/site.js" defer></script>
   <script src="/assets/request-assistance.js" defer></script>
+  <script src="/assets/service-paths.js" defer></script>
   <script src="/assets/premium.js" defer></script>
   <script src="/assets/brand-experience.js" defer></script>
   <script src="/assets/phone-nav.js" defer></script>
@@ -405,6 +429,7 @@
   <script src="/assets/phone-content.js" defer></script>
   <script src="/assets/light-lifecycle.js" defer></script>
   <script src="/assets/depth-motion.js" defer></script>
+  <script src="/assets/studio.js" defer></script>
 </body>
 </html>
 

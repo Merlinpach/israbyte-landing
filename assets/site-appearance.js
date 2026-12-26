@@ -40,7 +40,10 @@
    if(contact&&spec.sections.every(id=>sectionEls[id]?.parentElement===main)){
     const existing=Array.from(main.children).filter(x=>spec.sections.includes(x.id)).map(x=>x.id);
     if(JSON.stringify(existing)!==JSON.stringify(state.sectionOrder)){
-     for(const id of state.sectionOrder)main.insertBefore(sectionEls[id],contact);
+     for(const id of state.sectionOrder){
+      main.insertBefore(sectionEls[id],contact);
+      if(id==='plans'&&document.getElementById('sla'))main.insertBefore(document.getElementById('sla'),contact);
+     }
      if(nav){const links=Array.from(nav.querySelectorAll('a'));for(const id of state.sectionOrder)for(const a of links.filter(x=>x.getAttribute('href')==='#'+id||(id==='plans'&&x.getAttribute('href')==='#sla')))nav.appendChild(a);for(const a of links.filter(x=>x.getAttribute('href')==='#contact'))nav.appendChild(a);}
     }
    }

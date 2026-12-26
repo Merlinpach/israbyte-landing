@@ -58,3 +58,6 @@ See [light study contract](docs/v1-light-study-2026-12-26.md). Branch `light-stu
 
 ## 26.12.2026 — phone layout preview
 For viewports up to 760 CSS pixels see [phone navigation and acceptance](docs/phone-layout.md). Normal document scrolling, native history and one menu replace the fixed chapter deck on phones only. Keep the desktop chapter timings, translations and image registration.
+
+## 26.12.2026 — Studio preview
+Production snapshot `snapshot/stable-93e0d83`. Branch `studio` is isolated for owner review. Do not promote automatically. See [Studio changes and photo brief](docs/studio-preview.md) for the sixth chapter, control handoff, shared artwork, service shortcuts, and photo handoff.

@@ -186,55 +186,63 @@ html[data-chapter-deck=on] .chapter-panel.detail-chapter{scrollbar-gutter:stable
 html[data-motion=off] #services .service-panel.is-switching :is(.service-panel-copy,.depth-composite){animation:none!important}
 html[data-motion=subtle] #services .service-panel.is-switching :is(.service-panel-copy,.depth-composite){animation-duration:.28s;animation-delay:0s}
 
-/* LIGHT STUDY — only Services B2B and Hardware. One registered image canvas.
+/* LIGHT STUDY — one registered canvas for tab, handoff and service page.
    The original lamp pixels are progressively uncovered; nothing is translated
    or duplicated, and the local power matte does not follow pointer parallax. */
-#services :is(.depth-b2b,.depth-hardware) {
+:is(#services,.detail-art,.detail-route-art,.shared-art) :is(.depth-b2b,.depth-hardware) {
   transform:none!important;translate:none!important;animation:none!important;opacity:1!important;
 }
-#services :is(.depth-b2b,.depth-hardware)>:is(.depth-base,.depth-plane,.depth-foreground,.depth-shadow,.depth-registered){
+:is(#services,.detail-art,.detail-route-art,.shared-art) :is(.depth-b2b,.depth-hardware)>:is(.depth-base,.depth-plane,.depth-foreground,.depth-shadow,.depth-registered){
   transform:scale(1.026)!important;translate:none!important;animation:none!important;
 }
-#services .depth-b2b>.depth-plane{opacity:1!important}
-#services .depth-registered{
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-b2b>.depth-plane{opacity:1!important}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-registered{
   position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;transform-origin:center;transform-box:border-box;
 }
-#services .b2b-dimmer,#services .hardware-screen-dimmer{opacity:0}
-#services .hardware-power-led{opacity:.82}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .b2b-dimmer,:is(#services,.detail-art,.detail-route-art,.shared-art) .hardware-screen-dimmer{opacity:0}
+:is(#services,.detail-art,.detail-route-art,.shared-art) :is(.hardware-power-led,.hardware-signature){opacity:.82}
 /* First paint, late decode and incoming panels all begin in the same
    dim state. Complete/exit/language changes never replay a visible scene. */
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
- html[data-local-light-preparing]:not([data-motion=off]):not([data-motion=subtle]) #services :is(#service-panel-1,#service-panel-2) .service-art:not([data-light-fallback]):not([data-light-static])>.service-default-photo:not(.depth-replaced){
+ html[data-local-light-preparing]:not([data-motion=off]):not([data-motion=subtle]) :is(#service-panel-1 .service-art,#service-panel-2 .service-art,[data-depth-art="1"],[data-depth-art="2"]):not([data-light-fallback]):not([data-light-static])>.service-default-photo:not(.depth-replaced){
   filter:brightness(.24);animation:none!important;transition:none!important;
  }
 }
-#services .depth-b2b[data-light-state="waiting"] .b2b-dimmer{opacity:1}
-#services .depth-hardware[data-light-state="waiting"] .hardware-screen-dimmer{opacity:.95}
-#services .depth-hardware[data-light-state="waiting"] .hardware-power-led{opacity:0}
-#services .depth-b2b[data-light-state="running"] .b2b-dimmer{
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-b2b[data-light-state="waiting"] .b2b-dimmer{opacity:1}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="waiting"] .hardware-screen-dimmer{opacity:.95}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="waiting"] .hardware-power-led{opacity:0}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-b2b[data-light-state="running"] .b2b-dimmer{
  animation:registered-light-unshade .90s cubic-bezier(.32,.05,.28,1) calc(var(--light-lead,650ms) + var(--light-delay,0ms)) both;
 }
-#services .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:1.98s}
-#services .depth-hardware[data-light-state="running"] .hardware-screen-dimmer{
- animation:registered-screen-on 1.35s cubic-bezier(.32,.05,.28,1) var(--light-lead,650ms) both;
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:1.98s}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="running"] .hardware-screen-dimmer{
+ animation:registered-screen-on 1.35s cubic-bezier(.32,.05,.28,1) calc(var(--light-lead,650ms) + 330ms) both;
 }
-#services .depth-hardware[data-light-state="running"] .hardware-power-led{
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="running"] .hardware-power-led{
+ animation:registered-indicator-on .48s ease-in-out var(--light-lead,650ms) both;
+}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="waiting"] :is(.hardware-signature,.hardware-spill){opacity:0}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="running"] .hardware-spill{
+ animation:registered-spill 1.17s ease-out calc(var(--light-lead,650ms) + 685ms) both;
+}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-hardware[data-light-state="running"] .hardware-signature{
  animation:registered-indicator-on .70s ease-in-out calc(var(--light-lead,650ms) + 1180ms) both;
 }
 /* The shared chapter/parallax clock must not dim the local rack LEDs on exit. */
-#services .depth-b2b .depth-led{opacity:.82;transition:none}
-#services :is(#service-panel-1,#service-panel-2) .service-default-photo.depth-replaced{opacity:0!important;animation:none!important}
-html[data-motion=subtle] #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
-html[data-motion=subtle] #services .hardware-power-led{animation:none!important;opacity:.82!important}
+:is(#services,.detail-art,.detail-route-art,.shared-art) .depth-b2b .depth-led{opacity:.82;transition:none}
+:is(#service-panel-1,#service-panel-2,[data-depth-art]) .service-default-photo.depth-replaced{opacity:0!important;animation:none!important}
+html[data-motion=subtle] :is(#services,.detail-art,.detail-route-art,.shared-art) :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+html[data-motion=subtle] :is(#services,.detail-art,.detail-route-art,.shared-art) .hardware-power-led{animation:none!important;opacity:.82!important}
 @keyframes registered-light-unshade{from{opacity:1}to{opacity:0}}
 @keyframes registered-screen-on{from{opacity:.95}to{opacity:0}}
+@keyframes registered-spill{from{opacity:0}to{opacity:1}}
 @keyframes registered-indicator-on{from{opacity:0}to{opacity:.82}}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
- #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
- #services .hardware-power-led{animation:none!important;opacity:.82!important}
+ :is(#services,.detail-art,.detail-route-art,.shared-art) :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+ :is(#services,.detail-art,.detail-route-art,.shared-art) .hardware-power-led{animation:none!important;opacity:.82!important}
 }
-html[data-motion=off] #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
-html[data-motion=off] #services .hardware-power-led{animation:none!important;opacity:.82!important}
+html[data-motion=off] :is(#services,.detail-art,.detail-route-art,.shared-art) :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+html[data-motion=off] :is(#services,.detail-art,.detail-route-art,.shared-art) .hardware-power-led{animation:none!important;opacity:.82!important}
 /* The visual CTA must remain usable as the picture lighting runs. The B2B
    controls belong above the long list; leave the other service cards alone. */
 #services #service-panel-1 .service-panel-copy .service-actions{
@@ -279,4 +287,63 @@ html[data-motion=off] #services .hardware-power-led{animation:none!important;opa
 .depth-repair video.playing {opacity:1}
 @media (prefers-reduced-motion:reduce),(forced-colors:active) {
   .depth-repair video.playing {opacity:0}
+}
+
+/* Fine registration on linked service routes. Keep the shadow, foreground
+   and LCD locked on one source canvas at every viewport size. */
+.detail-route-art[data-depth-art="2"]{width:100%;height:auto;aspect-ratio:2.08;min-height:0}
+html[data-phone-layout] :is(.detail-art,.detail-route-art)[data-depth-art="2"]{height:auto;aspect-ratio:1100/619;min-height:0}
+html[data-phone-layout] :is(.detail-art,.detail-route-art) .depth-hardware>.depth-base,
+html[data-phone-layout] :is(.detail-art,.detail-route-art) .depth-hardware>:is(.depth-foreground,.depth-shadow,.depth-registered){transform:none!important}
+html[data-phone-layout] :is(.detail-art,.detail-route-art) .hardware-power-led{
+ transform-box:fill-box;transform-origin:center;transform:scale(1.45)
+}
+html[data-phone-layout] :is(.detail-art,.detail-route-art) .hardware-power-led circle{
+ fill:#f2fdff;stroke:#61e3ff;stroke-width:3;filter:drop-shadow(0 0 4px #00caff)
+}
+#home .hero-grid{isolation:isolate}
+#home .depth-action-trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+#home .depth-action-trace path{opacity:0;stroke:var(--blue-cyan);stroke-width:1.4}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ /* Independent surface pass above the real logo. Its circular boundary is
+    the existing disc; no overlay or hit target is added to the button. */
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) #home .portal-logo-disc::after{
+   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+   background:linear-gradient(114deg,transparent 37%,#9ddcff21 45%,#fff9 49.5%,#fff2 52%,transparent 58%) 120% 0/275% 100% no-repeat;
+   animation:studio-specular 2.15s cubic-bezier(.34,.02,.27,.98) .85s both
+ }
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) #home .depth-action-trace path{
+   stroke-dasharray:7 100;filter:drop-shadow(0 0 3px var(--blue-cyan));
+   animation:studio-signal 1.55s cubic-bezier(.26,.21,.35,.97) 2.35s both
+ }
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) #home .btn-wa::after{
+   box-shadow:0 0 20px color-mix(in srgb,var(--blue-cyan) 43%,transparent);
+   animation:studio-arrival 1.22s ease-in-out 3.25s
+ }
+ /* The sparse line work already follows the mouse. An independent,
+    slow traverse distinguishes its two focal planes on touch as well. */
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) #home .hero-traces span:first-child{
+   animation:studio-drift 17s ease-in-out infinite alternate
+ }
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) #home .hero-traces span:nth-child(2){
+   animation:studio-drift 25s ease-in-out infinite alternate-reverse
+ }
+ /* Camera travel applies to the entire composite, never to a cut or
+    matte. A lens push of <2% leaves the doors and LED passes registered. */
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) :is(#services,.shared-art,.detail-art,.detail-route-art) .depth-b2b:is([data-light-state=running],[data-light-state=lit]){
+   transform-origin:45% 53%;
+   animation:studio-lens 5.6s cubic-bezier(.2,.2,.18,1) var(--light-lead,650ms) both!important
+ }
+ html:not([data-motion=off],[data-motion=subtle],[data-depth-off]) .depth-b2b[data-light-state=lit] .depth-led{
+   animation:studio-rack-activity var(--rack-time,7.4s) ease-in-out infinite
+ }
+ .depth-led[data-zone="1"]{--rack-time:9.85s}
+ .depth-led[data-zone="2"]{--rack-time:11.65s}
+ .depth-led[data-zone="3"]{--rack-time:14.43s}
+ @keyframes studio-specular{from{background-position:120% 0}to{background-position:-20% 0}}
+ @keyframes studio-signal{from{stroke-dashoffset:7;opacity:0}18%{opacity:.45}83%{opacity:.87}to{stroke-dashoffset:-100;opacity:0}}
+ @keyframes studio-arrival{from,to{opacity:0}40%{opacity:.85}}
+ @keyframes studio-drift{from{translate:-12px 6px}to{translate:14px -9px}}
+ @keyframes studio-lens{from{scale:1}to{scale:1.018}}
+ @keyframes studio-rack-activity{0%,38%,46%,85%,95%,100%{opacity:.82}41%{opacity:.38}44%{opacity:.95}91%{opacity:.54}}
 }

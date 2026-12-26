@@ -45,3 +45,37 @@
 }
 #quote .quote-form select, #quote .quote-form textarea { font-size:16px; }
 #quote .quote-form .request-category-field select, #quote .quote-form .request-topic-field select { min-height:48px; }
+
+/* Keep the first field close to the headline and put the privacy notice next
+   to the actions on phones. Preserve the original translated text and IDs. */
+#quote .quote-form :is(select,textarea):focus-visible {
+  outline:3px solid var(--brand-glow,#7fdcff);outline-offset:2px;
+}
+html[data-phone-layout] main > #quote {
+  padding-block:clamp(23px,6vw,38px) clamp(28px,7vw,45px);
+}
+html[data-phone-layout] #quote .quote-grid {
+  max-width:620px;padding-inline:clamp(16px,5vw,28px);gap:14px;grid-template-columns:minmax(0,1fr);
+}
+html[data-phone-layout] #quote .section-head {display:contents}
+html[data-phone-layout] #quote .section-head h2 {
+  margin:0;font-size:clamp(24px,6.9vw,34px);line-height:1.12;
+}
+html[data-phone-layout] #quote .section-head p {margin:0;font-size:15px;line-height:1.44}
+html[data-phone-layout] #quote .section-head .quote-note {
+  order:2;margin:2px 0 0;padding-inline-start:13px;border-inline-start:2px solid var(--brand-glow);
+  font-size:13px;line-height:1.45;
+}
+html[data-phone-layout] #quote .quote-form {
+  border-radius:21px;gap:10px;padding:clamp(15px,4vw,22px);
+}
+html[data-phone-layout] #quote .quote-form label {line-height:1.35}
+html[data-phone-layout] #quote .quote-form .request-select-fields {gap:10px}
+html[data-phone-layout] #quote .quote-form :is(.request-category-field,.request-topic-field) {gap:5px}
+html[data-phone-layout] #quote .quote-form textarea {
+  min-height:108px;line-height:1.4;padding:11px 12px;
+}
+html[data-phone-layout] #quote .quote-form .request-actions .btn {margin-top:6px}
+html[data-phone-layout] #quote .quote-form .request-help {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
