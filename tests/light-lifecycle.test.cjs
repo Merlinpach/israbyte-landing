@@ -67,3 +67,10 @@ test('enable motion again before a late decode: a settled current visit never da
  assert.deepEqual(f.history[1],['waiting','lit']);
  f.light.select(null);f.light.select(1);f.paint();assert.equal(f.last(1),'running');
 });
+
+test('tab foreground/background change together; moving copy stays opaque',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../assets/depth-motion.css'),'utf8');
+ assert.match(css,/\#services \.service-tab\{transition:border-color \.24s ease,box-shadow \.24s ease\}/);
+ assert.match(css,/@keyframes depth-copy\{from\{opacity:1;transform:translateY\(clamp\(/);
+ assert.doesNotMatch(css,/@keyframes depth-copy\{from\{opacity:\.48/);
+});

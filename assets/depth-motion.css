@@ -24,7 +24,8 @@ html[data-chapter-deck=on] #services .service-art{overflow:hidden;background:#08
 #services .service-panel.is-switching .service-panel-copy{animation:depth-copy 1.12s cubic-bezier(.2,.7,.2,1) .30s both}
 #services .service-panel.is-switching .depth-composite{animation:depth-reveal 1.58s linear both}
 #services .service-panel.is-switching .depth-composite img{animation:none}
-@keyframes depth-copy{from{opacity:.48;transform:translateY(78px)}to{opacity:1;transform:translateY(0)}}
+/* A moving content plate remains solid and legible throughout its arrival. */
+@keyframes depth-copy{from{opacity:1;transform:translateY(clamp(16px,4vh,42px))}to{opacity:1;transform:translateY(0)}}
 @keyframes depth-reveal{from{opacity:.64}26%,to{opacity:1}}
 #home .depth-home-plate{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 48%,#076a9e2d,transparent 62%),url('/assets/depth/01-dark-plate.webp') center/cover;pointer-events:none}
 #home .hero-brand-stage{position:relative}
@@ -257,4 +258,11 @@ html[data-motion=off] #services .hardware-power-led{animation:none!important;opa
  }
  #services #service-panel-1 .service-quick-action:focus-visible{outline:3px solid var(--blue-primary);outline-offset:3px}
  #services #service-panel-1 .service-panel-copy .service-actions{margin:2px 0 10px}
+}
+
+/* Color and background are an atomic pair. Gradient backgrounds change
+   discretely; transitioning text alone causes white-on-white / black-on-black. */
+#services .service-tab{transition:border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ #services .service-tab{transition:none}
 }
