@@ -1,21 +1,45 @@
-name: iPhone Simulator Safari screenshots
+name: Phone layout acceptance
 on:
   push:
     branches: [mobile-audit-1226]
-    paths: ['.github/workflows/iphone-safari.yml']
-  workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the checked-out public files with touch emulation
+        run: |
+          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
+          node .github/server.cjs &
+          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-output" node .github/phone-qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-acceptance
+          path: ${{ runner.temp }}/isra-output/
+          retention-days: 3
   iphone-safari:
     runs-on: macos-15
     timeout-minutes: 7
     steps:
-      - name: Capture the Vercel preview in Mobile Safari
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture the preview build in Mobile Safari
         shell: bash
         env:
-          PREVIEW: https://israbyte-landing-git-mobile-layout-israbyte-projects-09633688.vercel.app/
+          PREVIEW: http://127.0.0.1:4173/
         run: |
           set -euo pipefail
+          node .github/server.cjs &
           out="$RUNNER_TEMP/iphone-safari"
           mkdir -p "$out"
           xcodebuild -version | tee "$out/device.txt"
@@ -61,4 +85,19 @@ jobs:
         with:
           name: iphone-safari
           path: ${{ runner.temp }}/iphone-safari/
+          retention-days: 3
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Android Chrome smoke test
+        run: bash .github/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-chrome
+          path: android-results/
           retention-days: 3
