@@ -26,3 +26,45 @@ jobs:
           name: phone-acceptance
           path: ${{ runner.temp }}/isra-output/
           retention-days: 3
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise customer paths without sending messages
+        run: |
+          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
+          node .github/server.cjs &
+          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-journey" node .github/journey.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey
+          path: ${{ runner.temp }}/isra-journey/
+          retention-days: 3
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise live-layer motion, accessibility, multilingual layouts and drafts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
+          node .github/server.cjs &
+          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-studio" node .github/studio.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio
+          path: ${{ runner.temp }}/isra-studio/
+          retention-days: 3

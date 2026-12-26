@@ -29,3 +29,9 @@ test('four entry points share local assets and have distinct phone and WhatsApp 
   assert.doesNotMatch(footer,/Mobile \/ WhatsApp/);
  }
 });
+
+test('a reduced-motion deep link cannot inherit a delayed visibility transition',()=>{
+ const loading=read('assets/phone-nav.css').match(/html\.premium-loading body\s*\{([^}]+)\}/)[1];
+ assert.match(loading,/pointer-events:none/);assert.doesNotMatch(loading,/visibility:hidden/);
+ assert.match(read('assets/site.css'),/@media\(prefers-reduced-motion:reduce\)[^{]*\{[\s\S]*?\*,\*::before,\*::after\s*\{[^}]*transition:none!important/);
+});
