@@ -22,13 +22,21 @@
       ['general', ['בחירת ציוד', 'Подбор оборудования', 'Equipment selection'], ['אני מעוניין בהמלצה ובהצעת מחיר לציוד מחשוב המתאים לצרכים שלי.', 'Нужен подбор компьютерного оборудования под мои задачи и предложение по стоимости.', 'I would like recommendations and a quote for IT equipment suited to my needs.']],
       ['pc', ['מחשבים ותחנות עבודה', 'ПК, ноутбуки и рабочие станции', 'PCs, laptops and workstations'], ['אשמח לקבל הצעת מחיר למחשבים או תחנות עבודה, כולל הרכבה והגדרה לפי הצורך.', 'Нужны компьютеры или рабочие станции с подбором конфигурации, сборкой и настройкой при необходимости.', 'I need computers or workstations with suitable specifications, assembly and setup as needed.']],
       ['server', ['שרתים וציוד רשת', 'Серверы и сетевое оборудование', 'Servers and network hardware'], ['נדרשת המלצה ואספקה של שרתים או ציוד רשת לפי דרישות התשתית.', 'Нужен подбор и поставка серверов или сетевого оборудования под требования инфраструктуры.', 'I need recommendations and supply of servers or networking equipment for my infrastructure.']],
-      ['peripherals', ['מסכים וציוד היקפי', 'Мониторы, планшеты и периферия', 'Monitors, tablets and peripherals'], ['אני מעוניין במסכים, טאבלטים או ציוד היקפי המתאים לצורכי העבודה.', 'Нужно подобрать мониторы, планшеты или периферию для рабочих задач.', 'I need help selecting monitors, tablets or peripherals for work.']]
+      ['peripherals', ['מסכים וציוד היקפי', 'Мониторы, планшеты и периферия', 'Monitors, tablets and peripherals'], ['אני מעוניין במסכים, טאבלטים או ציוד היקפי המתאים לצורכי העבודה.', 'Нужно подобрать мониторы, планшеты или периферию для рабочих задач.', 'I need help selecting monitors, tablets or peripherals for work.']],
+      ['officepc', ['מחשב למשרד', 'Для офиса', 'Office PC'], ['אני מחפש מחשב לעבודה משרדית. אשמח להמלצה על מפרט, מסך והתקנת התוכנות הנדרשות.', 'Нужен компьютер для работы в офисе. Помогите подобрать конфигурацию, монитор и согласовать установку программ.', 'I need a PC for office work. Please recommend a configuration and monitor, and let me know about software setup.']],
+      ['industrialpc', ['מחשב לתעשייה', 'Для производства', 'Industrial PC'], ['נדרש מחשב לסביבת ייצור. אשמח להתייעץ לגבי תנאי העבודה, הממשקים והתאימות לציוד הקיים.', 'Нужен компьютер для производства. Хочу обсудить условия эксплуатации, интерфейсы и совместимость с оборудованием.', 'I need a computer for a production site. I would like to discuss operating conditions, interfaces and compatibility with our equipment.']],
+      ['homepc', ['מחשב לבית', 'Для дома', 'Home PC'], ['אני מעוניין במחשב ביתי. אשמח להמלצה על מפרט בהתאם לשימושים ולתקציב שלי.', 'Хочу подобрать домашний компьютер под мои задачи и бюджет. Подскажите варианты сборки и настройки.', 'I would like a home PC that fits my needs and budget. Please advise on components, assembly and setup.']]
     ],
     s3_title: [
       ['general', ['תמיכה למשתמש ביתי', 'Помощь частному клиенту', 'Home IT support'], ['נדרשת עזרה במחשב או ברשת הביתית. אשמח לתאם ייעוץ ובדיקה.', 'Нужна помощь с домашним компьютером или сетью. Прошу связаться со мной для консультации.', 'I need help with my home computer or network. Please contact me for a consultation.']],
       ['repair', ['תיקון ושדרוג מחשב', 'Ремонт и апгрейд компьютера', 'Computer repair and upgrades'], ['נדרשת בדיקה, תיקון או שדרוג של המחשב שלי. אשמח לקבל המלצה והצעת מחיר.', 'Нужна диагностика, ремонт или апгрейд компьютера. Хотелось бы получить рекомендации и предложение.', 'I need computer diagnostics, repair or an upgrade. Please advise on suitable options and costs.']],
       ['wifi', ['Wi-Fi ורשת ביתית', 'Wi-Fi и домашняя сеть', 'Wi-Fi and home networking'], ['נדרשת עזרה בהגדרת Wi-Fi, בנתב או בפתרון בעיות קליטה ומהירות בבית.', 'Нужна помощь с настройкой Wi-Fi, роутером или проблемами покрытия и скорости домашней сети.', 'I need help with Wi-Fi, router configuration or home network coverage and speed issues.']],
-      ['software', ['Windows / Office ותוכנות', 'Windows, Office и программы', 'Windows, Office and software'], ['נדרשת עזרה בהתקנה, הגדרה או פתרון תקלות ב-Windows, Office או תוכנות אחרות.', 'Нужна помощь с установкой, настройкой или неполадками Windows, Office либо других программ.', 'I need help installing, configuring or troubleshooting Windows, Office or other software.']]
+      ['software', ['Windows / Office ותוכנות', 'Windows, Office и программы', 'Windows, Office and software'], ['נדרשת עזרה בהתקנה, הגדרה או פתרון תקלות ב-Windows, Office או תוכנות אחרות.', 'Нужна помощь с установкой, настройкой или неполадками Windows, Office либо других программ.', 'I need help installing, configuring or troubleshooting Windows, Office or other software.']],
+      ['slow', ['המחשב איטי', 'Компьютер тормозит', 'Slow computer'], ['המחשב שלי עובד לאט. אשמח לעזרה באבחון הבעיה ובשיפור הביצועים.', 'Компьютер стал работать медленно. Помогите найти причину и восстановить быстродействие.', 'My computer has slowed down. Please help me find the cause and improve performance.']],
+      ['disconnect', ['ה־Wi-Fi מתנתק', 'Пропадает Wi-Fi', 'Wi-Fi drops out'], ['חיבור ה־Wi-Fi בבית מתנתק לעיתים קרובות. אשמח לעזרה בבדיקת הנתב והקליטה.', 'Дома периодически пропадает Wi-Fi. Помогите проверить роутер, сигнал и стабильность соединения.', 'My home Wi-Fi keeps disconnecting. Can you check the router, signal and connection stability?']],
+      ['office', ['תקלה ב־Office', 'Не работает Office', 'Office issue'], ['יש לי תקלה ב־Microsoft Office במחשב הביתי. אשמח לעזרה באבחון ובפתרון הבעיה.', 'На домашнем компьютере не работает Microsoft Office. Помогите разобраться и восстановить работу программ.', 'Microsoft Office is not working on my home computer. Can you help me get it running again?']],
+      ['upgrade', ['שדרוג מחשב', 'Нужен апгрейд', 'PC upgrade'], ['אני רוצה לשדרג את המחשב. אשמח לבדוק אילו רכיבים מתאימים ומהי עלות השדרוג.', 'Хочу обновить компьютер. Подскажите, какие комплектующие совместимы и сколько будет стоить апгрейд.', 'I would like to upgrade my computer. Please advise on compatible components and the cost.']],
+      ['power', ['המחשב הנייד לא נדלק', 'Ноутбук не включается', 'Laptop won’t turn on'], ['המחשב הנייד שלי לא נדלק. אפשר לתאם בדיקה ולקבל הערכה לעלות התיקון?', 'Ноутбук не включается. Хочу согласовать диагностику и узнать возможную стоимость ремонта.', 'My laptop will not turn on. Could we arrange a diagnostic check and discuss repair costs?']]
     ],
     p1_title: [
       ['general', ['הסכם שירות GOLD', 'Годовой договор GOLD', 'Annual GOLD contract'], ['אני מעוניין בפרטים והצעת מחיר להסכם השירות השנתי GOLD עבור העסק שלי.', 'Интересует годовой договор SLA GOLD для бизнеса. Прошу предложить условия обслуживания.', 'I would like details and a quote for an annual GOLD SLA contract for my business.']],
@@ -119,9 +127,9 @@
     updateMail();
   }
 
-  function renderTopics() {
+  function renderTopics(preferred) {
     const category = service.value;
-    const old = selectedCategory === category ? topic.value : lastTopics.get(category);
+    const old = preferred || (selectedCategory === category ? topic.value : lastTopics.get(category));
     const available = getTopics(category);
     selectedCategory = category;
     topic.replaceChildren();
@@ -148,9 +156,45 @@
     renderTopics();
   }
 
+  // A shortcut selects a category and topic atomically. Selecting a temporary
+  // default first would reassign the visitor's initial free-form draft to it.
+  form.addEventListener('israbyte:request-topic', event => {
+    const {category, id} = event.detail || {};
+    if (!getTopics(category).some(item => item[0] === id)) return;
+    service.value = category;
+    renderTopics(id);
+    signalDraft();
+  });
+
+  // Only illuminate a visible field. In a deck the receiving panel can still
+  // be hidden when the link is clicked. The same observer covers phone scroll.
+  let pendingHighlight, highlight;
+  function signalDraft() {
+    pendingHighlight?.disconnect();
+    highlight?.cancel();
+    const reduced = () => ['subtle', 'off'].includes(document.documentElement.dataset.motion)
+      || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+    if (!details.animate || reduced() || !service.value) return;
+    const paint = () => {
+      if (reduced() || details === document.activeElement) return;
+      highlight = details.animate([
+        {boxShadow: '0 0 0 0 transparent'},
+        {boxShadow: '0 0 0 3px #71cfffad, 0 0 22px #1897da66', offset: .27},
+        {boxShadow: '0 0 0 0 transparent'}
+      ], {duration: 850, easing: 'ease-out'});
+    };
+    if (!('IntersectionObserver' in window)) return paint();
+    pendingHighlight = new IntersectionObserver(([entry], observer) => {
+      if (observer !== pendingHighlight || entry.intersectionRatio < .45) return;
+      observer.disconnect();
+      paint();
+    }, {threshold: .45});
+    pendingHighlight.observe(details);
+  }
+
   topicField.hidden = false;
-  service.addEventListener('change', renderTopics);
-  topic.addEventListener('change', renderDraft);
+  service.addEventListener('change', () => { renderTopics(); signalDraft(); });
+  topic.addEventListener('change', () => { renderDraft(); signalDraft(); });
   details.addEventListener('input', updateMail);
   document.addEventListener('israbyte:language', translate);
   // Mail links use site.js's existing same-origin editor-preview external-link guard.
