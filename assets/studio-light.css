@@ -94,7 +94,7 @@ html[dir=rtl] #quote.light-ready .studio-light {--signal-x:53%}
 }
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
   /* The core and its longer, fainter tail use the same lead position.
-     Only narrow strokes animate. Let the scene settle after two passes. */
+     Only narrow strokes animate. Contact settles after two passes. */
   html[data-motion=normal]:not([data-depth-off]) .light-visible .studio-pulse {
     animation:studio-trace var(--studio-duration,7.4s) cubic-bezier(.22,.15,.24,1) .65s 2 both;
   }
@@ -107,7 +107,6 @@ html[dir=rtl] #quote.light-ready .studio-light {--signal-x:53%}
     12%,53% {opacity:var(--studio-alpha)}
     75%,100% {stroke-dashoffset:calc(var(--studio-shift) - 107);opacity:0}
   }
-  #quote.light-ready:has(.quote-form:focus-within) .studio-pulse {animation-play-state:paused!important}
 }
 @media(forced-colors:active){
   .studio-light,#contact.light-ready .contact-brand-backdrop {display:none}
@@ -139,10 +138,44 @@ html #plans .grid-3 .plan-card.featured{
 #plans .plan-card .studio-plan-art{
   color:var(--edge);filter:drop-shadow(0 0 6px #29bdffb0);
 }
-#plans .plan-card::after{
-  content:"";position:absolute;top:-1px;left:12%;width:36%;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--edge),white,var(--edge),transparent);
-  filter:drop-shadow(0 2px 4px #2cbaff);opacity:.65;
+/* Keep a bright tip and a long translucent wake, as on the coverage map.
+   Normalized lengths need scaling strokes to follow the responsive SVG. */
+.plan-flow{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  overflow:visible;border-radius:inherit;stroke-linecap:round;
+}
+.plan-flow rect{rx:var(--flow-radius,25px);ry:var(--flow-radius,25px)}
+html[data-corners=sharp] .plan-flow{--flow-radius:4px}
+html[data-corners=soft] .plan-flow{--flow-radius:29px}
+html[dir=rtl] .plan-flow{transform:scaleX(-1)}
+.running-light{display:none;pointer-events:none;--period:5.8s;--period-length:100px}
+.running-light .ray-glow{stroke:#33ceff;stroke-width:9;opacity:.26;--length:5px}
+.running-light .ray-trail{stroke:#5fe4ff;stroke-width:2;--length:8px}
+.running-light .ray-head{stroke:#f1ffff;stroke-width:3;--length:1.15px;filter:drop-shadow(0 0 4px #4adcff)}
+#quote .running-light{--period-length:55px;--period:3.8s;--phase:-1.55s}
+#quote .running-light path{vector-effect:none}
+#quote .running-light.outer{--period:4.7s;--phase:-.55s;opacity:.75}
+#quote .running-light.inner{--period:4.2s;--phase:-3.2s;opacity:.85}
+#quote .running-light.center .ray-trail{stroke-width:2.8;--length:10px}
+#quote .running-light.center .ray-head{stroke-width:4;--length:1.6px}
+@media(max-width:960px){
+  #quote .running-light .ray-glow{stroke-width:5}
+  #quote .running-light .ray-head{stroke-width:2.6}
+  #quote .running-light .ray-trail{stroke-width:1.5}
+}
+#plans .featured .perimeter{--period:4.9s;--phase:-.7s}
+#plans .plan-card:nth-child(3) .perimeter{--period:6.3s}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  html[data-motion=normal]:not([data-depth-off]) :is(#quote,#plans).light-visible .running-light{display:inline}
+  .running-light > *{
+    stroke-dasharray:var(--length) calc(var(--period-length) - var(--length));
+    animation:studio-run var(--period) linear var(--phase,0s) infinite;
+  }
+  #quote:has(.quote-form:focus-within) .running-light > *{animation-play-state:paused}
+}
+@keyframes studio-run{
+  from{stroke-dashoffset:var(--length)}
+  to{stroke-dashoffset:calc(var(--length) - var(--period-length))}
 }
 html #plans .grid-3 .plan-card:is(:hover,:focus-within){
   border-color:#9ae6ff;
@@ -168,9 +201,6 @@ html #plans .grid-3 .plan-card:is(:hover,:focus-within){
 }
 #sla .sla-info a{box-shadow:inset 0 1px #fff5,0 9px 19px -7px #0567a985}
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
-  html[data-motion=normal] #plans.light-visible .plan-card::after{
-    animation:ib-glint 8s ease-in-out var(--phase) infinite;
-  }
   html[data-motion=normal] #plans.light-visible .studio-plan-art{
     animation:ib-breathe 4s ease-in-out var(--phase) infinite alternate;
   }
@@ -194,10 +224,6 @@ html #plans .grid-3 .plan-card:is(:hover,:focus-within){
   0%{transform:scale(.52);opacity:0}
   14%{opacity:1}
   78%,100%{transform:scale(2.45);opacity:0}
-}
-@keyframes ib-glint{
-  0%,100%{transform:translateX(0);opacity:.22}
-  50%{transform:translateX(110%);opacity:1}
 }
 @keyframes ib-breathe{from{opacity:.64}to{opacity:1}}
 @keyframes ib-scale{0%,18%{background-position:100% 0,0 0}80%,100%{background-position:0 0,0 0}}
