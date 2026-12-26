@@ -1,8 +1,6 @@
 'use strict';
 (()=>{
 const root=document.documentElement;
-// The standalone pages use their original static desktop photographs.
-if(document.body.dataset.servicePage&&!root.hasAttribute('data-phone-layout'))return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const image=(file,cls='')=>{const i=document.createElement('img');
  i.alt='';i.decoding='async';i.className=cls;i.src='/assets/depth/'+file+'.webp';return i};
@@ -92,6 +90,52 @@ const viewObserver='IntersectionObserver' in window?new IntersectionObserver(()=
 },{rootMargin:'-60px 0px 0px 0px'}):null;
 servicesSection?.querySelectorAll('.service-art').forEach(art=>viewObserver?.observe(art));
 if(servicesSection)new MutationObserver(syncLocalLight).observe(servicesSection,{attributes:true,attributeFilter:['class','hidden']});
+// The poster is the same take, with identical framing. No video request is
+// made for a hidden tab or for visitors who prefer reduced motion.
+function mountRepair(container){
+ const video=document.createElement('video');
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
+ video.preload='none';video.disablePictureInPicture=true;
+ video.setAttribute('aria-hidden','true');
+ container.classList.add('depth-repair');container.append(video);
+ if(!('IntersectionObserver' in window))return;
+ let visible=false,requested=false,revision=0;
+ const allowed=()=>visible&&localEnabled()&&!document.hidden&&!container.closest('[hidden]');
+ const stop=()=>{
+  requested=false;revision++;
+  video.pause();video.classList.remove('playing');
+ };
+ function sync(){
+  if(!allowed()){stop();return;}
+  if(requested)return;
+  if(!video.children.length){
+   for(const [extension,type] of [['mp4','video/mp4'],['webm','video/webm']]){
+    const source=document.createElement('source');
+    source.type=type;source.src='/assets/depth/04-repair.'+extension;
+    video.append(source);
+   }
+  }
+  requested=true;
+  const token=++revision;
+  video.play().catch(()=>{if(revision===token)stop();});
+ }
+ video.addEventListener('playing',()=>{
+  if(allowed()&&requested)video.classList.add('playing');else stop();
+ });
+ video.addEventListener('error',stop);
+ const observer=new IntersectionObserver(entries=>{
+  const entry=entries[entries.length-1];
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.08;
+  sync();
+ },{rootMargin:'-60px 0px 0px 0px',threshold:[0,.08]});
+ observer.observe(container);
+ document.addEventListener('visibilitychange',sync);
+ document.addEventListener('israbyte:appearance',sync);
+ document.addEventListener('israbyte:service-tab',sync);
+ reduced.addEventListener('change',sync);forced.addEventListener('change',sync);
+ window.addEventListener('pagehide',stop);
+ window.addEventListener('pageshow',sync);
+}
 function graphics(n,files){
  for(const [index,art] of [...document.querySelectorAll('#service-panel-'+n+' .service-art, [data-depth-art="'+n+'"]')].entries()){
   const s=stage('depth-composite');for(const f of files)s.append(f.cloneNode(true));
@@ -112,6 +156,7 @@ function graphics(n,files){
     s.insertBefore(serverMatte(),s.children[1]);
    }else s.append(hardwareMatte());
   }
+  if(n===3)mountRepair(s);
   s.hidden=true;art.append(s);
   let timeout;
   const decoded=Promise.all([...s.querySelectorAll('img')].map(readyImage));
@@ -130,9 +175,12 @@ function graphics(n,files){
 }
 function plane(dx,dy,files){const d=document.createElement('div');d.className='depth-plane';d.style.setProperty('--depth-dx',dx+'px');d.style.setProperty('--depth-dy',dy+'px');for(const f of files)d.append(f);return d}
 const led=(name,z)=>{const i=image('02-led-'+name,'depth-led');i.dataset.zone=z;return i};
+graphics(3,[image('04-repair','depth-foreground')]);
+// Keep the original standalone desktop stills for the two other services.
+if(document.body.dataset.servicePage&&!root.hasAttribute('data-phone-layout'))return;
 graphics(1,[adaptiveBackground(),plane(-2,-1,[led('far','0'),image('02-ceiling-light','depth-light'),image('02-floor-reflection','depth-light')]),plane(3,2,[image('02-midground-left'),led('mid-left','1')]),plane(5,3,[image('02-midground-right'),led('mid-right','2')]),plane(8,4,[image('02-foreground'),led('near','3')])]);
 graphics(2,[image('03-background','depth-base'),image('03-shadow','depth-shadow'),image('03-foreground','depth-foreground')]);
-graphics(3,[image('04-background','depth-base'),image('04-foreground','depth-foreground')]);
+
 for(const [selector,files] of [['#home',[['01-glint','depth-home-glint'],['01-rim-specular','depth-home-rim'],['01-signal-trace','depth-home-signal']]],['#plans',[['05-signal','']]],['#quote',[['06-reflection','']]],['#contact .cta-box',[['07-cta-glint','']]]]){
  const node=document.querySelector(selector);if(!node)continue;const layer=stage('depth-scene-light');for(const [f,c] of files)layer.append(image(f,c));node.prepend(layer);
 }
