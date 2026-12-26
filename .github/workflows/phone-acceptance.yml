@@ -1,28 +1,45 @@
-name: Phone layout acceptance
+name: Verify approved release on both public web hosts
 on:
   push:
     branches: [mobile-audit-1226]
 permissions:
   contents: read
 jobs:
-  screenshots:
+  production:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test the checked-out public files with touch emulation
+      - name: Confirm HTTPS, www redirect, exact approved bytes and video seeking
         run: |
-          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
-          node .github/server.cjs &
-          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-output" node .github/phone-qa.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: phone-acceptance
-          path: ${{ runner.temp }}/isra-output/
-          retention-days: 3
+          python3 - <<'PY'
+          import hashlib,pathlib,urllib.request,urllib.error,concurrent.futures
+          origin='https://israbyte.net'
+          class NoFollow(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args):return None
+          for url in ['https://www.israbyte.net/','http://israbyte.net/']:
+              try:
+                  response=urllib.request.build_opener(NoFollow).open(url,timeout=15)
+              except urllib.error.HTTPError as e:
+                  response=e
+              print(url,response.code,response.headers.get('Location'))
+              assert response.code in [301,302,307,308] and response.headers['Location'].rstrip('/')==origin
+          def check(name):
+              path='/'+name.removesuffix('index.html')
+              with urllib.request.urlopen(origin+path,timeout=20) as response:
+                  b=response.read()
+                  print(path,response.status,len(b),hashlib.sha256(b).hexdigest()[:12],flush=True)
+                  assert response.status==200 and b==pathlib.Path(name).read_bytes(),name
+                  if path=='/':
+                      assert "media-src 'self'" in response.headers['Content-Security-Policy']
+                      assert response.headers['Strict-Transport-Security'] and response.headers['X-Content-Type-Options']=='nosniff'
+                      print('CSP, HSTS, nosniff OK')
+          files=['index.html','services/home/index.html','services/business/index.html','services/equipment/index.html','assets/phone-nav.css','assets/phone-nav.js','assets/phone-content.css','assets/phone-content.js','assets/premium.js','assets/depth-motion.css','assets/depth-motion.js','assets/brand-experience.js','assets/site.js','assets/chapter-deck.js','assets/detail-scenes.js','assets/depth/04-repair.webp','assets/depth/04-repair.mp4','assets/depth/04-repair.webm']
+          with concurrent.futures.ThreadPoolExecutor(3) as ex:list(ex.map(check,files))
+          req=urllib.request.Request(origin+'/assets/depth/04-repair.mp4',headers={'Range':'bytes=0-15'})
+          with urllib.request.urlopen(req,timeout=15) as r:
+              assert r.status==206 and len(r.read())==16
+          print('OK',len(files),'production files match, MP4 byte ranges supported')
+          PY
