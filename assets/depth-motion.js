@@ -78,8 +78,18 @@ function hardwareMatte(){
 }
 const stage=(cls='')=>{const d=document.createElement('div');d.className='depth-stage '+cls;d.setAttribute('aria-hidden','true');return d};
 function readyImage(img){
- if(typeof img.decode==='function')return img.decode().then(()=>{if(!img.naturalWidth)throw new Error('Missing layer')});
- return new Promise((resolve,reject)=>{if(img.complete){img.naturalWidth?resolve():reject(new Error('Missing layer'));return;}img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true})});
+ // WebKit may cancel a pending decode when a responsive image changes source.
+ // Only expose the completed, successfully loaded replacement layer.
+ const loaded=()=>new Promise((resolve,reject)=>{
+  const done=()=>{
+   img.removeEventListener('load',done);img.removeEventListener('error',done);
+   if(img.naturalWidth)resolve();else reject(new Error('Missing layer'));
+  };
+  if(img.complete)done();
+  else {img.addEventListener('load',done);img.addEventListener('error',done);}
+ });
+ if(typeof img.decode!=='function')return loaded();
+ return img.decode().catch(loaded).then(()=>{if(!img.naturalWidth)throw new Error('Missing layer')});
 }
 const forced=matchMedia('(forced-colors: active)');
 const localEnabled=()=>!reduced.matches&&!forced.matches&&!['off','subtle'].includes(root.dataset.motion)&&!root.hasAttribute('data-depth-off');

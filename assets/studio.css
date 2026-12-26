@@ -151,15 +151,18 @@ html #sla .sla-item{border:0;margin:0;padding:0}
 }
 #quote .studio-field-icon{width:18px;height:18px;vertical-align:-4px;color:#96daff;margin-inline-end:8px}
 #quote:focus-within :is(.quote-brand-backdrop,.quote-brand-backdrop span,.depth-scene-light,.depth-scene-light img),
-#quote:focus-within .quote-brand-backdrop::before,#quote:focus-within .quote-brand-backdrop::after{animation-play-state:paused!important}
+#quote:focus-within .quote-form::before,#quote:focus-within .quote-brand-backdrop::before,#quote:focus-within .quote-brand-backdrop::after{animation-play-state:paused!important}
 #quote:focus-within .depth-scene-light{--depth-x:0;--depth-y:0;--depth-light:1}
+html[data-chapter-deck=on] main>#quote.quote-section{padding-block:clamp(14px,2.5vh,34px)}
+html[data-chapter-deck=on] #quote .quote-grid .section-head{margin-block:0}
 html[data-chapter-deck=on] #quote .quote-form .request-select-fields{grid-template-columns:1fr}
 #contact .studio-owner{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 #contact .studio-owner i{
   width:48px;height:48px;display:block;border-radius:14px;flex:none;
-  background:#f0f8fd url('/assets/israbyte-favicon.png') center / 70% no-repeat;
+  background:#f0f8fd;display:grid;place-items:center;
   box-shadow:0 2px 12px #0002
 }
+#contact .studio-owner i::before{content:'';width:34px;height:32px;background:url('/assets/israbyte-brand-color.png') left center / auto 32px no-repeat}
 .studio-owner strong,.studio-owner small{display:block;line-height:1.35}
 .studio-owner strong{color:#eef7fe;font-size:18px;font-weight:650}
 .studio-owner small{font-size:14px;color:#a1dafa}
@@ -229,5 +232,5 @@ footer .footer-links a:focus-visible{outline:2px solid #7acdfd;outline-offset:2p
   footer .footer-links a{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
-  #sla :is(.coverage-art,.sla-info,.coverage,.sla-response::after){animation:none!important}
+  #sla :is(.coverage-art,.sla-info,.coverage),#sla .sla-response::after{animation:none!important}
 }

@@ -309,7 +309,11 @@ async function runCase(browser,name,w,h,lang){
     await attempt('reduced motion: static lighting and still B2C',async()=>{
      for(const n of [1,2,3]){
       if(n>1)await activate(direct,n);
-      await direct.locator(panel(n)+' .depth-composite[data-layers-ready=true]').waitFor({state:'visible'});
+      try { await direct.locator(panel(n)+' .depth-composite[data-layers-ready=true]').waitFor({state:'visible'}); }
+      catch(e) {
+       const detail=await direct.evaluate(n=>[n,location.hash,history.state,document.querySelector('#service-tab-'+n).getAttribute('aria-selected'),...Array.from(document.querySelectorAll('.service-art'),a=>[a.hasAttribute('data-light-fallback'),a.querySelector('.depth-composite')?.dataset.layersReady,a.getBoundingClientRect().width, Array.from(a.querySelectorAll('img')).filter(i=>!i.naturalWidth).map(i=>i.src)])],n);
+       console.log('DIAG',id,JSON.stringify(detail));throw Error('Missing scene '+JSON.stringify(detail));
+      }
       const ok=await direct.evaluate(i=>{
        const art=document.querySelector('#service-panel-'+i+' .depth-composite');
        if(!matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
