@@ -15,7 +15,7 @@
       target:'#quote',height:620,tilt:1,
       path:'M-10 563 H411 Q634 563 634 358 V223 Q634 48 822 48 H1210',
       accent:'M-10 532 H350 Q470 532 493 478 M680 -5 V33 Q680 92 603 92 H484',
-      compact:'M-10 10 H1007 Q1160 10 1160 79 V538 Q1160 608 964 608 H-10'
+      compact:'M-5 11 H334 Q387 11 387 74 V546 Q387 608 334 608 H-5'
     },
     {
       target:'#contact .studio-contact',height:300,tilt:-1,
@@ -30,6 +30,14 @@
       entry.target.closest('section').classList.toggle('light-visible',entry.isIntersecting);
     }
   }):null;
+  // All three strokes end at the same point on a normalized path.
+  function signal(shape,attrs,variant){
+    const group=svgNode('g',{class:'running-light '+variant});
+    for(const part of ['glow','trail','head']){
+      group.append(svgNode(shape,{...attrs,pathLength:100,class:'ray-'+part}));
+    }
+    return group;
+  }
   for(const scene of scenes){
     const host=document.querySelector(scene.target);
     if(!host)continue;
@@ -37,19 +45,28 @@
     const layer=svgNode('svg',{class:'studio-light','aria-hidden':'true',focusable:'false',
       viewBox:'0 0 1200 '+scene.height,preserveAspectRatio:'none',fill:'none','stroke-linecap':'round'});
     layer.append(svgNode('path',{class:'studio-fine',d:scene.accent}));
-    const tracks=['studio-rail','studio-rail','studio-guide','studio-pulse studio-bloom','studio-pulse studio-tail','studio-pulse studio-core'];
+    const tracks=['studio-rail','studio-rail','studio-guide'];
+    const request=scene.target==='#quote';
+    if(!request)tracks.push('studio-pulse studio-bloom','studio-pulse studio-tail','studio-pulse studio-core');
+    const lights=request?['outer','inner','center'].map(kind=>signal('path',{},kind)):[];
     const paths=tracks.map(name=>svgNode('path',{class:name,pathLength:100}));
     function fit(){
+      const narrow=request&&compact.matches;
+      if(request)layer.setAttribute('viewBox','0 0 '+(narrow?400:1200)+' '+scene.height);
       const d=compact.matches?scene.compact:scene.path;
       for(const p of paths)p.setAttribute('d',d);
       // Translate each outer conductor toward its own side of the bend.
-      const gap=compact.matches?12:9,sign=scene.tilt;
+      const gap=narrow?5:compact.matches?12:9,sign=scene.tilt;
       paths[0].setAttribute('transform','translate('+gap+' '+sign*gap+')');
       paths[1].setAttribute('transform','translate('+-gap+' '+-sign*gap+')');
+      lights.forEach((light,i)=>{
+        light.setAttribute('transform',paths[i].getAttribute('transform')||'translate(0 0)');
+        for(const beam of light.children)beam.setAttribute('d',d);
+      });
     }
     fit();
     compact.addEventListener('change',fit);
-    layer.append(...paths);
+    layer.append(...paths,...lights);
     host.append(layer);
     group.classList.add('light-ready');
     watcher?.observe(host);
@@ -82,5 +99,13 @@
     watcher?.observe(map);
   }
   const plans=document.querySelector('#plans .grid-3');
-  if(plans)watcher?.observe(plans);
+  if(plans){
+    for(const card of plans.querySelectorAll('.plan-card')){
+      // A percentage rect follows the actual card size, including translated text.
+      const frame=svgNode('svg',{class:'plan-flow','aria-hidden':'true',focusable:'false',fill:'none'});
+      frame.append(signal('rect',{width:'100%',height:'100%'},'perimeter'));
+      card.append(frame);
+    }
+    watcher?.observe(plans);
+  }
 })();
