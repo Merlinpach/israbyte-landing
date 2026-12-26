@@ -61,3 +61,6 @@ For viewports up to 760 CSS pixels see [phone navigation and acceptance](docs/ph
 
 ## 26.12.2026 — Studio preview
 Production snapshot `snapshot/stable-93e0d83`. Branch `studio` is isolated for owner review. Do not promote automatically. See [Studio changes and photo brief](docs/studio-preview.md) for the sixth chapter, control handoff, shared artwork, service shortcuts, and photo handoff.
+
+## Studio — одна панель и звук серверной
+Актуальные правила превью описаны в [Studio](docs/studio-preview.md). На компьютере #chapter-dock живёт в шапке, при ширине до 760px используется мобильное меню. При отключённой анимации не включать мерцание и звук. Звук запускает только пользователь отдельной кнопкой. Изменения ветки studio не продвигать в main без нового согласования.

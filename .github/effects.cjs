@@ -54,8 +54,13 @@ async function run(browser,engine,width,height,lang){
   await click(button);
   await p.waitForFunction(()=>document.querySelector('#service-panel-1 .lamp-sound[aria-pressed=true]'));
   await p.waitForFunction(()=>document.querySelector('#service-panel-1 .depth-b2b[data-light-state=lit]'));
-  await p.waitForFunction(()=>document.querySelector('#service-panel-1 .depth-b2b[data-lamp-dip=true]')&& +document.querySelector('#service-panel-1 [data-light-zone="8"]').style.opacity>.47,null,{timeout:18500});
-  const sensory=await p.evaluate(()=>[...document.querySelectorAll('#service-panel-1 [data-light-zone]')].map(n=>+getComputedStyle(n).opacity).concat([window.noises]));
+  // Read the strength and its matching buffer in the very same animation frame.
+  const sample=await p.waitForFunction(()=>{
+    if(!document.querySelector('#service-panel-1 .depth-b2b[data-lamp-dip=true]'))return false;
+    const levels=[...document.querySelectorAll('#service-panel-1 [data-light-zone]')].map(n=>+getComputedStyle(n).opacity);
+    return levels[8]>.47?levels.concat([window.noises.slice()]):false;
+  },null,{timeout:18500});
+  const sensory=await sample.jsonValue();await sample.dispose();
   console.log('LAMP',tag,JSON.stringify(sensory));
   assert(sensory.slice(0,8).every(v=>v===0)&&sensory[8]>.1,'last lamp only');
   const events=sensory.at(-1);
