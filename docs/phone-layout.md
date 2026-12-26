@@ -8,3 +8,5 @@ Branch `mobile-layout` starts at main `12568e9`. This is an isolated review. No 
 - Verify 320×568, 390×844 and 1280×720 in RU, EN, HE. Confirm the first WhatsApp and description, tabs then Details, hidden controls, fast section changes, first tap, Back from canonical service pages, language changes and rotation. Check both the server lamps and the case indicator with normal and reduced motion. Confirm Safari on iPhone and Chrome on Android separately from automated viewport tests.
 
 Direct WhatsApp links on the landing use the current dictionary greeting for RU/EN and the chosen plan title when applicable. The original per-link Hebrew drafts are restored when switching back to HE. The editable request form retains its own topic and draft handling.
+
+On initial phone loads the existing loading class conceals the untranslated intermediate page until DOMContentLoaded. preload.js retains the 1.5 s fail-open. No additional timer, overlay or input handler. Desktop uses the original reveal timing.

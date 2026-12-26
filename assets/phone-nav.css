@@ -1,3 +1,10 @@
+/* Prevent a flash of the desktop navigation and untranslated CTAs on a cold load.
+   No overlay, so the first visible frame is interactive. No-JS HTML stays visible. */
+@media (max-width:760px) {
+  html.premium-loading {background:#070e16}
+  html.premium-loading body {visibility:hidden}
+  html.premium-ready[data-phone-layout] main {animation:none}
+}
 /* Only mounted on phones. No scroll container between the reader and the page. */
 html[data-phone-layout] {
   --phone-bar:60px;scroll-padding-top:var(--phone-bar);scroll-behavior:auto;
