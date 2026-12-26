@@ -15,7 +15,7 @@ test('SLA is independent, preserves times and carries a request for GOLD',()=>{
  for(const k of ['sla1_t','sla2_t','m3_val','sla3_t','sla3_d','sla4_t'])assert.ok(sla.includes('data-i18n="'+k+'"'));
  assert.match(sla,/href="#quote" data-service="p1_title"/);
  assert.match(read('assets/studio.css'),/coverage.svg/);
- assert.doesNotMatch(read('assets/coverage.svg'),/https?:\/\/(?!www.w3.org)|<script/);
+ assert.doesNotMatch(read('assets/coverage.svg').replace('xmlns="http://www.w3.org/2000/svg"',''),/https?:\/\/|<script/i);
 });
 test('four entry points share local assets and have distinct phone and WhatsApp links',()=>{
  for(const page of ['index.html','services/home/index.html','services/business/index.html','services/equipment/index.html']){
