@@ -347,3 +347,26 @@ html[data-phone-layout] :is(.detail-art,.detail-route-art) .hardware-power-led c
  @keyframes studio-lens{from{scale:1}to{scale:1.018}}
  @keyframes studio-rack-activity{0%,38%,46%,85%,95%,100%{opacity:.82}41%{opacity:.38}44%{opacity:.95}91%{opacity:.54}}
 }
+
+/* The artwork itself remains transparent to taps. Only the sound control
+   accepts them, on the exposed outer corner of the registered B2B frame. */
+:is(.service-art,.detail-art,.detail-route-art)>.lamp-sound{
+ position:absolute;z-index:4;inset-block-start:14px;inset-inline-start:14px;
+ width:44px;height:44px;padding:0;display:grid;place-items:center;
+ color:#d8eeff;border:1px solid #b2ddf359;border-radius:50%;
+ background:linear-gradient(145deg,#142e42ec,#05121de6);cursor:pointer;
+ box-shadow:inset 0 1px #ffffff14,0 4px 14px #01081260;
+ touch-action:manipulation;pointer-events:auto;transition:border-color .16s,box-shadow .16s
+}
+.lamp-sound svg{width:21px;height:21px;display:block}
+.lamp-sound[aria-pressed=true] .lamp-silent,.lamp-sound[aria-pressed=false] .lamp-audible,
+.lamp-sound[hidden],:is(.service-art,.detail-art,.detail-route-art):not(:has(>.depth-b2b))>.lamp-sound,
+.service-art:has(>.service-photo)>.lamp-sound{display:none}
+.lamp-sound[aria-pressed=true],.lamp-sound:hover{
+ color:#fff;border-color:#85d8ff;box-shadow:inset 0 1px #fff3,0 0 18px #00acff40
+}
+.lamp-sound:focus-visible{outline:2px solid #b1ebff;outline-offset:3px}
+:is([hidden],[inert]) .lamp-sound{pointer-events:none}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .lamp-sound,.lamp-spill-dimmer{display:none!important}
+}
