@@ -24,7 +24,8 @@ html[data-chapter-deck=on] #services .service-art{overflow:hidden;background:#08
 #services .service-panel.is-switching .service-panel-copy{animation:depth-copy 1.12s cubic-bezier(.2,.7,.2,1) .30s both}
 #services .service-panel.is-switching .depth-composite{animation:depth-reveal 1.58s linear both}
 #services .service-panel.is-switching .depth-composite img{animation:none}
-@keyframes depth-copy{from{opacity:.48;transform:translateY(78px)}to{opacity:1;transform:translateY(0)}}
+/* A moving content plate remains solid and legible throughout its arrival. */
+@keyframes depth-copy{from{opacity:1;transform:translateY(clamp(16px,4vh,42px))}to{opacity:1;transform:translateY(0)}}
 @keyframes depth-reveal{from{opacity:.64}26%,to{opacity:1}}
 #home .depth-home-plate{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 48%,#076a9e2d,transparent 62%),url('/assets/depth/01-dark-plate.webp') center/cover;pointer-events:none}
 #home .hero-brand-stage{position:relative}
@@ -184,3 +185,84 @@ html[data-chapter-deck=on] .chapter-panel.detail-chapter{scrollbar-gutter:stable
 }
 html[data-motion=off] #services .service-panel.is-switching :is(.service-panel-copy,.depth-composite){animation:none!important}
 html[data-motion=subtle] #services .service-panel.is-switching :is(.service-panel-copy,.depth-composite){animation-duration:.28s;animation-delay:0s}
+
+/* LIGHT STUDY — only Services B2B and Hardware. One registered image canvas.
+   The original lamp pixels are progressively uncovered; nothing is translated
+   or duplicated, and the local power matte does not follow pointer parallax. */
+#services :is(.depth-b2b,.depth-hardware) {
+  transform:none!important;translate:none!important;animation:none!important;opacity:1!important;
+}
+#services :is(.depth-b2b,.depth-hardware)>:is(.depth-base,.depth-plane,.depth-foreground,.depth-shadow,.depth-registered){
+  transform:scale(1.026)!important;translate:none!important;animation:none!important;
+}
+#services .depth-b2b>.depth-plane{opacity:1!important}
+#services .depth-registered{
+  position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;transform-origin:center;transform-box:border-box;
+}
+#services .b2b-dimmer,#services .hardware-screen-dimmer{opacity:0}
+#services .hardware-power-led{opacity:.82}
+/* First paint, late decode and incoming panels all begin in the same
+   dim state. Complete/exit/language changes never replay a visible scene. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html[data-local-light-preparing]:not([data-motion=off]):not([data-motion=subtle]) #services :is(#service-panel-1,#service-panel-2) .service-art:not([data-light-fallback]):not([data-light-static])>.service-default-photo:not(.depth-replaced){
+  filter:brightness(.24);animation:none!important;transition:none!important;
+ }
+}
+#services .depth-b2b[data-light-state="waiting"] .b2b-dimmer{opacity:1}
+#services .depth-hardware[data-light-state="waiting"] .hardware-screen-dimmer{opacity:.95}
+#services .depth-hardware[data-light-state="waiting"] .hardware-power-led{opacity:0}
+#services .depth-b2b[data-light-state="running"] .b2b-dimmer{
+ animation:registered-light-unshade .90s cubic-bezier(.32,.05,.28,1) calc(var(--light-lead,650ms) + var(--light-delay,0ms)) both;
+}
+#services .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:1.98s}
+#services .depth-hardware[data-light-state="running"] .hardware-screen-dimmer{
+ animation:registered-screen-on 1.35s cubic-bezier(.32,.05,.28,1) var(--light-lead,650ms) both;
+}
+#services .depth-hardware[data-light-state="running"] .hardware-power-led{
+ animation:registered-indicator-on .70s ease-in-out calc(var(--light-lead,650ms) + 1180ms) both;
+}
+/* The shared chapter/parallax clock must not dim the local rack LEDs on exit. */
+#services .depth-b2b .depth-led{opacity:.82;transition:none}
+#services :is(#service-panel-1,#service-panel-2) .service-default-photo.depth-replaced{opacity:0!important;animation:none!important}
+html[data-motion=subtle] #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+html[data-motion=subtle] #services .hardware-power-led{animation:none!important;opacity:.82!important}
+@keyframes registered-light-unshade{from{opacity:1}to{opacity:0}}
+@keyframes registered-screen-on{from{opacity:.95}to{opacity:0}}
+@keyframes registered-indicator-on{from{opacity:0}to{opacity:.82}}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+ #services .hardware-power-led{animation:none!important;opacity:.82!important}
+}
+html[data-motion=off] #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+html[data-motion=off] #services .hardware-power-led{animation:none!important;opacity:.82!important}
+/* The visual CTA must remain usable as the picture lighting runs. The B2B
+   controls belong above the long list; leave the other service cards alone. */
+#services #service-panel-1 .service-panel-copy .service-actions{
+  border-top:0;padding-top:0;margin-top:6px;margin-bottom:12px;
+}
+#services #service-panel-1 .service-panel-copy .service-actions .service-link{min-height:44px}
+#services #service-panel-1 .service-panel-copy .check-list{padding-top:10px}
+#services #service-panel-1.is-switching .service-panel-copy{animation:none!important}
+@media(min-width:961px) and (max-height:800px){
+ html[data-chapter-deck=on] #services #service-panel-1 .service-panel-copy{margin-block:0;padding:16px 20px}
+ html[data-chapter-deck=on] #services #service-panel-1 .service-panel-copy h3{font-size:clamp(21px,2.2vw,28px);margin-bottom:8px}
+ html[data-chapter-deck=on] #services #service-panel-1 .service-panel-copy p{margin-bottom:8px}
+}
+@media(max-width:640px){
+ #services #service-panel-1 .service-quick-action{
+   display:flex;align-items:center;justify-content:center;min-height:48px;
+   margin:0 0 10px;padding:10px 16px;border-radius:999px;
+   color:#fff;background:linear-gradient(130deg,var(--blue-primary),var(--brand-strong));
+   border:1px solid #9cd4ef7a;font-size:14px;font-weight:700;text-decoration:none;
+   box-shadow:0 6px 16px #0066ac30;align-self:stretch;
+ }
+ #services #service-panel-1 .service-quick-action:focus-visible{outline:3px solid var(--blue-primary);outline-offset:3px}
+ #services #service-panel-1 .service-panel-copy .service-actions{margin:2px 0 10px}
+}
+
+/* Color and background are an atomic pair. Gradient backgrounds change
+   discretely; transitioning text alone causes white-on-white / black-on-black. */
+#services .service-tab{transition:border-color .24s ease,box-shadow .24s ease}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ #services .service-tab{transition:none}
+}

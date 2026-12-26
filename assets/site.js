@@ -63,11 +63,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       ['.hero-home #brand-portal','ib-hero-logo',false],
       ['.detail-hero-grid>div:first-child','ib-detail-copy',true],
       ['.detail-hero-grid .detail-summary','ib-detail-card',true],
-      ['header .brand-trigger','ib-header-logo',false],
-      ['header .lang-switcher','ib-language-switch',true],
-      ['header #site-nav','ib-header-nav',true],
-      ['header .menu-toggle','ib-mobile-menu',true],
-      ['#services .service-section-intro .service-brand','ib-service-logo',false]
+      ['header','ib-header-live',false]
     ];
     function languageMotionDisabled(){
       return document.hidden||document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,22 +107,46 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       if(activeLanguageMotion!==state)return;
       removeLanguageMotion(state);activeLanguageMotion=null;
       const next=pendingLanguage;pendingLanguage=null;
-      if(next&&next!==document.documentElement.lang)switchLanguage(next);
+      if(next&&next!==document.documentElement.lang)switchLanguage(next);else shineHeader(state.from,state.target);
+    }
+    let shineGeneration=0;
+    function cancelHeaderShine(){
+      shineGeneration++;
+      document.querySelector('header .brand-trigger')?.removeAttribute('data-language-shine');
+    }
+    function shineHeader(from,to){
+      cancelHeaderShine();
+      if(languageMotionDisabled()||!((from==='en'&&to==='he')||(from==='he'&&to==='en')))return;
+      const trigger=document.querySelector('header .brand-trigger');if(!trigger)return;
+      const token=shineGeneration;
+      // Start only on the new real layout, no moving snapshot of the header.
+      requestAnimationFrame(()=>{
+        if(token!==shineGeneration||document.documentElement.lang!==to||languageMotionDisabled())return;
+        trigger.setAttribute('data-language-shine',document.documentElement.dir);
+      });
     }
     function switchLanguage(lang,animate=true){
       if(!translations[lang])lang='he';
       const root=document.documentElement;
       if(!animate||languageMotionDisabled()){
-        stopLanguageMotion();setLanguage(lang);return;
+        cancelHeaderShine();stopLanguageMotion();setLanguage(lang);return;
       }
       if(root.hasAttribute('data-chapter-motion')){afterChapterLanguage=lang;return;}
-      if(activeLanguageMotion){pendingLanguage=lang;return;}
-      if(lang===root.lang){setLanguage(lang);return;}
+      const from=root.lang;
+      if(lang===from){cancelHeaderShine();return;}
+      // Services and compact headers must never interpolate opposing click
+      // targets or display two readable languages. Commit layout atomically.
+      if(document.querySelector('#services.chapter-current')||matchMedia('(max-width:960px)').matches){
+        stopLanguageMotion();const restore=preserveLanguageViewport();
+        cancelAnchor();setLanguage(lang);restore();shineHeader(from,lang);return;
+      }
+      if(activeLanguageMotion){pendingLanguage=lang;cancelHeaderShine();return;}
+      cancelHeaderShine();
       cancelAnchor();
       const mirror=translations[lang].dir!==root.dir,subtle=root.dataset.motion==='subtle';
       const duration=mirror?(subtle?340:650):(subtle?170:280);
       const parts=visibleLanguageParts(),restore=preserveLanguageViewport();
-      const state={target:lang,parts,animations:[],transition:null,cancelled:false};
+      const state={target:lang,from,parts,animations:[],transition:null,cancelled:false};
       activeLanguageMotion=state;
       root.dataset.languageMotion=mirror?'mirror':'translate';
       root.style.setProperty('--language-motion-ms',duration+'ms');
@@ -143,7 +163,8 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       }
       // Older browsers: retain the same physical slide without relying on snapshots.
       commit();
-      for(const {el,rect,text} of parts){
+      for(const {el,rect,text,name} of parts){
+        if(name==='ib-header-live')continue;
         const next=el.getBoundingClientRect();
         if(!next.width||!next.height||typeof el.animate!=='function')continue;
         const x=rect.left-next.left,y=rect.top-next.top;
@@ -157,6 +178,9 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
         for(const a of state.animations)a.cancel();finishLanguageMotion(state);
       });
     }
+    document.querySelector('header .brand-trigger')?.addEventListener('animationend',e=>{
+      if(e.animationName==='ib-glass-light-ltr'||e.animationName==='ib-glass-light-rtl')e.currentTarget.removeAttribute('data-language-shine');
+    });
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => switchLanguage(btn.getAttribute('data-lang')));
     });

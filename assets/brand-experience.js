@@ -100,9 +100,10 @@
   tablist.setAttribute('role','tablist');
   tabs.forEach(tab=>tab.setAttribute('role','tab'));
   panels.forEach((panel,i)=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tabs[i].id);});
-  let tabTimer=0;
+  let tabTimer=0, selectedIndex=-1;
   function select(index,animate=false){
-    if(index<0||index>=tabs.length)return;
+    if(index<0||index>=tabs.length||index===selectedIndex)return;
+    const previous=selectedIndex;selectedIndex=index;
     clearTimeout(tabTimer);
     tabs.forEach((tab,i)=>{
       const active=i===index;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
@@ -112,6 +113,7 @@
         if(animate&&!motionPreference.matches&&!matchMedia('(forced-colors: active)').matches&&document.documentElement.dataset.motion!=='off')requestAnimationFrame(()=>{if(!panel.hidden){panel.classList.add('is-switching');tabTimer=setTimeout(()=>panel.classList.remove('is-switching'),document.documentElement.dataset.motion==='subtle'?300:1600);}});
       }
     });
+    document.dispatchEvent(new CustomEvent('israbyte:service-tab',{detail:{index,previous}}));
   }
   tabs.forEach((tab,i)=>{
     tab.addEventListener('click',()=>select(i,true));
@@ -128,5 +130,18 @@
   });
   document.addEventListener('israbyte:select-service-tab',e=>select(e.detail.index,false));
   select(0);tablist.hidden=false;
+  const b2b=panels[0],b2bActions=b2b.querySelector('.service-actions'),details=b2bActions?.querySelector('.service-details');
+  const compact=matchMedia('(max-width:640px)');
+  if(b2bActions&&details){
+    const list=b2b.querySelector('.check-list'),art=b2b.querySelector('.service-art');
+    list?.before(b2bActions);
+    const placeDetails=()=>{
+      const focused=document.activeElement===details;
+      if(compact.matches){details.classList.add('service-quick-action');art.before(details);}
+      else{details.classList.remove('service-quick-action');b2bActions.prepend(details);}
+      if(focused)details.focus({preventScroll:true});
+    };
+    placeDetails();compact.addEventListener?.('change',placeDetails);
+  }
 })();
 

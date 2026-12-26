@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const css=read('assets/depth-motion.css');
-const assembly=css.slice(css.indexOf('/* V1 assembly:'));
+const assembly=css.slice(css.indexOf('/* V1 assembly:'),css.indexOf('/* LIGHT STUDY'));
 const motions=read('assets/depth-motion.js');
 test('independent assembly preserves the chapter and background registration',()=>{
  assert.match(assembly,/@supports \(translate:/);
