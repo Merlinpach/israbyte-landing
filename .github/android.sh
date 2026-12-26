@@ -39,10 +39,11 @@ adb start-server
 if "$emu" -accel-check >"$out/accel.log" 2>&1 && [[ -r /dev/kvm && -w /dev/kvm ]]; then
   accel=on
 else
+  export ANDROID_I_WANT_MY_TCG=yes
   accel=off
 fi
 echo "Starting emulator, hardware acceleration $accel"
-"$emu" -avd israbytePhone -port 5584 -no-window -no-snapshot -no-boot-anim \
+"$emu" -avd israbytePhone -port 5584 -no-metrics -no-window -no-snapshot -no-boot-anim \
   -no-audio -gpu swiftshader_indirect -accel "$accel" -cores 2 -memory 3072 >"$out/emulator.log" 2>&1 &
 pid=$!
 deadline=$((SECONDS + 460))

@@ -27,7 +27,7 @@ jobs:
           path: ${{ runner.temp }}/isra-output/
           retention-days: 3
   iphone-safari:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4

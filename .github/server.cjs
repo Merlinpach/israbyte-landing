@@ -10,7 +10,7 @@ http.createServer((req,res)=>{
  const start=range?Number(range[1]):0,end=range&&range[2]?Math.min(size-1,Number(range[2])):size-1;
  if(start>end){res.writeHead(416);res.end();return}
  const headers={'Content-Type':types[path.extname(file)],'Content-Length':end-start+1,'Accept-Ranges':'bytes'};
- for(const h of require('../vercel.json').headers[0].headers)headers[h.key]=h.value;
+ for(const h of require('../vercel.json').headers[0].headers)headers[h.key]=h.value.replace('; upgrade-insecure-requests','');
  if(range)headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
  res.writeHead(range?206:200,headers);if(req.method==='HEAD')res.end();else fs.createReadStream(file,{start,end}).pipe(res);
 }).listen(4173,'127.0.0.1');
