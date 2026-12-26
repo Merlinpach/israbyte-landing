@@ -108,4 +108,38 @@
     }
     watcher?.observe(plans);
   }
+
+  // Draw at CSS pixel scale so that the bends and tips stay round on phones.
+  const bluePanels=document.querySelectorAll('main > :is(#services,#sla,.detail-process,.detail-related)');
+  if(bluePanels.length && 'ResizeObserver' in window){
+    const resize=new ResizeObserver(entries=>{
+      for(const {target:panel} of entries){
+        const w=panel.clientWidth,h=panel.clientHeight;
+        if(!w||!h)continue;
+        const layer=panel.querySelector(':scope > .blue-route');
+        const narrow=w<760;
+        const inset=narrow?6:13,gap=narrow?5:7;
+        const elbow=narrow?14:32;
+        const right=w-inset, bottom=h-inset;
+        const turn=Math.round(w*(panel.id==='sla' ? .42 : .65));
+        const rise=narrow?5:11;
+        layer.replaceChildren();
+        for(const offset of [0,gap]){
+          const x=right-offset,y=bottom-offset,r=elbow-offset;
+          const d='M-5 '+y+' H'+(turn-24)+' c24 0 24 -'+rise+' 48 -'+rise+
+            ' H'+(x-r)+' q'+r+' 0 '+r+' -'+r+' V'+(inset+offset+r)+
+            ' q0 -'+r+' -'+r+' -'+r+' H-5';
+          layer.append(svgNode('path',{class:'blue-guide',d}),
+            signal('path',{d},offset?'secondary':'primary'));
+          if(!offset)layer.append(svgNode('circle',{class:'blue-node',cx:turn-24,cy:y,r:3}));
+        }
+      }
+    });
+    for(const panel of bluePanels){
+      panel.classList.add('blue-panel');
+      panel.append(svgNode('svg',{class:'blue-route','aria-hidden':'true',focusable:'false'}));
+      resize.observe(panel);
+      if(panel.id!=='sla')watcher?.observe(panel);
+    }
+  }
 })();
