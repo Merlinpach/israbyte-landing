@@ -212,14 +212,14 @@ html[data-motion=subtle] #services .service-panel.is-switching :is(.service-pane
 #services .depth-hardware[data-light-state="waiting"] .hardware-screen-dimmer{opacity:.95}
 #services .depth-hardware[data-light-state="waiting"] .hardware-power-led{opacity:0}
 #services .depth-b2b[data-light-state="running"] .b2b-dimmer{
- animation:registered-light-unshade .42s cubic-bezier(.26,.12,.20,1) calc(100ms + var(--light-delay,0ms)) both;
+ animation:registered-light-unshade .90s cubic-bezier(.32,.05,.28,1) calc(var(--light-lead,650ms) + var(--light-delay,0ms)) both;
 }
-#services .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:.76s}
+#services .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:1.98s}
 #services .depth-hardware[data-light-state="running"] .hardware-screen-dimmer{
- animation:registered-screen-on .46s cubic-bezier(.23,.14,.22,1) both;
+ animation:registered-screen-on 1.35s cubic-bezier(.32,.05,.28,1) var(--light-lead,650ms) both;
 }
 #services .depth-hardware[data-light-state="running"] .hardware-power-led{
- animation:registered-indicator-on .26s ease-out .37s both;
+ animation:registered-indicator-on .70s ease-in-out calc(var(--light-lead,650ms) + 1180ms) both;
 }
 /* The shared chapter/parallax clock must not dim the local rack LEDs on exit. */
 #services .depth-b2b .depth-led{opacity:.82;transition:none}

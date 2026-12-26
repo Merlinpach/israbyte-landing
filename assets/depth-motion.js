@@ -40,12 +40,12 @@ function serverMatte(){
  const lamps=[[720,126,118,37],[722,248,82,27],[722,310,63,19],[722,351,47,14],[722,379,38,12],[722,400,30,11],[722,419,26,10],[722,434,23,10],[722,446,21,10]];
  lamps.forEach(([x,y,rx,ry],index)=>{
   const zone=svgNode('g',{class:'b2b-dimmer','data-light-zone':index});
-  zone.style.setProperty('--light-delay',(index*65)+'ms');
+  zone.style.setProperty('--light-delay',(index*170)+'ms');
   zone.append(ellipse(x,y,rx,ry,'#02070d',.85,'lamp-'+index,.59));
   el.append(zone);
  });
  const floor=svgNode('g',{class:'b2b-dimmer b2b-floor-dimmer'});
- floor.style.setProperty('--light-delay','210ms');
+ floor.style.setProperty('--light-delay','420ms');
  floor.append(ellipse(720,690,115,260,'#02070d',.57,'floor',.30));el.append(floor);
  // Fine contact shading just behind the supplied independent rack plates.
  const depth=svgNode('g',{class:'b2b-contact'});
@@ -87,7 +87,13 @@ function graphics(n,files){
   const local=art.closest('#service-panel-'+n)&&n<=2;
   if(local){
    s.classList.add(n===1?'depth-b2b':'depth-hardware');
-   light.register(n,state=>{s.dataset.lightState=state;art.toggleAttribute('data-light-static',state==='lit');});
+   light.register(n,state=>{
+    // Capture the viewing lead once for each visit. Never derive it from a
+    // live chapter class in CSS: removing chapter-incoming must not seek or
+    // restart the animation midway through an otherwise visible scene.
+    if(state==='running')s.style.setProperty('--light-lead',servicesSection?.matches('.chapter-incoming')?'1300ms':'650ms');
+    s.dataset.lightState=state;art.toggleAttribute('data-light-static',state==='lit');
+   });
    if(n===1){
     
     // Do not paint a second ceiling/floor light image on the same scene.
