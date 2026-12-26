@@ -50,3 +50,6 @@ See [gesture and viewport contract](docs/v1-scroll-2026-12-26.md). Do not suppre
 
 ## 26.12.2026 — B2B server room asset repair
 The owner supplied the corrected registered base and two door plates. See [B2B asset release](docs/v1-b2b-assets-2026-12-26.md). Keep the original canvas, motion, old LED masks attached to the corresponding doors, and the unchanged foreground. The stable production rollback point before this release is main 96591b0.
+
+## 26.12.2026 — isolated Light Study preview
+See [light study contract](docs/v1-light-study-2026-12-26.md). Branch `light-study` uses production baseline; existing Counterpoint preview remains untouched. B2B lamp and Hardware power mattes use registered local opacity only. Review mobile CTA and EN↔HE layout before promotion; never insert reference video.

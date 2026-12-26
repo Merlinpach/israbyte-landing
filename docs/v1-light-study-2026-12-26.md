@@ -1,0 +1,12 @@
+# Israbyte — targeted Light Study candidate (2026-12-26)
+
+Baseline: public main 9bc2ede479f18126bf7aa6720a2de9bf5b37541f. Independent review branch `light-study`; do not replace the previous Counterpoint review or merge into main without owner's approval. Video is a visual reference, not a site asset.
+
+- Services B2B: registered dimming mattes reveal the actual base fixture pixels from near to far; the former ceiling/floor duplicate layers are not drawn in the Services B2B composition. The existing door and LED cuts remain registered. Small local contact shadow and rim/floor passes, not a global blue overlay. Normal lighting completes in ~1s, independently from image decode.
+- Hardware: opacity-only matte inside the existing monitor image (460 ms) and power LED (370–630 ms). A real tab change triggers once; language changes and same-tab presses do not. No new video or raster image for the power effect.
+- Language: Services and small screens commit the real layout atomically. Only a single direction-aware clipped silver-blue shine (520 ms) after EN↔HE; the idle cyclic shine is retired. Other desktop chapter language animation keeps a single new-layout header. Reduced motion shows final lighting and disables the shine.
+- B2B CTA: moved before the check list on desktop, and on narrow screens the same real detail link is moved before the picture. No duplicate, no change to target URL.
+- Adaptive comparison: original 1600×900 WebP, 873,986 bytes. 1120×630 WebP, 87,930 bytes (90% lower). On narrow phones the browser chooses based on DPR; desktop retains original. Static same-size 780×439 image comparison: SSIM 0.9770, PSNR 43.5 dB. This does not establish a load-time improvement. Test both variants under identical mobile DPR/network and clean cache; `?b2b-bg=original#services` and `?b2b-bg=adaptive#services` select the exact same composition with just the base asset changed. Measure first complete decoded layer frame (the visible composite with data-layers-ready=true) separately from light finish, report medians of multiple runs. Remove experimental query switches before promotion if not needed.
+- Browser checks: 1280×720 and 390×844, EN/HE and RU, interrupted lang changes, B2B↔Hardware↔B2C, fixed registered transforms, direct details link, keyboard, reduced motion. Tests can confirm the contracts but do not replace viewport/device and cold-cache lab runs.
+
+Original V1 chapter pacing, B2C artwork, Home, plans, SLA, form, production DNS, editor and security policy remain unchanged.

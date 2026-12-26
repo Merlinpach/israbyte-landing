@@ -2,22 +2,107 @@
 (()=>{
 const root=document.documentElement;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const image=(file,cls='')=>{const i=document.createElement('img');i.src='/assets/depth/'+file+'.webp';i.alt='';i.decoding='async';i.className=cls;return i};
+const image=(file,cls='')=>{const i=document.createElement('img');
+ i.alt='';i.decoding='async';i.className=cls;i.src='/assets/depth/'+file+'.webp';return i};
+function adaptiveBackground(){
+ const i=document.createElement('img');i.alt='';i.decoding='async';i.className='depth-base';
+ const compare=new URLSearchParams(location.search).get('b2b-bg');
+ if(compare==='adaptive'){i.src='/assets/depth/02-deep-background-mobile.webp';return i;}
+ if(compare!=='original'){
+  i.sizes='(max-width: 640px) 110vw, 1600px';
+  i.srcset='/assets/depth/02-deep-background-mobile.webp 1120w, /assets/depth/02-deep-background.webp 1600w';
+ }
+ i.src='/assets/depth/02-deep-background.webp';return i;
+}
+// A source-sized SVG is a dimming matte, never a second light fixture.
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgNode(name,attrs={}){
+ const el=document.createElementNS(SVG_NS,name);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+ return el;
+}
+let matteId=0;
+function matte(w,h,cls){
+ const el=svgNode('svg',{viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'xMidYMid slice',class:cls,'aria-hidden':'true',focusable:'false'});
+ const defs=svgNode('defs');el.append(defs);
+ const prefix='depth-matte-'+(++matteId)+'-';
+ function ellipse(x,y,rx,ry,color,strength,name,soft=.55){
+  const id=prefix+name,gradient=svgNode('radialGradient',{id});
+  for(const [offset,opacity] of [[0,strength],[soft,strength],[1,0]])gradient.append(svgNode('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+  defs.append(gradient);return svgNode('ellipse',{cx:x,cy:y,rx,ry,fill:'url(#'+id+')'});
+ }
+ return {el,ellipse};
+}
+function serverMatte(){
+ const {el,ellipse}=matte(1600,900,'depth-registered b2b-matte');
+ // These are the existing lamps in the supplied 1600x900 base. The matte
+ // reduces their luminance, then uncovers the original registered pixels.
+ const lamps=[[720,126,118,37],[722,248,82,27],[722,310,63,19],[722,351,47,14],[722,379,38,12],[722,400,30,11],[722,419,26,10],[722,434,23,10],[722,446,21,10]];
+ lamps.forEach(([x,y,rx,ry],index)=>{
+  const zone=svgNode('g',{class:'b2b-dimmer','data-light-zone':index});
+  zone.style.setProperty('--light-delay',(index*65)+'ms');
+  zone.append(ellipse(x,y,rx,ry,'#02070d',.85,'lamp-'+index,.59));
+  el.append(zone);
+ });
+ const floor=svgNode('g',{class:'b2b-dimmer b2b-floor-dimmer'});
+ floor.style.setProperty('--light-delay','210ms');
+ floor.append(ellipse(720,690,115,260,'#02070d',.57,'floor',.30));el.append(floor);
+ // Fine contact shading just behind the supplied independent rack plates.
+ const depth=svgNode('g',{class:'b2b-contact'});
+ depth.append(ellipse(309,484,43,300,'#02060a',.40,'left-shadow',.19),
+              ellipse(1184,459,42,361,'#02060a',.48,'right-shadow',.20),
+              ellipse(1045,436,26,295,'#69c9f2',.08,'rim',.12),
+              ellipse(1054,781,52,49,'#5ab8ef',.13,'rim-floor',.14));
+ el.append(depth);return el;
+}
+function hardwareMatte(){
+ const {el,ellipse}=matte(1100,619,'depth-registered hardware-matte');
+ // Inside the monitor's existing bezel; no second image or moved object.
+ el.append(svgNode('rect',{class:'hardware-screen-dimmer',x:374,y:97,width:522,height:246,rx:1,fill:'#010509'}));
+ const led=svgNode('g',{class:'hardware-power-led'});
+ led.append(ellipse(117,438,8,8,'#45caff',.48,'indicator',.08),svgNode('circle',{cx:117,cy:438,r:1.7,fill:'#a4e5ff'}));el.append(led);
+ return el;
+}
 const stage=(cls='')=>{const d=document.createElement('div');d.className='depth-stage '+cls;d.setAttribute('aria-hidden','true');return d};
 function readyImage(img){
  if(typeof img.decode==='function')return img.decode().then(()=>{if(!img.naturalWidth)throw new Error('Missing layer')});
  return new Promise((resolve,reject)=>{if(img.complete){img.naturalWidth?resolve():reject(new Error('Missing layer'));return;}img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true})});
 }
+const localComposites=new Map();let activeLocal=null;
+function syncLocalLight(){
+ const section=document.getElementById('services');
+ const visible=section&&!section.hidden&&(root.dataset.chapterDeck!=='on'||section.classList.contains('chapter-current'));
+ const n=visible?[1,2].find(n=>!document.getElementById('service-panel-'+n)?.hidden):null;
+ const next=localComposites.get(n);
+ if(activeLocal&&activeLocal!==next)activeLocal.removeAttribute('data-light-run');
+ if(!next||next.hidden){activeLocal=null;return;}
+ if(next===activeLocal)return;
+ activeLocal=next;
+ if(!reduced.matches&&root.dataset.motion!=='off'&&!matchMedia('(forced-colors: active)').matches)next.setAttribute('data-light-run','');
+}
 function graphics(n,files){
  for(const [index,art] of [...document.querySelectorAll('#service-panel-'+n+' .service-art, [data-depth-art="'+n+'"]')].entries()){
-  const s=stage('depth-composite');for(const f of files)s.append(index===0?f:f.cloneNode(true));
+  const s=stage('depth-composite');for(const f of files)s.append(f.cloneNode(true));
+  const local=art.closest('#service-panel-'+n)&&n<=2;
+  if(local){
+   s.classList.add(n===1?'depth-b2b':'depth-hardware');
+   localComposites.set(n,s);
+   if(n===1){
+    
+    // Do not paint a second ceiling/floor light image on the same scene.
+    s.querySelectorAll('.depth-light').forEach(el=>el.remove());
+    s.insertBefore(serverMatte(),s.children[1]);
+   }else s.append(hardwareMatte());
+  }
   s.hidden=true;art.append(s);
-  Promise.all([...s.querySelectorAll('img')].map(readyImage)).then(()=>{s.hidden=false;art.querySelector('.service-default-photo')?.classList.add('depth-replaced')}).catch(()=>{s.remove()});
+  Promise.all([...s.querySelectorAll('img')].map(readyImage)).then(()=>{
+   s.dataset.layersReady='true';s.hidden=false;art.querySelector('.service-default-photo')?.classList.add('depth-replaced');if(local)syncLocalLight();
+  }).catch(()=>{s.remove()});
  }
 }
 function plane(dx,dy,files){const d=document.createElement('div');d.className='depth-plane';d.style.setProperty('--depth-dx',dx+'px');d.style.setProperty('--depth-dy',dy+'px');for(const f of files)d.append(f);return d}
 const led=(name,z)=>{const i=image('02-led-'+name,'depth-led');i.dataset.zone=z;return i};
-graphics(1,[image('02-deep-background','depth-base'),plane(-2,-1,[led('far','0'),image('02-ceiling-light','depth-light'),image('02-floor-reflection','depth-light')]),plane(3,2,[image('02-midground-left'),led('mid-left','1')]),plane(5,3,[image('02-midground-right'),led('mid-right','2')]),plane(8,4,[image('02-foreground'),led('near','3')])]);
+graphics(1,[adaptiveBackground(),plane(-2,-1,[led('far','0'),image('02-ceiling-light','depth-light'),image('02-floor-reflection','depth-light')]),plane(3,2,[image('02-midground-left'),led('mid-left','1')]),plane(5,3,[image('02-midground-right'),led('mid-right','2')]),plane(8,4,[image('02-foreground'),led('near','3')])]);
 graphics(2,[image('03-background','depth-base'),image('03-shadow','depth-shadow'),image('03-foreground','depth-foreground')]);
 graphics(3,[image('04-background','depth-base'),image('04-foreground','depth-foreground')]);
 for(const [selector,files] of [['#home',[['01-glint','depth-home-glint'],['01-rim-specular','depth-home-rim'],['01-signal-trace','depth-home-signal']]],['#plans',[['05-signal','']]],['#quote',[['06-reflection','']]],['#contact .cta-box',[['07-cta-glint','']]]]){
@@ -40,7 +125,10 @@ document.querySelector('main')?.addEventListener('scroll',e=>{
  const y=scene.scrollTop,max=Math.max(1,scene.scrollHeight-scene.clientHeight),prev=scrollPositions.get(scene)??y;
  scrollPositions.set(scene,y);setPhase(.45+.55*clamp(y/max));aim(goalX,Math.max(-1,Math.min(1,(y-prev)/45)));
 },{capture:true,passive:true});
-document.addEventListener('depth:scene',()=>{setPhase(1);aim(0,0)});
+document.addEventListener('depth:scene',()=>{setPhase(1);aim(0,0);syncLocalLight()});
+document.addEventListener('israbyte:service-tab',syncLocalLight);
+reduced.addEventListener?.('change',()=>{if(reduced.matches)localComposites.forEach(s=>s.removeAttribute('data-light-run'));});
+document.addEventListener('israbyte:appearance',()=>{if(root.dataset.motion==='off')localComposites.forEach(s=>s.removeAttribute('data-light-run'));});
 // The tab controller marks an entering service as switching. Retire that
 // class after its existing composite reveal so a later chapter visit does
 // not replay a stale tab animation (without another timer).
