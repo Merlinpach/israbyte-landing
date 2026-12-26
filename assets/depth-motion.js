@@ -68,25 +68,26 @@ function readyImage(img){
  if(typeof img.decode==='function')return img.decode().then(()=>{if(!img.naturalWidth)throw new Error('Missing layer')});
  return new Promise((resolve,reject)=>{if(img.complete){img.naturalWidth?resolve():reject(new Error('Missing layer'));return;}img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true})});
 }
-const localComposites=new Map();let activeLocal=null;
+const forced=matchMedia('(forced-colors: active)');
+const localEnabled=()=>!reduced.matches&&!forced.matches&&!['off','subtle'].includes(root.dataset.motion)&&!root.hasAttribute('data-depth-off');
+const light=window.IsrabyteLocalLight({enabled:localEnabled,schedule:requestAnimationFrame.bind(window),cancel:cancelAnimationFrame.bind(window)});
+root.setAttribute('data-local-light-controller','');
+const servicesSection=document.getElementById('services');
 function syncLocalLight(){
- const section=document.getElementById('services');
- const visible=section&&!section.hidden&&(root.dataset.chapterDeck!=='on'||section.classList.contains('chapter-current'));
+ // Incoming is already visible during the 1580ms assembly. Start before
+ // its first paint, not when chapter-current is committed at the end.
+ const visible=servicesSection&&!servicesSection.hidden&&(root.dataset.chapterDeck!=='on'||servicesSection.matches('.chapter-current,.chapter-incoming'));
  const n=visible?[1,2].find(n=>!document.getElementById('service-panel-'+n)?.hidden):null;
- const next=localComposites.get(n);
- if(activeLocal&&activeLocal!==next)activeLocal.removeAttribute('data-light-run');
- if(!next||next.hidden){activeLocal=null;return;}
- if(next===activeLocal)return;
- activeLocal=next;
- if(!reduced.matches&&root.dataset.motion!=='off'&&!matchMedia('(forced-colors: active)').matches)next.setAttribute('data-light-run','');
+ light.select(n??null);
 }
+if(servicesSection)new MutationObserver(syncLocalLight).observe(servicesSection,{attributes:true,attributeFilter:['class','hidden']});
 function graphics(n,files){
  for(const [index,art] of [...document.querySelectorAll('#service-panel-'+n+' .service-art, [data-depth-art="'+n+'"]')].entries()){
   const s=stage('depth-composite');for(const f of files)s.append(f.cloneNode(true));
   const local=art.closest('#service-panel-'+n)&&n<=2;
   if(local){
    s.classList.add(n===1?'depth-b2b':'depth-hardware');
-   localComposites.set(n,s);
+   light.register(n,state=>{s.dataset.lightState=state;art.toggleAttribute('data-light-static',state==='lit');});
    if(n===1){
     
     // Do not paint a second ceiling/floor light image on the same scene.
@@ -95,9 +96,19 @@ function graphics(n,files){
    }else s.append(hardwareMatte());
   }
   s.hidden=true;art.append(s);
-  Promise.all([...s.querySelectorAll('img')].map(readyImage)).then(()=>{
-   s.dataset.layersReady='true';s.hidden=false;art.querySelector('.service-default-photo')?.classList.add('depth-replaced');if(local)syncLocalLight();
-  }).catch(()=>{s.remove()});
+  let timeout;
+  const decoded=Promise.all([...s.querySelectorAll('img')].map(readyImage));
+  // A missing/stalled image must not leave a dim placeholder indefinitely,
+  // and a late response must never switch a lit fallback back to darkness.
+  const ready=local?Promise.race([decoded,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Layer timeout')),8000)})]):decoded;
+  ready.then(()=>{
+   clearTimeout(timeout);
+   if(local){syncLocalLight();light.ready(n);}
+   s.dataset.layersReady='true';s.hidden=false;art.querySelector('.service-default-photo')?.classList.add('depth-replaced');
+  }).catch(()=>{
+   clearTimeout(timeout);s.remove();
+   if(local)art.setAttribute('data-light-fallback','');
+  });
  }
 }
 function plane(dx,dy,files){const d=document.createElement('div');d.className='depth-plane';d.style.setProperty('--depth-dx',dx+'px');d.style.setProperty('--depth-dy',dy+'px');for(const f of files)d.append(f);return d}
@@ -127,8 +138,16 @@ document.querySelector('main')?.addEventListener('scroll',e=>{
 },{capture:true,passive:true});
 document.addEventListener('depth:scene',()=>{setPhase(1);aim(0,0);syncLocalLight()});
 document.addEventListener('israbyte:service-tab',syncLocalLight);
-reduced.addEventListener?.('change',()=>{if(reduced.matches)localComposites.forEach(s=>s.removeAttribute('data-light-run'));});
-document.addEventListener('israbyte:appearance',()=>{if(root.dataset.motion==='off')localComposites.forEach(s=>s.removeAttribute('data-light-run'));});
+const settleIfDisabled=()=>{if(!localEnabled())light.settle();};
+reduced.addEventListener?.('change',settleIfDisabled);
+forced.addEventListener?.('change',settleIfDisabled);
+document.addEventListener('israbyte:appearance',settleIfDisabled);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)light.settle();});
+servicesSection?.addEventListener('animationend',e=>{
+ if(e.target.classList.contains('b2b-floor-dimmer')&&e.animationName==='registered-light-unshade')light.finish(1);
+ if(e.target.classList.contains('hardware-power-led')&&e.animationName==='registered-indicator-on')light.finish(2);
+});
+syncLocalLight();
 // The tab controller marks an entering service as switching. Retire that
 // class after its existing composite reveal so a later chapter visit does
 // not replay a stale tab animation (without another timer).

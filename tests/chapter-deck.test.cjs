@@ -22,7 +22,7 @@ test('V1 uses depth planes without a geometric full-screen transition',()=>{
  assert.match(js,/prefers-reduced-motion: reduce/);
  assert.match(motion,/prefers-reduced-motion: reduce/);
  assert.match(motion,/Promise\.all\(/);
- assert.match(motion,/\.catch\(\(\)=>\{s\.remove\(\)\}\)/);
+ assert.match(motion,/\.catch\(\(\)=>\{\s*clearTimeout\(timeout\);s\.remove\(\)/);
  assert.doesNotMatch(motion,/review-launch|review-panel|review-export|navigator\.clipboard|localStorage|MediaRecorder/);
 });
 test('all original V1 graphic layers are shipped; logo and service photos remain local',()=>{

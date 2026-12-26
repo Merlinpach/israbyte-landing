@@ -23,7 +23,7 @@ test('hardware illumination is local, under 700 ms and only on a genuine activat
  assert.match(js,/hardware-screen-dimmer/);assert.match(js,/hardware-power-led/);
  assert.match(css,/registered-screen-on .46s/);assert.match(css,/registered-indicator-on .26s ease-out .37s/);
  assert.match(tabs,/index===selectedIndex\)return/);
- assert.match(js,/if\(next===activeLocal\)return/);
+ assert.match(read('assets/light-lifecycle.js'),/if\(id===active\)return/);
  assert.match(js,/israbyte:service-tab',syncLocalLight/);
  assert.doesNotMatch(js,/israbyte:language.*syncLocalLight/);
 });

@@ -10,3 +10,10 @@ Baseline: public main 9bc2ede479f18126bf7aa6720a2de9bf5b37541f. Independent revi
 - Browser checks: 1280×720 and 390×844, EN/HE and RU, interrupted lang changes, B2B↔Hardware↔B2C, fixed registered transforms, direct details link, keyboard, reduced motion. Tests can confirm the contracts but do not replace viewport/device and cold-cache lab runs.
 
 Original V1 chapter pacing, B2C artwork, Home, plans, SLA, form, production DNS, editor and security policy remain unchanged.
+
+
+## First-frame regression repair (26 Dec, second preview)
+- Defect: the original bright fallback could paint before decode; chapter entry showed the previous lit canvas during `chapter-incoming`, then reset after the 1580 ms chapter completion. The previous checks sampled only after entry.
+- New `assets/light-lifecycle.js`: explicit waiting → running → lit; no flash from the fallback (early head preload flag and dimmed placeholder), including direct hash entry, slow decode, cached entry, and repeat visits. Incoming chapter activates at the beginning of assembly via the Services class/hidden observer; completed/duplicate events and language changes are idempotent.
+- The outgoing canvas is never reset while still visible. Shared chapter progress no longer dims the local rack LEDs. A failed or stalled layer falls back to the original static photo (8-second maximum wait); late decoded layers are ignored. Reduced motion, forced colors, off/subtle and background tab settle to static light. No video or changes to global scroll navigation.
+- Regression gate: run `node --test tests/*.cjs`. Include frame-level visual checks: cold direct entry, Home → Services, Plans → Services, B2C → B2B, Hardware → B2B, rapid switches, same tab and three languages, SHA/version verified in browser; sample immediately, mid-run and after settling, not just final screenshot. Dimming opacity must only decrease during one visible activation; never return to 1 at chapter completion. Test short screens/mobile and failure/reduced-motion under real emulation before production approval.

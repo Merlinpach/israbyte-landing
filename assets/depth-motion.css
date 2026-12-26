@@ -196,20 +196,35 @@ html[data-motion=subtle] #services .service-panel.is-switching :is(.service-pane
 }
 #services .depth-b2b>.depth-plane{opacity:1!important}
 #services .depth-registered{
-  position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;
+  position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;transform-origin:center;transform-box:border-box;
 }
 #services .b2b-dimmer,#services .hardware-screen-dimmer{opacity:0}
 #services .hardware-power-led{opacity:.82}
-#services .depth-b2b[data-light-run] .b2b-dimmer{
- animation:registered-light-unshade .42s cubic-bezier(.26,.12,.20,1) var(--light-delay,0ms) both;
+/* First paint, late decode and incoming panels all begin in the same
+   dim state. Complete/exit/language changes never replay a visible scene. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html[data-local-light-preparing]:not([data-motion=off]):not([data-motion=subtle]) #services :is(#service-panel-1,#service-panel-2) .service-art:not([data-light-fallback]):not([data-light-static])>.service-default-photo:not(.depth-replaced){
+  filter:brightness(.24);animation:none!important;transition:none!important;
+ }
 }
-#services .depth-b2b[data-light-run] .b2b-floor-dimmer{animation-duration:.76s}
-#services .depth-hardware[data-light-run] .hardware-screen-dimmer{
+#services .depth-b2b[data-light-state="waiting"] .b2b-dimmer{opacity:1}
+#services .depth-hardware[data-light-state="waiting"] .hardware-screen-dimmer{opacity:.95}
+#services .depth-hardware[data-light-state="waiting"] .hardware-power-led{opacity:0}
+#services .depth-b2b[data-light-state="running"] .b2b-dimmer{
+ animation:registered-light-unshade .42s cubic-bezier(.26,.12,.20,1) calc(100ms + var(--light-delay,0ms)) both;
+}
+#services .depth-b2b[data-light-state="running"] .b2b-floor-dimmer{animation-duration:.76s}
+#services .depth-hardware[data-light-state="running"] .hardware-screen-dimmer{
  animation:registered-screen-on .46s cubic-bezier(.23,.14,.22,1) both;
 }
-#services .depth-hardware[data-light-run] .hardware-power-led{
+#services .depth-hardware[data-light-state="running"] .hardware-power-led{
  animation:registered-indicator-on .26s ease-out .37s both;
 }
+/* The shared chapter/parallax clock must not dim the local rack LEDs on exit. */
+#services .depth-b2b .depth-led{opacity:.82;transition:none}
+#services :is(#service-panel-1,#service-panel-2) .service-default-photo.depth-replaced{opacity:0!important;animation:none!important}
+html[data-motion=subtle] #services :is(.depth-b2b,.depth-hardware) [class*="dimmer"]{animation:none!important;opacity:0!important}
+html[data-motion=subtle] #services .hardware-power-led{animation:none!important;opacity:.82!important}
 @keyframes registered-light-unshade{from{opacity:1}to{opacity:0}}
 @keyframes registered-screen-on{from{opacity:.95}to{opacity:0}}
 @keyframes registered-indicator-on{from{opacity:0}to{opacity:.82}}
