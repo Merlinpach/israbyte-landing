@@ -266,3 +266,17 @@ html[data-motion=off] #services .hardware-power-led{animation:none!important;opa
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
  #services .service-tab{transition:none}
 }
+
+/* One stationary camera in the service tab and on both detail routes. */
+:is(#services,body) .depth-repair,
+:is(#services,body) .depth-repair > .depth-foreground {
+  animation:none!important;transform:none!important;translate:none!important;
+}
+.depth-repair video {
+  display:block;position:absolute;inset:0;object-fit:cover;width:100%;height:100%;
+  pointer-events:none;opacity:0;
+}
+.depth-repair video.playing {opacity:1}
+@media (prefers-reduced-motion:reduce),(forced-colors:active) {
+  .depth-repair video.playing {opacity:0}
+}

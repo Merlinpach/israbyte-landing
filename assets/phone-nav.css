@@ -1,0 +1,77 @@
+/* Prevent a flash of the desktop navigation and untranslated CTAs on a cold load.
+   No overlay, so the first visible frame is interactive. No-JS HTML stays visible. */
+@media (max-width:760px) {
+  html.premium-loading {background:#070e16}
+  html.premium-loading body {visibility:hidden}
+  html.premium-ready[data-phone-layout] main {animation:none}
+}
+/* Only mounted on phones. No scroll container between the reader and the page. */
+html[data-phone-layout] {
+  --phone-bar:60px;scroll-padding-top:var(--phone-bar);scroll-behavior:auto;
+}
+html[data-phone-layout] body {overflow-x:clip}
+html[data-phone-layout] :is(section[id],#sla) {scroll-margin-top:0}
+html[data-phone-layout] header {
+  position:sticky;top:0;z-index:110;height:var(--phone-bar);
+  padding:0;margin:0;overflow:visible;background:#070e16;
+}
+html[data-phone-layout] header .nav-wrap {
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;height:100%;padding:0 clamp(14px,5vw,28px);min-height:0;
+  background:none;box-shadow:none;border:0;border-radius:0;overflow:visible;
+}
+html[data-phone-layout] :is(.brand-disclosure,#chapter-dock,#chapter-plan-tabs,[data-detail-scene]),
+html[data-phone-layout] #site-nav:not(.menu-open),
+html[data-phone-layout] #services .service-panel[hidden] {display:none!important;pointer-events:none}
+html[data-phone-layout] header .phone-home {
+  display:flex;align-items:center;justify-content:center;height:44px;
+  min-width:115px;border-radius:14px;padding:6px 11px;
+}
+html[data-phone-layout] header .phone-home .brand-logo {width:clamp(112px,32vw,146px);height:auto}
+html[data-phone-layout] header .menu-toggle {
+  display:inline-flex;width:46px;height:44px;min-height:44px;flex-shrink:0;
+  border:1px solid #97c5de4d;border-radius:14px;background:#122231;color:#e0f5ff;
+}
+html[data-phone-layout] header .menu-toggle[aria-expanded=true] {background:var(--brand-strong)}
+html[data-phone-layout] header #site-nav.menu-open {
+  position:absolute;inset:auto 12px auto auto;inset-inline:auto 12px;top:calc(100% + 6px);
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:2px;
+  margin:0;padding:9px;width:min(336px,calc(100vw - 24px));max-width:none;
+  max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;
+  background:linear-gradient(140deg,#182b3b,#0b141e);border:1px solid #608dae66;
+  box-shadow:0 18px 48px #01091455;border-radius:21px;z-index:2;
+  transform:none;visibility:visible;opacity:1;pointer-events:auto;
+}
+html[data-phone-layout] header #site-nav a {
+  min-height:46px;display:flex;align-items:center;min-width:0;
+  font-size:15px;font-weight:550;padding:8px 14px;line-height:1.3;
+  color:#ecf5fa;white-space:normal;text-align:start;border-radius:12px;
+}
+html[data-phone-layout] header #site-nav :is(a:active,a[aria-current=location]) {background:#204962}
+html[data-phone-layout] #site-nav .lang-switcher {
+  grid-area:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  justify-self:stretch;gap:4px;padding:4px;margin:6px 0 0;
+  background:#050e18;border-radius:14px;
+}
+html[data-phone-layout] #site-nav .lang-btn {
+  display:block;width:100%;min-width:44px;height:44px;min-height:44px;
+  font-size:14px;font-weight:700;border-radius:10px;color:#dceaf2;
+}
+html[data-phone-layout] #site-nav .lang-btn[aria-pressed=true] {background:#086899;color:white}
+html[data-phone-layout] :is(a,button,summary,select,textarea) {
+  min-height:44px;min-width:44px;touch-action:manipulation;
+  -webkit-tap-highlight-color:rgba(55,186,255,.32);
+}
+html[data-phone-layout] :is(footer,.breadcrumbs,.detail-related) a {
+  display:flex;align-items:center;max-width:100%;flex-wrap:wrap;column-gap:4px;
+}
+html[data-phone-layout] :is(a,button,summary):active {
+  transition:none!important;filter:brightness(1.2);box-shadow:inset 0 0 0 2px #62c9ff;
+}
+html[data-phone-layout] :is(a,button,summary):focus-visible {outline:2px solid #50c8ff;outline-offset:2px}
+html[data-phone-layout] :is(.reveal-wait,.reveal-in) {opacity:1;transform:none;transition:none}
+html[data-phone-layout] .footer-grid > *,html[data-phone-layout] main .container > * {min-width:0}
+html[data-phone-layout] :is(input,textarea,select) {font-size:16px}
+html[data-phone-layout] .detail-route-art:is([data-depth-art="2"],[data-depth-art="3"]) {
+  height:auto;min-height:0;aspect-ratio:16/9;
+}

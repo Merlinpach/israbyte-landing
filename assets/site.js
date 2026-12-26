@@ -1,4 +1,18 @@
 const editorPreview = window.self !== window.top && new URLSearchParams(window.location.search).get('editorPreview') === '1';
+    // Preserve each approved Hebrew draft, including the three distinct plan links.
+    const initialWhatsApp = new WeakMap();
+    function updateWhatsApp(link, mobile, lang, dict) {
+      if (!initialWhatsApp.has(link)) initialWhatsApp.set(link, link.href);
+      const url = new URL(initialWhatsApp.get(link));
+      url.pathname = '/' + mobile.replace(/\D/g, '');
+      if (lang !== 'he' && dict.quote_greeting) {
+        const plan = link.closest('.plan-card')?.querySelector('h3[data-i18n]')?.dataset.i18n;
+        const text = [dict.quote_greeting];
+        if (plan && dict[plan]) text.push(dict.quote_subject + ' — ' + dict[plan]);
+        url.searchParams.set('text', text.join('\n'));
+      }
+      link.href = url.href;
+    }
     function setLanguage(lang) {
       if (!translations[lang]) lang = 'he';
       const dict = translations[lang];
@@ -16,7 +30,7 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
       const tel=v=>'+'+v.replace(/\D/g,'');
       if(/^\+[1-9][0-9 ()-]{6,24}$/.test(mobile)&&/^\d{7,15}$/.test(mobile.replace(/\D/g,''))){
         document.querySelectorAll('[data-contact="ft_mobile"]').forEach(a=>a.href='tel:'+tel(mobile));
-        document.querySelectorAll('[data-contact="whatsapp"]').forEach(a=>{const u=new URL(a.href);u.pathname='/'+mobile.replace(/\D/g,'');a.href=u.href;});
+        document.querySelectorAll('[data-contact="whatsapp"]').forEach(a=>updateWhatsApp(a,mobile,lang,dict));
       }
       if(/^\+[1-9][0-9 ()-]{6,24}$/.test(office)&&/^\d{7,15}$/.test(office.replace(/\D/g,'')))document.querySelectorAll('[data-contact="ft_office"]').forEach(a=>a.href='tel:'+tel(office));
       if(/^[A-Za-z0-9._+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(dict.ft_email||''))document.querySelectorAll('[data-contact="ft_email"]').forEach(a=>a.href='mailto:'+dict.ft_email);
@@ -128,6 +142,9 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
     function switchLanguage(lang,animate=true){
       if(!translations[lang])lang='he';
       const root=document.documentElement;
+      if(document.documentElement.hasAttribute('data-phone-layout')){
+        stopLanguageMotion();const restore=preserveLanguageViewport();cancelAnchor();setLanguage(lang);restore();return;
+      }
       if(!animate||languageMotionDisabled()){
         cancelHeaderShine();stopLanguageMotion();setLanguage(lang);return;
       }
@@ -266,6 +283,11 @@ document.addEventListener('click',e=>{
   if(url.origin!==location.origin||url.pathname!==location.pathname||url.search!==location.search||!url.hash)return;
   let target;try{target=document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch(_){return;}if(!target)return;
   e.preventDefault();cancelAnchor();
+  if(document.documentElement.hasAttribute('data-phone-layout')){
+    if(location.hash!==url.hash)history.pushState({serviceIndex:history.state?.serviceIndex},'',url.hash);
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    finishAnchor(target,e.detail===0,false);return;
+  }
   if(location.hash!==url.hash)history.pushState(null,'',url.hash);
   const keyboard=e.detail===0,alreadyFocused=a.hasAttribute('data-open-brand');
   const start=window.scrollY,dest=anchorDestination(target),delta=dest-start;
