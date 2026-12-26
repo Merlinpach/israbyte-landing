@@ -47,3 +47,18 @@ jobs:
           name: journey
           path: ${{ runner.temp }}/isra-journey/
           retention-days: 3
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Android Chrome smoke test
+        run: bash .github/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-chrome
+          path: android-results/
+          retention-days: 3

@@ -2,8 +2,16 @@
 'use strict';
 (() => {
   const root=document.documentElement;
-  root.classList.remove('premium-loading');
-  root.classList.add('premium-ready');
+  const reveal=()=>{
+    root.classList.remove('premium-loading');
+    root.classList.add('premium-ready');
+  };
+  // On phones, expose the translated controls only after the later deferred
+  // scripts have mounted the single header and moved the service links.
+  // preload.js retains its 1.5 s fail-open guard for missing scripts.
+  if(matchMedia('(max-width:760px)').matches && document.readyState!=='complete'){
+    document.addEventListener('DOMContentLoaded',reveal,{once:true});
+  }else reveal();
   const hero=document.querySelector('.hero');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
@@ -53,3 +61,4 @@
   reduce.addEventListener?.('change',queue);
   queue();
 })();
+
