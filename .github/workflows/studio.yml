@@ -41,6 +41,6 @@ jobs:
             except urllib.error.HTTPError as exc:
               response=exc
             loc=urllib.parse.urlsplit(response.headers.get('Location',''))
-            assert response.code in [401,403] or (response.code in [302,303,307] and loc.hostname=='vercel.com' and loc.path.startswith(('/sso-api/','/login'))), (response.code,loc.hostname)
-            print('VERIFIED Vercel authentication gate',route,response.code,loc.hostname)
+            assert response.code in [401,403] or (response.code in [302,303,307] and loc.hostname=='vercel.com' and loc.scheme=='https' and loc.path.rstrip('/') in ['/sso-api','/login','/sso'] ), (response.code,loc.hostname,loc.path.split('/')[1][:12])
+            print('VERIFIED Vercel authentication gate',route,response.code,loc.hostname,loc.path.split('/')[1][:12])
           PY
