@@ -54,4 +54,33 @@
     group.classList.add('light-ready');
     watcher?.observe(host);
   }
+
+  // Same viewBox and meet alignment as the coverage.svg background.
+  const map=document.querySelector('#sla .coverage-art');
+  if(map){
+    const overlay=svgNode('svg',{class:'network-flow',viewBox:'0 0 500 480',fill:'none','aria-hidden':'true',focusable:'false'});
+    const routes=[
+      'M288 90 253 110 222 180 270 211 211 267 245 392',
+      'M245 392Q368 318 270 211L253 110',
+      'M222 180Q406 157 288 90',
+      'M253 110Q93 151 211 267L222 180'
+    ];
+    routes.forEach((d,i)=>{
+      const track=svgNode('g',{class:'network-track'});
+      track.style.setProperty('--phase',[-2.1,-5.6,-.3,-3.9][i]+'s');
+      for(const name of ['aura','tail','tip']){
+        track.append(svgNode('path',{d,pathLength:100,class:'beam-'+name}));
+      }
+      overlay.append(track);
+    });
+    for(const [cx,cy,delay] of [[288,90,0],[253,110,1],[222,180,2],[270,211,3],[211,267,4],[245,392,5]]){
+      const ring=svgNode('circle',{cx,cy,r:9,class:'network-ring'});
+      ring.style.setProperty('--phase',(-delay*.76)+'s');
+      overlay.append(ring,svgNode('circle',{cx,cy,r:3.6,fill:'white'}));
+    }
+    map.append(overlay);
+    watcher?.observe(map);
+  }
+  const plans=document.querySelector('#plans .grid-3');
+  if(plans)watcher?.observe(plans);
 })();
