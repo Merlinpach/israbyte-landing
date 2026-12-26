@@ -20,6 +20,7 @@ const tab = n=>'#service-tab-'+n;
 const panel = n=>'#service-panel-'+n;
 const detail = n=>panel(n)+' .service-details';
 const servicesMenu = '#site-nav a[href$="#services"]';
+const desktopServices = 'header #chapter-dock a.chapter-link[href="#services"]';
 const repair = '#service-panel-3 .service-art video';
 const settings = (w,h,lang) => ({
  viewport:{width:w,height:h},screen:{width:w,height:h},
@@ -152,8 +153,14 @@ async function measure(page,where,n=0){
   const p='#service-panel-'+n,hardware=get('#service-panel-2 .hardware-matte'),indicator=get('#service-panel-2 .hardware-power-led'),screen=get('#service-panel-2 .hardware-screen-dimmer');
   const desc=pick('#home [data-i18n="hero_desc"],#home .phone-intro,#home .phone-description,#home [data-mobile-description]')||pick('#home .hero-grid p,#home .badge');
   const visibleTab=pick('#services .service-tab[aria-selected=true]');
+  const points=[...document.querySelectorAll('header #chapter-dock a.chapter-link')].filter(shown).map(a=>{
+   const b=a.getBoundingClientRect(),center=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+   return {hash:a.hash,box:geometry(a),current:a.hasAttribute('aria-current')&&a.getAttribute('aria-current')!=='false',
+    hit:!!center&&a.contains(center),tab:a.tabIndex};
+  });
   return {where,lang:root.lang,dir:root.dir,width:innerWidth,height:innerHeight,scrollWidth:Math.max(root.scrollWidth,document.body.scrollWidth),scrollY,
    section:location.hash,phone:root.hasAttribute('data-phone-layout'),header:rect(get('header')),logo:rect(get('header a.phone-home')),
+   points,toggle:rect(pick('header .menu-toggle')),brandMenu:rect(pick('header .brand-disclosure')),
    dock:rect(get('#chapter-dock')),menu:rect(get('#site-nav')),navLanguages:[...document.querySelectorAll('#site-nav .lang-btn')].filter(shown).length,
    desc:rect(desc),descText:desc?.textContent.trim().slice(0,100),whatsapp:rect(pick('#home [data-contact=whatsapp]')),decor:rect(get('#home .hero-brand-stage')),
    tabs:rect(get('#services .service-tabs')),active:visibleTab?.id,cta:rect(get(p+' .service-details')),art:rect(get(p+' .service-art')),summaryLogo:rect(get('#services .service-brand')),
@@ -181,8 +188,14 @@ async function runCase(browser,name,w,h,lang){
   check(m.lang===lang&&m.dir===(lang==='he'?'rtl':'ltr'),prefix+'language / text direction');
   check(m.scrollWidth<=w,prefix+'no horizontal overflow');
   check(!m.broken.length,prefix+'no broken visible assets');
-  if(!phone)return;
-  check(m.phone&&!m.dock&&inside(m.logo),prefix+'compact header and no dock');
+  if(!phone){
+   check(!m.phone&&inside(m.dock)&&!m.menu&&!m.toggle&&m.points.length===6&&m.header&&m.dock[3]<=m.header[3]+1,prefix+'single desktop navigation inside header');
+   check(m.points.filter(t=>t.current).length===1&&m.points.some(t=>t.current&&t.hash==='#'+where),prefix+'one current chapter');
+   check(m.points.every(t=>inside(t.box)&&t.hit&&t.tab===0&&t.box[2]-t.box[0]>=43.9&&t.box[3]-t.box[1]>=43.9),prefix+'unobstructed 44px keyboard-accessible links');
+   return;
+  }
+  check(m.phone&&!m.dock&&!m.points.length&&inside(m.logo)&&inside(m.toggle)&&!m.brandMenu,prefix+'compact header and no dock or duplicate logo menu');
+  check(Boolean(m.menu)===(where==='menu'),prefix+'only the explicitly opened mobile menu is visible');
   const short=m.targets.filter(t=>t.width<43.95||t.height<43.95);
   check(!short.length,prefix+'44px controls'+(short.length?' '+short.map(t=>t.id+' '+t.width+'x'+t.height).join(', '):''));
   const blocked=m.targets.filter(t=>t.hit===false);
@@ -220,7 +233,7 @@ async function runCase(browser,name,w,h,lang){
   await pause(page,phone?500:1750);
   await shot('home');
   if(!phone){
-   await page.locator(servicesMenu).first().click();
+   await page.locator(desktopServices).click();
    await page.locator('#services.chapter-current').waitFor({state:'visible',timeout:4200});
    await attempt('B2B settles',()=>settleArt(page,1));
    await shot('services',1);

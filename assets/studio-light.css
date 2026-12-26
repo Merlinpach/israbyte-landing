@@ -1,0 +1,114 @@
+/* Studio • Request and Contact. The light lives behind the content. */
+:is(#quote,#contact).light-ready {
+  --signal:color-mix(in srgb,var(--blue-cyan) 63%,#98ebff);
+  --signal-core:color-mix(in srgb,var(--signal) 32%,white);
+  --signal-x:53%;
+  --panel-wash:color-mix(in srgb,var(--blue-primary) 25%,var(--bg-metallic));
+}
+html[dir=rtl] :is(#quote,#contact).light-ready {--signal-x:47%}
+.studio-light {
+  position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1;
+  pointer-events:none;user-select:none;overflow:hidden;
+}
+html[dir=rtl] .studio-light {transform:scaleX(-1)}
+.studio-light path {stroke:var(--signal);vector-effect:non-scaling-stroke}
+.studio-light .studio-fine {stroke-dasharray:2 7;opacity:.35}
+.studio-light .studio-rail {opacity:.20}
+.studio-light .studio-guide {stroke-width:1.25;opacity:.51}
+.studio-light .studio-pulse {opacity:0}
+.studio-light .studio-bloom {stroke-width:9;stroke-dasharray:4 196}
+.studio-light .studio-tail {stroke-width:3;stroke-dasharray:9 191}
+.studio-light .studio-core {stroke-width:2;stroke:var(--signal-core);stroke-dasharray:1.3 198.7}
+
+/* The previous large cropped wordmark and circle compete with the form.
+   Anchor a luminous junction in the gap between the copy and the form. */
+#quote.light-ready .quote-brand-backdrop {display:none}
+#quote.quote-section.light-ready,html[dir=rtl] #quote.quote-section.light-ready {
+  background:
+    radial-gradient(ellipse at var(--signal-x) 56%,color-mix(in srgb,var(--blue-primary) 24%,transparent),transparent 41%),
+    radial-gradient(ellipse at 44% 0%,var(--panel-wash),transparent 78%),
+    linear-gradient(145deg,var(--bg-metallic),var(--bg-dark) 80%);
+}
+#quote.light-ready .studio-light {
+  background:
+    radial-gradient(ellipse 8% 20% at var(--signal-x) 51%,color-mix(in srgb,var(--blue-cyan) 22%,transparent),transparent),
+    radial-gradient(ellipse 34% 12% at 23% 92%,color-mix(in srgb,var(--blue-primary) 27%,transparent),transparent);
+}
+/* Background coordinates inside the SVG are mirrored along with it. */
+html[dir=rtl] #quote.light-ready .studio-light {--signal-x:53%}
+#quote.quote-section.light-ready .quote-form {
+  background:linear-gradient(143deg,#ffffff12,#ffffff03),color-mix(in srgb,var(--bg-dark) 73%,transparent);
+  border-color:color-mix(in srgb,var(--brand-glow) 38%,transparent);
+  box-shadow:inset 0 1px 0 #fff2,0 5px 12px -4px #01040866,0 25px 50px -19px #000a,
+    0 0 50px -12px color-mix(in srgb,var(--blue-primary) 54%,transparent);
+}
+#quote.light-ready .quote-form::before {animation:none}
+#quote.light-ready .quote-form :is(select,textarea) {
+  box-shadow:inset 0 1px 0 #fff,0 2px 3px #0002,0 7px 13px -7px #010b16aa;
+}
+#quote.light-ready .section-head h2,#contact.light-ready .cta-box h2 {
+  text-shadow:0 3px 13px #02080f33;
+}
+
+/* On Contact the ridges stay on the pale back plane. The light travels
+   through the gap in the dark floating plate, toward the contact channels. */
+#contact.light-ready .contact-brand-backdrop {
+  background:radial-gradient(color-mix(in srgb,var(--blue-primary) 27%,transparent) .85px,transparent 1.2px) 0 0/16px 16px;
+  mask-image:linear-gradient(120deg,#000 0%,transparent 38%,transparent 69%,#000);
+}
+#contact.light-ready .contact-brand-backdrop::before,
+#contact.light-ready .contact-brand-backdrop::after,#contact.light-ready .studio-contact::after {display:none}
+#contact.light-ready .cta-box.studio-contact {
+  border-color:color-mix(in srgb,var(--signal) 49%,transparent);
+  background:radial-gradient(ellipse at var(--signal-x) 0%,var(--panel-wash),transparent 70%),
+    linear-gradient(145deg,var(--bg-metallic),var(--bg-dark));
+  box-shadow:inset 0 1px 0 #ffffff36,0 4px 5px -2px #061a3033,0 18px 31px -14px #061c3266,
+    0 31px 66px -30px color-mix(in srgb,var(--blue-primary) 65%,transparent);
+}
+#contact.light-ready .studio-contact::before {
+  background:radial-gradient(ellipse 10% 86% at var(--signal-x) 46%,color-mix(in srgb,var(--blue-cyan) 23%,transparent),transparent);
+  mask-image:none;
+}
+#contact.light-ready .studio-owner i {box-shadow:inset 0 1px 1px white,0 2px 6px #02091180,0 7px 17px -3px #02091166}
+#contact.light-ready .studio-channel a[href^="tel:"]:is(:hover,:focus-visible) bdi {
+  color:var(--signal-core);text-shadow:0 0 18px var(--blue-cyan);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn {
+  box-shadow:inset 0 1px 0 #ffffff42,inset 0 -2px 3px #0002,0 4px 5px -1px #01050a66,0 10px 18px -4px #0007;
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn-wa:not(:disabled) {
+  box-shadow:inset 0 1px 0 #ffffff54,inset 0 -2px 3px #0002,0 4px 6px #0005,0 11px 21px -7px var(--blue-primary);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn:not(:disabled):is(:hover,:focus-visible) {
+  box-shadow:inset 0 1px 0 #ffffff59,0 4px 7px #0005,0 10px 23px -5px color-mix(in srgb,var(--blue-cyan) 58%,transparent);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn:not(:disabled):active {
+  box-shadow:inset 0 2px 7px #0003,0 2px 5px #0005;
+}
+@media(max-width:960px){
+  .studio-light .studio-fine {display:none}
+  .studio-light .studio-guide {opacity:.39}
+  .studio-light .studio-rail {opacity:.14}
+  #quote.light-ready .studio-light,#contact.light-ready .studio-contact::before {background:none}
+  #contact.light-ready .studio-contact .studio-light {opacity:.74}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  /* The core and its longer, fainter tail use the same lead position.
+     Only narrow strokes animate. Let the scene settle after two passes. */
+  html[data-motion=normal]:not([data-depth-off]) .light-visible .studio-pulse {
+    animation:studio-trace var(--studio-duration,7.4s) cubic-bezier(.22,.15,.24,1) .65s 2 both;
+  }
+  #contact .studio-pulse {--studio-duration:6.8s}
+  .studio-bloom {--studio-shift:4;--studio-alpha:.12}
+  .studio-tail {--studio-shift:9;--studio-alpha:.48}
+  .studio-core {--studio-shift:1.3;--studio-alpha:1}
+  @keyframes studio-trace {
+    0% {stroke-dashoffset:var(--studio-shift);opacity:0}
+    12%,53% {opacity:var(--studio-alpha)}
+    75%,100% {stroke-dashoffset:calc(var(--studio-shift) - 107);opacity:0}
+  }
+  #quote.light-ready:has(.quote-form:focus-within) .studio-pulse {animation-play-state:paused!important}
+}
+@media(forced-colors:active){
+  .studio-light,#contact.light-ready .contact-brand-backdrop {display:none}
+}

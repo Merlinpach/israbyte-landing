@@ -33,10 +33,12 @@ async function run(browser,lang){
  const chapter=async id=>{
   if(phone){await p.waitForFunction(s=>location.hash==='#'+s,id);await sleep(250);return}
   await p.waitForFunction(s=>document.querySelectorAll('.chapter-current').length===1&&document.querySelector('#'+s+'.chapter-current:not([inert])')&&!document.querySelector('.chapter-incoming'),id);
+  const current=await p.locator('header #chapter-dock a.chapter-link[aria-current]:not([aria-current=false])').evaluateAll(links=>links.map(a=>a.hash));
+  assert.deepEqual(current,['#'+(id.startsWith('detail-')?'services':id)],'one current header section for '+id);
  };
  const section=async id=>{
   if(phone)await click('.menu-toggle');
-  await click('#site-nav a[href="#'+id+'"]');await chapter(id);
+  await click((phone?'#site-nav':'header #chapter-dock')+' a[href="#'+id+'"]');await chapter(id);
  };
  const capture=async s=>{
   await p.evaluate(()=>window.targets.length=0);
@@ -113,7 +115,7 @@ async function run(browser,lang){
   for(const [s,expected]of [['#contact .btn-mail','mailto:pasha@israbyte.net'],['footer [data-contact=ft_mobile]','tel:+972542653361'],['footer [data-contact=ft_office]','tel:+97283740325'],['footer [data-contact=ft_email]','mailto:pasha@israbyte.net']]){
    await test(s,async()=>assert.equal((await capture(s)).href,expected));
   }
-  if(!phone)await test('dock, detail, FAQ and Back',async()=>{
+  if(!phone)await test('header dots, detail, FAQ and Back',async()=>{
    await click('#chapter-dock a[href="#services"]');await chapter('services');
    await click('#service-tab-2');await sleep(500);await click('#service-panel-2 .service-details');await chapter('detail-equipment');
    await click('#detail-equipment summary');assert(await L('#detail-equipment details[open]').count());

@@ -1,5 +1,6 @@
 'use strict';
 (()=>{
+if(typeof module==='object'&&module.exports){module.exports={tubeDip,ballastSamples};return;}
 const root=document.documentElement;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const image=(file,cls='')=>{const i=document.createElement('img');
@@ -44,6 +45,12 @@ function serverMatte(){
   zone.append(ellipse(x,y,rx,ry,'#02070d',.85,'lamp-'+index,.59));
   el.append(zone);
  });
+ // Lamp 8 is the final tube at the corridor's vanishing point. Attenuate
+ // its own pool and thin reflected stripe, not adjacent fixtures or racks.
+ const falloff=svgNode('g',{class:'lamp-spill-dimmer',opacity:0});
+ falloff.append(ellipse(722,461,67,47,'#00152c',.57,'last-halo',.08),
+                ellipse(720,566,33,85,'#001a38',.65,'last-reflection',.09));
+ el.append(falloff);
  const floor=svgNode('g',{class:'b2b-dimmer b2b-floor-dimmer'});
  floor.style.setProperty('--light-delay','420ms');
  floor.append(ellipse(720,690,115,260,'#02070d',.57,'floor',.30));el.append(floor);
@@ -175,6 +182,152 @@ function mountRepair(container){
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',sync);
 }
+// Time in seconds. One shallow starter dip followed by an optional, shorter
+// second dip. Artwork and the local Web Audio waveform use the same envelope.
+function tubeDip(t,second){
+ const pulse=(start,span)=>{
+  const u=(t-start)/span;
+  return u>0&&u<1?Math.sin(Math.PI*Math.pow(u,.72))**2:0;
+ };
+ return .96*pulse(.055,.196)+.77*pulse(second,.155);
+}
+function ballastSamples(samples,rate,second){
+ // Quiet ballast hum (twice the local mains frequency), contact buzz and
+ // brief relight ticks. A single finite mono buffer, no looping or network.
+ const startup=second===0;
+ function tick(age){return age>0&&age<.09?Math.exp(-age*65)*Math.min(1,age*800):0;}
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate,phase=2*Math.PI*100*t;
+  const dip=startup?0:tubeDip(t,second);
+  const snap=startup?tick(t-.01)+.5*tick(t-.124):tick(t-.225)+.8*tick(t-second-.13);
+  const hum=Math.sin(phase)+.55*Math.sin(2*phase)+.29*Math.sin(5*phase);
+  const rasp=(Math.random()-.5)*2;
+  const buzz=hum*(.014-.009*dip)+rasp*(.001+.009*dip)
+             +snap*(.038*rasp+.025*Math.sin(phase*13.8));
+  samples[i]=buzz*Math.min(1,t*62)*Math.min(1,(samples.length-1-i)/rate*4);
+ }
+}
+function mountFluorescent(scene,overview,detail){
+ if(!('IntersectionObserver' in window))return;
+ const last=scene.querySelector('[data-light-zone="8"]'),spill=scene.querySelector('.lamp-spill-dimmer');
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ const controls=[];
+ const labels={
+  ru:['Звук лампы','Включить звук лампы','Выключить звук лампы'],
+  en:['Lamp sound','Turn lamp sound on','Turn lamp sound off'],
+  he:['צליל המנורה','הפעלת צליל המנורה','השתקת צליל המנורה']
+ };
+ let context=null,source=null,timer=0,frame=0,visible=false,settled=false,started=false;
+ let lastDip=-Infinity;
+ function paint(){
+  const words=labels[root.lang]||labels.he;
+  for(const button of controls){
+   button.hidden=!localEnabled();
+   button.setAttribute('aria-label',words[0]);button.title=words[context?2:1];
+   button.setAttribute('aria-pressed',String(!!context));
+  }
+ }
+ function silence(){
+  if(source){source.stop();source=null;}
+ }
+ function mute(){
+  silence();
+  if(context){context.close().catch(()=>{});context=null;}
+  paint();
+ }
+ function onscreen(){
+  return visible&&localEnabled()&&!document.hidden&&!scene.closest('[hidden],[inert]')&&
+    !!scene.parentElement&&!scene.parentElement.querySelector(':scope > .service-photo');
+ }
+ function sound(second){
+  if(!context||context.state!=='running'||!onscreen())return;
+  try{
+   silence();
+   const rate=context.sampleRate,buffer=context.createBuffer(1,Math.round(rate*(second ? .91 : .53)),rate);
+   ballastSamples(buffer.getChannelData(0),rate,second);
+   const tone=context.createBufferSource();tone.buffer=buffer;tone.connect(context.destination);
+   tone.onended=()=>{tone.disconnect();if(source===tone)source=null;};
+   source=tone;tone.start();
+  }catch{mute();}
+ }
+ function starter(){
+  if(started||!context||!onscreen())return;
+  started=true;sound(0);
+ }
+ async function toggle(){
+  if(context){mute();return;}
+  if(!localEnabled())return;
+  let audio;
+  try{
+   audio=context=new Audio();paint();
+   await audio.resume();
+   if(audio!==context)return;
+   if(settled&&performance.now()-lastDip>2000){clearTimeout(timer);timer=setTimeout(dip,420);}
+   else if(scene.dataset.lightState==='running')starter();
+   else sound(0);
+  }catch{if(audio===context)mute();}
+ }
+ // The artwork is decorative and moves between hosts. Place the controls
+ // outside its aria-hidden tree so they retain focus and a 44px hit area.
+ if(Audio)for(const host of [overview,detail].filter(Boolean)){
+  const button=document.createElement('button');
+  button.type='button';button.className='lamp-sound';
+  const icon=svgNode('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+  icon.append(svgNode('path',{d:'M3 9h4l5-4v14l-5-4H3z'}),
+              svgNode('path',{class:'lamp-silent',d:'M16 10l5 5m0-5-5 5'}),
+              svgNode('path',{class:'lamp-audible',d:'M16 9q3 3 0 6m2-9q6 6 0 12'}));
+  button.append(icon);button.addEventListener('click',toggle);
+  host.removeAttribute('aria-hidden');host.append(button);controls.push(button);
+ }
+ function reset(){
+  cancelAnimationFrame(frame);frame=0;
+  last.style.removeProperty('opacity');spill.setAttribute('opacity','0');delete scene.dataset.lampDip;
+ }
+ function dip(){
+  if(!onscreen()||scene.dataset.lightState!=='lit'){sync();return;}
+  const second=.33+Math.random()*.17;
+  sound(second);
+  const start=performance.now();lastDip=start;scene.dataset.lampDip='true';
+  function update(now){
+   const t=(now-start)/1000;
+   if(t>=second+.155){
+    reset();timer=setTimeout(dip,9000+Math.random()*6800);return;
+   }
+   const alpha=tubeDip(t,second).toFixed(3);
+   last.style.opacity=alpha;spill.setAttribute('opacity',alpha);
+   frame=requestAnimationFrame(update);
+  }
+  frame=requestAnimationFrame(update);
+ }
+ function sync(){
+  if(!localEnabled()&&context)mute();
+  const active=onscreen();
+  if(!active||scene.dataset.lightState==='waiting'){silence();started=false;}
+  const lit=active&&scene.dataset.lightState==='lit';
+  if(lit===settled)return;
+  settled=lit;clearTimeout(timer);reset();
+  if(lit)timer=setTimeout(dip,610);
+ }
+ scene.addEventListener('animationstart',e=>{
+  if(e.animationName==='registered-light-unshade'&&e.target.dataset.lightZone==='0')starter();
+ });
+ new MutationObserver(sync).observe(scene,{attributes:true,attributeFilter:['data-light-state']});
+ const observer=new IntersectionObserver(entries=>{
+  const entry=entries[entries.length-1];
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.45;sync();
+ },{threshold:[0,.45]});
+ observer.observe(scene);
+ document.addEventListener('israbyte:language',paint);
+ document.addEventListener('israbyte:service-tab',sync);
+ document.addEventListener('depth:scene',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pagehide',()=>{visible=false;sync();mute();});
+ window.addEventListener('pageshow',()=>{observer.unobserve(scene);observer.observe(scene);});
+ const mode=()=>{sync();paint();};
+ document.addEventListener('israbyte:appearance',mode);
+ reduced.addEventListener('change',mode);forced.addEventListener('change',mode);
+ paint();
+}
 function graphics(n,files){
  const art=document.querySelector('#service-panel-'+n+' .service-art')||document.querySelector('.detail-route-art[data-depth-art="'+n+'"]');
  if(!art)return;
@@ -213,6 +366,7 @@ function graphics(n,files){
   if(local){syncLocalLight();light.ready(n);}
   s.dataset.layersReady='true';s.hidden=false;art.querySelector('.service-default-photo')?.classList.add('depth-replaced');
   partner?.querySelector('.service-default-photo')?.classList.add('depth-replaced');
+  if(n===1)mountFluorescent(s,art,partner);
  }).catch(()=>{
   clearTimeout(timeout);s.remove();
   if(local)art.setAttribute('data-light-fallback','');

@@ -26,13 +26,35 @@ async function run(browser,lang,phone=false){
   p.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)issue('http',r.status()+' '+r.url())});
   const check=async(label,fn)=>{try{await fn();c.checks.push(label)}catch(e){issue(label,e)}};
   const L=s=>p.locator(s).first(), click=s=>phone?L(s).tap():L(s).click();
+  const navLink=id=>(phone?'#site-nav':'header #chapter-dock')+' a[href="#'+id+'"]';
+  // The inactive dots have small glyphs but the entire link should be usable.
+  // Verify the displayed tooltip, not just the hidden accessible name.
+  async function labelVisible(id,keyboard=false){
+    await p.waitForFunction(({selector,keyboard})=>{
+      const link=document.querySelector(selector),label=link?.querySelector('.chapter-label');
+      if(!label||!label.textContent.trim()||(keyboard&&document.activeElement!==link))return false;
+      const b=label.getBoundingClientRect();
+      if(b.width<8||b.height<8||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight)return false;
+      for(let el=label;el;el=el.parentElement){
+        const style=getComputedStyle(el);
+        if(style.visibility!=='visible'||Number(style.opacity)<.85)return false;
+        const r=el.getBoundingClientRect();
+        if(style.overflowX!=='visible'&&(b.left<r.left-1||b.right>r.right+1))return false;
+        if(style.overflowY!=='visible'&&(b.top<r.top-1||b.bottom>r.bottom+1))return false;
+      }
+      return true;
+    },{selector:navLink(id),keyboard});
+    const link=L(navLink(id)),label=(await link.locator('.chapter-label').textContent()).trim();
+    assert.equal((await link.getAttribute('aria-label')||label).includes(label),true,'visible name in accessible label');
+    if(id!=='sla')assert(({ru:/[а-я]/i,he:/[א-ת]/,en:/[a-z]/i})[lang].test(label),'localized label for '+id);
+  }
   const section=async id=>{
     if(phone){await p.waitForFunction(id=>location.hash==='#'+id,id);await p.waitForTimeout(150);return}
     await p.waitForFunction(id=>document.querySelector('#'+id+'.chapter-current:not([inert])')&&!document.querySelector('.chapter-incoming')&&!document.documentElement.hasAttribute('data-chapter-motion'),id);
   };
   const visit=async id=>{
     if(phone)await click('.menu-toggle');
-    await click('#site-nav a[href="#'+id+'"]');await section(id);
+    await click(navLink(id));await section(id);
     if(phone)assert.equal(await L('.menu-toggle').getAttribute('aria-expanded'),'false');
   };
   async function inspect(id,name=id){
@@ -80,6 +102,22 @@ async function run(browser,lang,phone=false){
     await p.waitForFunction(l=>document.documentElement.lang===l&&document.querySelector('#service-tab-3[role=tab]'),lang);
     if(phone)await p.waitForTimeout(300);else await section('home');
     await inspect('home');
+    await check('single header navigation',async()=>{
+      assert.equal(await p.locator('#chapter-dock:visible').count(),phone?0:1);
+      assert.equal(await p.locator('header .menu-toggle:visible').count(),phone?1:0);
+      assert.equal(await p.locator('#site-nav:visible').count(),0);
+      assert.equal(await p.locator('.chapter-arrow:visible').count(),0);
+      if(phone)return;
+      const links=p.locator('header #chapter-dock a.chapter-link:visible');
+      assert.deepEqual(await links.evaluateAll(as=>as.map(a=>a.hash).sort()),['#contact','#home','#plans','#quote','#services','#sla']);
+      assert(await links.evaluateAll(as=>as.every(a=>a.tabIndex===0)),'each section is a tab stop');
+      await labelVisible('home');
+    });
+    if(!phone)await check('hover reveals localized section name',async()=>{
+      await L(navLink('services')).hover();await labelVisible('services');
+      const filename=tag+'-tooltip.png';await p.screenshot({path:path.join(out,filename)});c.screens.push(filename);
+      await p.mouse.move(16,360);
+    });
     await check('first navigation',()=>visit('services'));
     for(const n of [1,2,3]){
       await check('tab '+n,async()=>{
@@ -138,13 +176,16 @@ async function run(browser,lang,phone=false){
     await check('rapid links last selection wins',async()=>{
       for(const id of ['services','plans','sla']){
         if(phone)await click('.menu-toggle');
-        await click('#site-nav a[href="#'+id+'"]');
+        await click(navLink(id));
       }
       await section('sla');assert.equal(new URL(p.url()).hash,'#sla');
       if(!phone)assert(await L('#sla').evaluate(el=>el.contains(document.activeElement)));
     });
-    if(!phone)await check('keyboard focus enters request',async()=>{
-      await L('#chapter-dock a[href="#quote"]').press('Enter');
+    if(!phone)await check('Tab reveals request name and Enter focuses request',async()=>{
+      await p.mouse.move(16,360);
+      await L(navLink('sla')).focus();await p.keyboard.press('Tab');
+      await labelVisible('quote',true);
+      await p.keyboard.press('Enter');
       await p.waitForFunction(()=>document.querySelector('#quote:not([inert])')?.contains(document.activeElement));
       await section('quote');
       assert(await L('#quote').evaluate(el=>el.contains(document.activeElement)));

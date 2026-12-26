@@ -14,18 +14,31 @@
   const primaryId=id=>detailId(id)?'services':id;
   // Short navigation labels are UI chrome, not editable business content.
   const words={
-    he:{labels:['בית','שירותים','מסלולים','SLA','בקשה','קשר'],nav:'מסכי האתר',previous:'המסך הקודם',next:'המסך הבא'},
-    ru:{labels:['Главная','Услуги','Тарифы','SLA','Запрос','Контакты'],nav:'Разделы сайта',previous:'Предыдущий экран',next:'Следующий экран'},
-    en:{labels:['Home','Services','Plans','SLA','Request','Contact'],nav:'Site sections',previous:'Previous screen',next:'Next screen'}
+    he:{labels:['בית','שירותים','מסלולים','SLA','בקשה','קשר'],nav:'מסכי האתר'},
+    ru:{labels:['Главная','Услуги','Тарифы','SLA','Запрос','Контакты'],nav:'Разделы сайта'},
+    en:{labels:['Home','Services','Plans','SLA','Request','Contact'],nav:'Site sections'}
   };
-  const makeArrow=(glyph)=>{const b=document.createElement('button');b.type='button';b.className='chapter-arrow';const span=document.createElement('span');span.textContent=glyph;span.setAttribute('aria-hidden','true');b.append(span);return b;};
-  const prev=makeArrow('‹'),next=makeArrow('›'),list=document.createElement('div');list.className='chapter-list';
+  const list=document.createElement('div');list.className='chapter-list';
   const links=new Map(ids.map(id=>{
     const a=document.createElement('a');a.href='#'+id;a.className='chapter-link';
     const line=document.createElement('span');line.className='chapter-indicator';line.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.className='chapter-label';a.append(line,label);return [id,a];
   }));
-  dock.append(prev,list,next);
+  dock.append(list);
+  // The hit areas stay put across transitions. Arrow keys preview a label
+  // without navigating. Enter follows the ordinary link and preserves history.
+  list.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    const a=event.target.closest('a.chapter-link');if(!a)return;
+    const items=[...list.children],i=items.indexOf(a),step=root.dir==='rtl'?-1:1;
+    if(event.key==='Escape'){a.toggleAttribute('data-tip-dismissed',true);return;}
+    const next={ArrowRight:i+step,ArrowLeft:i-step,Home:0,End:items.length-1}[event.key];
+    if(!Number.isInteger(next))return;
+    event.preventDefault();items[(next+items.length)%items.length].focus({preventScroll:true});
+  });
+  for(const a of links.values()){
+    for(const event of ['pointerenter','focus'])a.addEventListener(event,()=>a.removeAttribute('data-tip-dismissed'));
+  }
   let active=null,revision=0,pending=null,motionFrame=0,queued=null;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:640px)');
@@ -64,21 +77,16 @@
   function syncDock(){
     if(documentMode.matches)return;
     syncPlans();
-    const t=words[root.lang]||words.he,sequence=order(),destination=pending?sceneFor(pending.target):active,primary=primaryId(destination),index=sequence.indexOf(primary);
-    dock.setAttribute('aria-label',t.nav);prev.setAttribute('aria-label',t.previous);next.setAttribute('aria-label',t.next);
-    prev.disabled=!detailId(destination)&&index<=0;next.disabled=index>=sequence.length-1;
+    const t=words[root.lang]||words.he,sequence=order(),destination=pending?sceneFor(pending.target):active,primary=primaryId(destination);
+    dock.setAttribute('aria-label',t.nav);
     for(const id of sequence){
-      const a=links.get(id);a.querySelector('.chapter-label').textContent=t.labels[ids.indexOf(id)];
+      const a=links.get(id),name=t.labels[ids.indexOf(id)];
+      a.querySelector('.chapter-label').textContent=name;a.setAttribute('aria-label',name);
       if(id===primary)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
       if(list.children[sequence.indexOf(id)]!==a)list.append(a);
     }
     // Fix order after appearance changes without moving focus on ordinary language changes.
     if([...list.children].some((a,i)=>a!==links.get(sequence[i])))for(const id of sequence)list.append(links.get(id));
-    document.querySelectorAll('#site-nav a').forEach(a=>{
-      const id=sceneFor(sectionByHash(a.hash));
-      if(id===primary)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-    });
-    header.style.setProperty('--scroll-progress',((index+1)/sequence.length*100)+'%');
     if(typeof translations!=='undefined'){const dict=translations[root.lang]||translations.he;document.title=detailId(active)?(panels.get(active).querySelector('h2')?.textContent+' | Israbyte IT'):dict.title;}
   }
   function hideInactive(){
@@ -308,12 +316,6 @@
     show(target,{focus,landing,direction});
   }
   const adjacent=dir=>panels.get(story.nextChapter(order(),active,detailId(active),dir));
-  const step=(delta,focus=true)=>{
-    const id=pending?sceneFor(pending.target):active;
-    const target=panels.get(story.nextChapter(order(),id,detailId(id),delta));
-    if(target)go(target,'#'+target.id,focus);
-  };
-  prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
   // The normal 1580ms scene timing is independent of wheel speed.
   // A fresh intent can interrupt it. Momentum never advances a second time.
   const wheelGate=story.createWheelGate();
@@ -416,16 +418,14 @@
   const measure=()=>{
     if(documentMode.matches)return;
     root.style.setProperty('--chapter-header',Math.ceil(header.getBoundingClientRect().height)+'px');
-    root.style.setProperty('--chapter-dock',Math.ceil(dock.getBoundingClientRect().height)+'px');
     const v=window.visualViewport;
     const keyboardInset=v&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
     root.style.setProperty('--chapter-keyboard-inset',keyboardInset+'px');
-    // In a short visual viewport, the dock would steal the last editable space.
-    // Restore it as soon as the virtual keyboard closes or focus leaves a field.
+    // A short visual viewport needs room above the keyboard while typing.
     const editing=keyboardInset>80&&!!isEditable(document.activeElement)&&v.height<510;
     root.toggleAttribute('data-chapter-keyboard',editing);
   };
-  if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);observer.observe(dock);}
+  if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);}
   window.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('scroll',measure,{passive:true});
@@ -447,8 +447,7 @@
       return;
     }
     const reading=event&&window.scrollY>0?order().map(id=>panels.get(id)).find(p=>p.getBoundingClientRect().bottom>header.offsetHeight+24):null;
-    // The contact scene includes the full legal footer, rather than revealing it
-    // below the fixed dock. Without JavaScript it retains its original placement.
+    // Include the full footer in the contact scene only in desktop mode.
     panels.get('contact').append(footer);footer.setAttribute('role','contentinfo');footer.hidden=false;
     for(const panel of panels.values())panel.classList.add('chapter-panel');
     root.dataset.chapterDeck='on';dock.hidden=false;measure();
