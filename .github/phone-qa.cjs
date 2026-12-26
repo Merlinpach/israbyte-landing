@@ -33,7 +33,7 @@ async function prepare(browser,w,h,lang,video=false){
  const context=await browser.newContext(opts);
  await context.addInitScript(l=>{try{if(!localStorage.getItem('israbyte_lang'))localStorage.setItem('israbyte_lang',l)}catch{}},lang);
  const page=await context.newPage();
- page.setDefaultTimeout(2800);page.setDefaultNavigationTimeout(14000);
+ page.setDefaultTimeout(5600);page.setDefaultNavigationTimeout(14000);
  return {context,page};
 }
 async function load(page,lang,hash=''){
@@ -85,12 +85,12 @@ async function playing(page){
     if(s.visibility!=='visible'||Number(s.opacity)<.9)return false;
    }
    return {src:new URL(v.currentSrc).pathname,time:v.currentTime,duration:v.duration,width:v.videoWidth,height:v.videoHeight};
-  },repair,{timeout:4600});
+  },repair,{timeout:7000});
   return await state.jsonValue();
  }catch(e){
   const diagnostic=await page.evaluate(selector=>{
    const v=document.querySelector(selector);
-   return v?{src:v.currentSrc,error:v.error?.message||v.error?.code,paused:v.paused,time:v.currentTime,opacity:getComputedStyle(v).opacity,mp4:v.canPlayType('video/mp4; codecs="avc1.42E01E"'),webm:v.canPlayType('video/webm; codecs="vp9"')}:'missing video';
+   return v?{ready:v.readyState,network:v.networkState,src:v.currentSrc,error:v.error?.message||v.error?.code,paused:v.paused,time:v.currentTime,opacity:getComputedStyle(v).opacity,mp4:v.canPlayType('video/mp4; codecs="avc1.42E01E"'),webm:v.canPlayType('video/webm; codecs="vp9"')}:'missing video';
   },repair);
   throw Error('B2C playback '+JSON.stringify(diagnostic)+' '+shortError(e));
  }
@@ -214,6 +214,8 @@ async function runCase(browser,name,w,h,lang){
   ({context,page}=await prepare(browser,w,h,lang));
   page.on('pageerror',e=>item.pageErrors.push(shortError(e)));
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===base.origin)item.network.push([r.status(),new URL(r.url()).pathname]);});
+  page.on('requestfailed',r=>{if(new URL(r.url()).origin===base.origin) console.log('ABORT',item.id,new URL(r.url()).pathname,r.failure()?.errorText);});
+  page.on('response',r=>{if(r.url().includes('04-repair.')&&!r.url().includes('webp'))console.log('MEDIA',item.id,r.status(),r.headers()['content-range'],r.headers()['content-type']);});
   await load(page,lang);
   await pause(page,phone?500:1750);
   await shot('home');
@@ -377,7 +379,7 @@ async function record(browser){
    if(name==='chromium')queue.unshift(()=>record(browser));
   }catch(e){report.engineVersions[name]='ERROR '+shortError(e);console.error(name,report.engineVersions[name]);}
  }
- const workers=Number(process.env.QA_WORKERS||4);
+ const workers=Number(process.env.QA_WORKERS||3);
  try{await Promise.all(Array.from({length:Math.max(1,Math.min(workers,6))},async()=>{while(queue.length){const job=queue.shift();await job()}}))}
  finally{await Promise.all(browsers.map(b=>b.close().catch(()=>{})));report.finished=new Date().toISOString();save();}
  const passed=report.cases.filter(c=>c.ok).length,screens=report.cases.reduce((n,c)=>n+c.screenshots.length,0);

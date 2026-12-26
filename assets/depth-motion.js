@@ -114,6 +114,10 @@ function mountRepair(container){
     source.type=type;source.src='/assets/depth/04-repair.'+extension;
     video.append(source);
    }
+   // Start resource selection only after both formats are attached. In
+   // WebKit a dynamic <source> can otherwise remain at HAVE_NOTHING.
+   video.preload='auto';
+   video.load();
   }
   requested=true;
   const token=++revision;
