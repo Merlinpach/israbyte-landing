@@ -12,7 +12,12 @@ test('Israel weekly hours, start included, end excluded; winter and summer offse
 test('SLA is independent, preserves times and carries a request for GOLD',()=>{
  const html=read('index.html'), sla=html.split('<section id="sla"')[1].split('</section>')[0];
  assert.match(html,/<section id="plans"[\s\S]*?<\/section>\s*<section id="sla"/);
- for(const k of ['sla1_t','sla2_t','m3_val','sla3_t','sla3_d','sla4_t'])assert.ok(sla.includes('data-i18n="'+k+'"'));
+ for(const k of ['sla1_t','sla2_t','sla3_t','sla3_d','sla4_t'])assert.ok(sla.includes('data-i18n="'+k+'"'));
+ assert.doesNotMatch(html,/data-i18n="m3_(label|val)"|אחת לחודשיים/);
+ assert.equal((html.match(/class="metric-item"/g)||[]).length,3);
+ const checks=read('assets/content.js').match(/"p1_li2":.*/g);
+ assert.equal(checks.length,3);
+ for(const row of checks)assert.doesNotMatch(row,/месяц|month|חודש/iu);
  assert.match(sla,/href="#quote" data-service="p1_title"/);
  assert.match(read('assets/studio.css'),/coverage.svg/);
  assert.doesNotMatch(read('assets/coverage.svg'),/https?:\/\/(?!www.w3.org)|<script/);

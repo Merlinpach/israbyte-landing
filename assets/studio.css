@@ -137,7 +137,7 @@ html #sla.service-level{
 #sla .sla-info{min-width:0;align-self:center;padding-block:10px}
 #sla .section-kicker{color:var(--brand-strong);margin-bottom:15px}
 #sla h2{font-size:clamp(32px,3.55vw,53px);line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
-#sla :is(.sla-response,.sla-timing){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.21fr);gap:20px}
+#sla .sla-response{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.21fr);gap:20px}
 #sla .sla-response{position:relative;margin-block:clamp(26px,4.3vh,44px);padding-bottom:24px}
 #sla .sla-response::before,#sla .sla-response::after{content:"";position:absolute;inset:auto 0 0;pointer-events:none}
 #sla .sla-response::before{height:10px;background:repeating-linear-gradient(90deg,#316c8b55 0 1px,transparent 1px 11px)}
@@ -147,7 +147,6 @@ html #sla .sla-item{border:0;margin:0;padding:0}
 #sla .sla-response strong{display:block;font-size:clamp(20px,2.24vw,33px);letter-spacing:-.036em;line-height:1.14;color:var(--brand-strong);margin-bottom:8px}
 #sla .sla-response span,#sla .sla-timing span{display:block;font-size:clamp(14px,1.17vw,17px);line-height:1.4;color:#344f63}
 #sla .sla-timing b{display:block;font-size:clamp(15px,1.38vw,20px);line-height:1.32;letter-spacing:-.025em;margin-top:5px;font-variant-numeric:tabular-nums}
-#sla .sla-timing small{display:inline-block;color:var(--brand-strong);font-weight:700;font-size:12px;letter-spacing:.08em}
 #sla .sla-info a{display:inline-flex;min-height:48px;align-items:center;margin-top:clamp(22px,4vh,46px);background:linear-gradient(135deg,var(--blue-primary),var(--brand-strong));color:white}
 #sla .coverage{
   margin:0;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--editorial-radius,24px);
@@ -160,12 +159,10 @@ html #sla .sla-item{border:0;margin:0;padding:0}
 #sla figcaption strong{display:block;font-size:clamp(22px,2vw,32px);margin-bottom:4px;color:#ecf9ff;line-height:1.15}
 #sla figcaption span{color:#b9dff4;line-height:1.35;font-size:15px}
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
-  html[data-motion=normal] #sla.coverage-arrival .sla-response::after{animation:measure-line 1.75s cubic-bezier(.2,.6,.22,1) .25s both}
-  html[data-motion=normal] #sla.coverage-arrival .coverage-art{animation:coverage-settle 2.8s cubic-bezier(.17,.6,.22,1) both}
+  html[data-motion=normal]:not([data-depth-off]) #sla.info-on .sla-response::after{animation:measure-line 1.75s cubic-bezier(.2,.6,.22,1) .25s both}
   html[data-motion=normal] #sla.chapter-incoming .sla-info{translate:0 calc(var(--assembly-early,0)*26px)}
   html[data-motion=normal] #sla.chapter-incoming .coverage{translate:0 calc(var(--assembly-late,0)*-42px)}
   @keyframes measure-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  @keyframes coverage-settle{from{opacity:.48;transform:scale(1.09)}to{opacity:1;transform:none}}
 }
 #quote .studio-field-icon{width:18px;height:18px;vertical-align:-4px;color:#96daff;margin-inline-end:8px}
 #quote:focus-within :is(.quote-brand-backdrop,.quote-brand-backdrop span,.depth-scene-light,.depth-scene-light img),
@@ -226,7 +223,7 @@ footer .footer-links a:focus-visible{outline:2px solid #7acdfd;outline-offset:2p
   html[data-phone-layout] :is(#plans,#contact,#sla) > .container {width:100%;max-width:620px;padding-inline:clamp(16px,5vw,28px)}
   html[data-phone-layout] :is(#plans,#contact,#sla){padding-block:30px}
   #sla .sla-layout {grid-template-columns:1fr;gap:22px}
-  #sla .sla-response,#sla .sla-timing{gap:14px}
+  #sla .sla-response{gap:14px}
   #sla .sla-response{margin-block:22px;padding-bottom:18px}
   #sla .sla-info{padding:0}
   #sla .sla-info a {width:100%;justify-content:center;margin-top:20px}

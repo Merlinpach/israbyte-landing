@@ -60,13 +60,4 @@
     const label=icon.parentElement;
     new MutationObserver(()=>{if(!label.contains(icon))label.prepend(icon)}).observe(label,{childList:true});
   }
-  const sla=document.getElementById('sla');
-  if(sla && 'IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries) if(entry.isIntersecting){
-        sla.classList.add('coverage-arrival');observer.disconnect();
-      }
-    },{threshold:0.12});
-    observer.observe(sla);
-  }
 })();
