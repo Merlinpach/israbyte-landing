@@ -1,0 +1,64 @@
+name: iPhone Simulator Safari screenshots
+on:
+  push:
+    branches: [mobile-audit-1226]
+    paths: ['.github/workflows/iphone-safari.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  iphone-safari:
+    runs-on: macos-15
+    timeout-minutes: 7
+    steps:
+      - name: Capture the Vercel preview in Mobile Safari
+        shell: bash
+        env:
+          PREVIEW: https://israbyte-landing-git-mobile-layout-israbyte-projects-09633688.vercel.app/
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/iphone-safari"
+          mkdir -p "$out"
+          xcodebuild -version | tee "$out/device.txt"
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
+          udid=$(python3 - "$RUNNER_TEMP/simulators.json" "$out/device.txt" <<'PY'
+          import json,sys
+          devices=json.load(open(sys.argv[1]))["devices"]
+          choices=[]
+          for runtime,group in devices.items():
+              if ".iOS-" not in runtime: continue
+              version=tuple(map(int,runtime.split(".iOS-")[-1].split("-")))
+              for device in group:
+                  name=device["name"]
+                  if not name.startswith("iPhone ") or device["state"]!="Shutdown": continue
+                  choices.append((name=="iPhone 16e",version[0]==18,version,name,device["udid"]))
+          if not choices: raise SystemExit("No available iPhone Simulator in Xcode")
+          _,_,version,name,udid=max(choices)
+          with open(sys.argv[2],"a") as out:
+              print("Simulator:",name,"iOS",".".join(map(str,version)),"Safari",file=out)
+          print(udid)
+          PY
+          )
+          cat "$out/device.txt"
+          trap 'xcrun simctl shutdown "$udid" || true' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          capture() {
+            echo "$1 $PREVIEW$2" | tee -a "$out/device.txt"
+            xcrun simctl openurl "$udid" "$PREVIEW$2"
+            sleep "$3"
+            xcrun simctl io "$udid" screenshot "$out/$1.png"
+            test -s "$out/$1.png"
+          }
+          capture 01-home "" 10
+          capture 02-services "#services" 8
+          capture 03-hardware "#service-tab-2" 6
+          capture 04-b2c "#service-tab-3" 5
+          if cmp -s "$out/01-home.png" "$out/02-services.png"; then
+            echo "::error::Home and Services screenshots are identical"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-safari
+          path: ${{ runner.temp }}/iphone-safari/
+          retention-days: 3
