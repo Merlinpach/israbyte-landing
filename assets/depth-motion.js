@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
 const root=document.documentElement;
+// The standalone pages use their original static desktop photographs.
+if(document.body.dataset.servicePage&&!root.hasAttribute('data-phone-layout'))return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const image=(file,cls='')=>{const i=document.createElement('img');
  i.alt='';i.decoding='async';i.className=cls;i.src='/assets/depth/'+file+'.webp';return i};
@@ -78,8 +80,17 @@ function syncLocalLight(){
  // its first paint, not when chapter-current is committed at the end.
  const visible=servicesSection&&!servicesSection.hidden&&(root.dataset.chapterDeck!=='on'||servicesSection.matches('.chapter-current,.chapter-incoming'));
  const n=visible?[1,2].find(n=>!document.getElementById('service-panel-'+n)?.hidden):null;
+ if(n&&root.hasAttribute('data-phone-layout')&&viewObserver){
+  const rect=document.querySelector('#service-panel-'+n+' .service-art').getBoundingClientRect();
+  if(rect.bottom<=60||rect.top>=innerHeight||!rect.height){light.select(null);return;}
+ }
  light.select(n??null);
 }
+// On phones, wait until the actual art enters the viewport, not its heading.
+const viewObserver='IntersectionObserver' in window?new IntersectionObserver(()=>{
+ if(root.hasAttribute('data-phone-layout'))syncLocalLight();
+},{rootMargin:'-60px 0px 0px 0px'}):null;
+servicesSection?.querySelectorAll('.service-art').forEach(art=>viewObserver?.observe(art));
 if(servicesSection)new MutationObserver(syncLocalLight).observe(servicesSection,{attributes:true,attributeFilter:['class','hidden']});
 function graphics(n,files){
  for(const [index,art] of [...document.querySelectorAll('#service-panel-'+n+' .service-art, [data-depth-art="'+n+'"]')].entries()){

@@ -128,6 +128,9 @@ const editorPreview = window.self !== window.top && new URLSearchParams(window.l
     function switchLanguage(lang,animate=true){
       if(!translations[lang])lang='he';
       const root=document.documentElement;
+      if(document.documentElement.hasAttribute('data-phone-layout')){
+        stopLanguageMotion();const restore=preserveLanguageViewport();cancelAnchor();setLanguage(lang);restore();return;
+      }
       if(!animate||languageMotionDisabled()){
         cancelHeaderShine();stopLanguageMotion();setLanguage(lang);return;
       }
@@ -266,6 +269,11 @@ document.addEventListener('click',e=>{
   if(url.origin!==location.origin||url.pathname!==location.pathname||url.search!==location.search||!url.hash)return;
   let target;try{target=document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch(_){return;}if(!target)return;
   e.preventDefault();cancelAnchor();
+  if(document.documentElement.hasAttribute('data-phone-layout')){
+    if(location.hash!==url.hash)history.pushState({serviceIndex:history.state?.serviceIndex},'',url.hash);
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    finishAnchor(target,e.detail===0,false);return;
+  }
   if(location.hash!==url.hash)history.pushState(null,'',url.hash);
   const keyboard=e.detail===0,alreadyFocused=a.hasAttribute('data-open-brand');
   const start=window.scrollY,dest=anchorDestination(target),delta=dest-start;

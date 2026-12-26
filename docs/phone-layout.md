@@ -1,0 +1,8 @@
+# Phone layout preview
+
+Branch `mobile-layout` starts at main `12568e9`. This is an isolated review. No production promotion, editor changes, DNS changes or dependencies.
+
+- `assets/phone-nav.js` sets `data-phone-layout`, moves the existing language controls into the single navigation and remembers the active service in the current history entry. The original brand disclosure and the dock stay out of the phone focus order. The header logo is a home link. Canonical detail pages and old detail fragments remain reachable.
+- `assets/phone-nav.css` controls the sticky bar, target sizes and document scroll offset. `assets/site.js` commits phone anchor and language changes synchronously. `assets/chapter-deck.js` suspends chapter state and input handling during document scrolling, including breakpoint changes.
+- `assets/phone-content.js` and `assets/phone-content.css` present the original texts and artwork. `assets/brand-experience.js` moves the real Details link before the active scene. The hardware image, monitor matte and case LED share one 1100 × 619 frame. `assets/depth-motion.js` waits for the service art to reach the viewport. The repair image remains a still until suitable fixed-camera footage is available.
+- Verify 320×568, 390×844 and 1280×720 in RU, EN, HE. Confirm the first WhatsApp and description, tabs then Details, hidden controls, fast section changes, first tap, Back from canonical service pages, language changes and rotation. Check both the server lamps and the case indicator with normal and reduced motion. Confirm Safari on iPhone and Chrome on Android separately from automated viewport tests.
