@@ -82,3 +82,32 @@ test('request presets do not use storage, network sends, or unsafe HTML renderin
   assert.doesNotMatch(js,/localStorage|sessionStorage|fetch\(|XMLHttpRequest|innerHTML\s?=/);
   assert.match(js,/new Option\(/);
 });
+
+test('all five direct WhatsApp links follow language and plan without losing Hebrew drafts',()=>{
+  const vm=require('node:vm');
+  const site=read('assets/site.js');
+  const context=vm.createContext({URL});
+  const {translations,updateWhatsApp}=vm.runInContext(read('assets/content.js')+'\n'+
+    site.slice(site.indexOf('const initialWhatsApp'),site.indexOf('function setLanguage('))+
+    '\n({translations,updateWhatsApp})',context);
+  const links=[...read('index.html').matchAll(/data-contact="whatsapp" href="([^"]+)"/g)];
+  assert.equal(links.length,5);
+  links.forEach(([,href],i)=>{
+    const plan=i>0&&i<4?'p'+i+'_title':null;
+    const link={href,closest:()=>plan?{querySelector:()=>({dataset:{i18n:plan}})}:null};
+    for(const lang of ['ru','en','he','en','ru','he']){
+      const dict=translations[lang];
+      updateWhatsApp(link,dict.ft_mobile,lang,dict);
+      const url=new URL(link.href);
+      assert.equal(url.origin,'https://wa.me');
+      assert.equal(url.pathname,'/'+dict.ft_mobile.replace(/\D/g,''));
+      if(lang==='he') assert.equal(link.href,new URL(href).href);
+      else {
+        const text=url.searchParams.get('text');
+        assert.ok(text.startsWith(dict.quote_greeting));
+        assert.ok(!/[\u0590-\u05ff]/.test(text));
+        if(plan)assert.ok(text.includes(dict[plan]));
+      }
+    }
+  });
+});

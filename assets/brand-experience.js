@@ -7,7 +7,7 @@
   // Native disclosure semantics with a reversible visual transition. The menu stays
   // mounted during closing, so opening and closing use the same geometry.
   const states=new WeakMap();
-  const phoneLayout=matchMedia('(max-width:640px)');
+  const phoneLayout=matchMedia('(max-width:760px)');
   const animated=item=>!(item===portal&&phoneLayout.matches)&&!motionPreference.matches&&document.documentElement.dataset.motion!=='off';
   const duration=item=>document.documentElement.dataset.motion==='subtle'?(item===portal?200:150):(item===portal?440:240);
   function setExpanded(item,open,instant=false){
@@ -57,7 +57,7 @@
   document.querySelectorAll('[data-open-brand]').forEach(a=>a.addEventListener('click',()=>{
     if(portal){closeOthers(portal);setExpanded(portal,true);portal.querySelector('summary').focus({preventScroll:true});}
   }));
-  function syncPortalMotion(){for(const item of disclosures){const state=states.get(item);if(state)setExpanded(item,state.desired,true);}}
+  function syncPortalMotion(){for(const item of disclosures){const state=states.get(item);if(state)setExpanded(item,phoneLayout.matches?false:state.desired,true);}}
   document.addEventListener('israbyte:appearance',syncPortalMotion);
   motionPreference.addEventListener?.('change',syncPortalMotion);
   phoneLayout.addEventListener?.('change',syncPortalMotion);
@@ -130,18 +130,25 @@
   });
   document.addEventListener('israbyte:select-service-tab',e=>select(e.detail.index,false));
   select(0);tablist.hidden=false;
-  const b2b=panels[0],b2bActions=b2b.querySelector('.service-actions'),details=b2bActions?.querySelector('.service-details');
-  const compact=matchMedia('(max-width:640px)');
-  if(b2bActions&&details){
-    const list=b2b.querySelector('.check-list'),art=b2b.querySelector('.service-art');
-    list?.before(b2bActions);
-    const placeDetails=()=>{
+  // Keep the original B2B desktop order, including its action row above the list.
+  const b2bActions=panels[0].querySelector('.service-actions');
+  if(b2bActions)panels[0].querySelector('.check-list')?.before(b2bActions);
+  // One real link per panel, retaining its target, focus and translation binding.
+  const placements=panels.map(panel=>{
+    const actions=panel.querySelector('.service-actions'),art=panel.querySelector('.service-art');
+    const details=actions?.querySelector('.service-details');
+    return {actions,art,details,originalNext:details?.nextSibling};
+  });
+  function placeDetails(){
+    for(const {actions,art,details,originalNext} of placements){
+      if(!details||!art||details.classList.contains('service-quick-action')===phoneLayout.matches)continue;
       const focused=document.activeElement===details;
-      if(compact.matches){details.classList.add('service-quick-action');art.before(details);}
-      else{details.classList.remove('service-quick-action');b2bActions.prepend(details);}
+      details.classList.toggle('service-quick-action',phoneLayout.matches);
+      if(phoneLayout.matches)art.before(details);
+      else if(actions===b2bActions)b2bActions.prepend(details);
+      else actions.insertBefore(details,originalNext);
       if(focused)details.focus({preventScroll:true});
-    };
-    placeDetails();compact.addEventListener?.('change',placeDetails);
+    }
   }
+  placeDetails();phoneLayout.addEventListener?.('change',placeDetails);
 })();
-

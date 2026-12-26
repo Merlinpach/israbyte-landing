@@ -2,6 +2,7 @@
 'use strict';
 (() => {
   const root=document.documentElement, main=document.querySelector('main'), dock=document.getElementById('chapter-dock');
+  const documentMode=matchMedia('(max-width:760px)');
   const story=window.IsrabyteStory;if(!story)return;
   const footer=document.querySelector('footer'), header=document.querySelector('header');
   const ids=['home','services','plans','quote','contact'];
@@ -46,7 +47,7 @@
   if(planCards.length===3)planGrid.before(planTabs);
   function syncPlans(){
     if(planCards.length!==3)return;
-    const compact=phone.matches,t=planWords[root.lang]||planWords.he;
+    const compact=phone.matches&&!documentMode.matches,t=planWords[root.lang]||planWords.he;
     planTabs.hidden=!compact;planTabs.setAttribute('aria-label',(words[root.lang]||words.he).labels[2]);
     planCards.forEach((card,i)=>{
       const selected=i===chosenPlan;const b=planButtons[i];b.textContent=t[i];b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;
@@ -61,6 +62,7 @@
   const sectionByHash=hash=>{try{return document.getElementById(decodeURIComponent(hash.slice(1)));}catch(_){return null;}};
   const getTarget=()=>sectionByHash(location.hash)||panels.get('home');
   function syncDock(){
+    if(documentMode.matches)return;
     syncPlans();
     const t=words[root.lang]||words.he,sequence=order(),primary=primaryId(active),index=sequence.indexOf(primary);
     dock.setAttribute('aria-label',t.nav);prev.setAttribute('aria-label',t.previous);next.setAttribute('aria-label',t.next);
@@ -204,6 +206,7 @@
     go(target,'#'+target.id,focus,true,dir<0?"end":"start",dir,"scroll");return true;
   }
   function wheelChapter(event){
+    if(documentMode.matches)return;
     // A wheel event is valid even on hybrid devices whose primary pointer is
     // coarse. Keep pinch zoom, horizontal trackpad and modifier gestures native.
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
@@ -222,10 +225,12 @@
   // reading to the bottom/top; horizontal swipes and multi-touch stay native.
   let touch=null;
   window.addEventListener('touchstart',e=>{
+    if(documentMode.matches)return;
     if(e.touches.length!==1||blocked(e.target)||nestedScroll(e.target)||!panels.get(active)?.contains(e.target)){touch=null;return;}
     const t=e.touches[0];touch={x:t.clientX,y:t.clientY,down:!!scrollTarget(1),up:!!scrollTarget(-1),scroll:panels.get(active).scrollTop,id:active,owned:0,native:false};
   },{passive:true});
   window.addEventListener('touchmove',e=>{
+    if(documentMode.matches)return;
     const g=touch;if(!g||g.native)return;
     if(e.touches.length!==1||g.id!==active){touch=null;return;}
     const t=e.touches[0],dy=g.y-t.clientY,dx=t.clientX-g.x;
@@ -236,6 +241,7 @@
     g.owned=dir;if(e.cancelable)e.preventDefault();
   },{passive:false});
   window.addEventListener('touchend',e=>{
+    if(documentMode.matches)return;
     const g=touch;touch=null;
     if(!g||g.native||g.id!==active||e.touches.length||!e.changedTouches.length)return;
     const t=e.changedTouches[0],dy=g.y-t.clientY,dx=t.clientX-g.x,dir=story.verticalIntent(dx,dy,68);
@@ -244,6 +250,7 @@
   },{passive:false});
   window.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
   document.addEventListener('keydown',e=>{
+    if(documentMode.matches)return;
     if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||blocked(e.target)||nestedScroll(e.target))return;
     const page=e.key==='PageDown'||e.key==='PageUp';
     const dir=e.key==='PageDown'||e.key==='ArrowDown'?1:e.key==='PageUp'||e.key==='ArrowUp'?-1:0;
@@ -256,6 +263,7 @@
   // Resolve the three canonical service routes into true drill-down chapters.
   // Their real URL remains in href for no-JS, new tabs, direct visits and SEO.
   document.addEventListener('click',event=>{
+    if(documentMode.matches)return;
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const a=event.target.closest?.('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
     const u=new URL(a.href,location.href);
@@ -270,13 +278,14 @@
     if(!sceneFor(target))return;
     event.preventDefault();go(target,u.hash||'#home');
   });
-  const restore=()=>{const target=getTarget();go(sceneFor(target)?target:panels.get('home'),location.hash||'#home',true,false);};
+  const restore=()=>{if(documentMode.matches)return;const target=getTarget();go(sceneFor(target)?target:panels.get('home'),location.hash||'#home',true,false);};
   window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);
   document.addEventListener('israbyte:appearance',()=>{if(pending&&root.dataset.motion==='off')complete();syncDock();});
   reduced.addEventListener?.('change',()=>{if(pending&&reduced.matches)complete();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)complete();});
   new MutationObserver(()=>{syncDock();if(!pending&&!root.dataset.languageMotion&&queued){const intent=queued;queued=null;go(intent.target,intent.hash,intent.focus,intent.push,intent.landing,intent.direction,intent.kind);}}).observe(root,{attributes:true,attributeFilter:['lang','dir','data-language-motion']});
   const measure=()=>{
+    if(documentMode.matches)return;
     root.style.setProperty('--chapter-header',Math.ceil(header.getBoundingClientRect().height)+'px');
     root.style.setProperty('--chapter-dock',Math.ceil(dock.getBoundingClientRect().height)+'px');
     const v=window.visualViewport;
@@ -292,19 +301,37 @@
   window.visualViewport?.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('scroll',measure,{passive:true});
   document.addEventListener('focusin',measure);document.addEventListener('focusout',()=>requestAnimationFrame(measure));
-  if('scrollRestoration' in history)history.scrollRestoration='manual';
-  // The contact scene includes the full legal footer, rather than revealing it
-  // below the fixed dock. Without JavaScript it retains its original placement.
-  panels.get('contact').append(footer);footer.setAttribute('role','contentinfo');footer.hidden=false;
-  for(const panel of panels.values())panel.classList.add('chapter-panel');
-  root.dataset.chapterDeck='on';dock.hidden=false;measure();
-  const target=getTarget(),initial=sceneFor(target)?target:panels.get('home');
-  show(initial,{motion:false});
-  // A direct deep link (including canonical-page return) assembles in place
-  // without an empty frame or temporarily displaying an unrelated chapter.
-  const fromDetail=(()=>{try{return new URL(document.referrer).origin===location.origin&&/\/services\/(business|equipment|home)\/?$/.test(new URL(document.referrer).pathname);}catch(_){return false;}})();
-  if((location.hash||fromDetail)&&canAnimate()){
-    const panel=panels.get(active);panel.classList.add('chapter-incoming','chapter-entry');
-    pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
+  function switchStage(event){
+    if('scrollRestoration' in history)history.scrollRestoration=documentMode.matches?'auto':'manual';
+    if(documentMode.matches){
+      if(root.dataset.chapterDeck!=='on')return;
+      const current=panels.get(primaryId(active));
+      queued=touch=null;clearMotion();active=null;
+      delete root.dataset.chapterDeck;delete root.dataset.chapterKeyboard;
+      dock.hidden=true;main.after(footer);syncPlans();
+      for(const [id,panel] of panels){
+        panel.classList.remove('chapter-panel','chapter-current','chapter-incoming','chapter-entry');
+        panel.hidden=detailId(id);panel.inert=false;panel.removeAttribute('aria-hidden');
+      }
+      if(current)current.scrollIntoView({block:'start',behavior:'instant'});
+      document.dispatchEvent(new Event('depth:scene'));
+      return;
+    }
+    const reading=event&&window.scrollY>0?order().map(id=>panels.get(id)).find(p=>p.getBoundingClientRect().bottom>header.offsetHeight+24):null;
+    // The contact scene includes the full legal footer, rather than revealing it
+    // below the fixed dock. Without JavaScript it retains its original placement.
+    panels.get('contact').append(footer);footer.setAttribute('role','contentinfo');footer.hidden=false;
+    for(const panel of panels.values())panel.classList.add('chapter-panel');
+    root.dataset.chapterDeck='on';dock.hidden=false;measure();
+    const target=reading||getTarget(),initial=sceneFor(target)?target:panels.get('home');
+    show(initial,{motion:false});
+    // A direct deep link (including canonical-page return) assembles in place
+    // without an empty frame or temporarily displaying an unrelated chapter.
+    const fromDetail=(()=>{try{return new URL(document.referrer).origin===location.origin&&/\/services\/(business|equipment|home)\/?$/.test(new URL(document.referrer).pathname);}catch(_){return false;}})();
+    if((location.hash||fromDetail)&&canAnimate()){
+      const panel=panels.get(active);panel.classList.add('chapter-incoming','chapter-entry');
+      pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
+    }
   }
+  switchStage();documentMode.addEventListener('change',switchStage);
 })();

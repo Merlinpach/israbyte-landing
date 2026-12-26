@@ -7,7 +7,7 @@
   const routes=[
     {id:'business',key:'s1',faq:'b',photo:'premium-server.webp'},
     {id:'equipment',key:'s2',faq:'e',photo:'service-equipment.webp'},
-    {id:'home',key:'s3',faq:'h',photo:'service-home.webp'}
+    {id:'home',key:'s3',faq:'h',photo:'depth/04-repair.webp'}
   ];
   const node=(tag,cls='',children=[])=>{const el=document.createElement(tag);if(cls)el.className=cls;el.append(...children);return el;};
   const tr=(tag,key,cls='')=>{const el=node(tag,cls);el.dataset.i18n=key;el.textContent=translations.he[key]||'';return el;};
