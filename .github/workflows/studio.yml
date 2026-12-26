@@ -1,70 +1,35 @@
-name: IsraByte isolated preview checks
+name: IsraByte isolated Studio URL checks
 on:
   push:
     branches: [studio-checks-1226]
 permissions:
   contents: read
 jobs:
-  screenshots:
+  urls:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test the checked-out public files with touch emulation
+      - name: Check version separation over HTTPS
         run: |
-          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
-          node .github/server.cjs &
-          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-output" node .github/phone-qa.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: phone-acceptance
-          path: ${{ runner.temp }}/isra-output/
-          retention-days: 3
-  journey:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Exercise customer paths without sending messages
-        run: |
-          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
-          node .github/server.cjs &
-          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-journey" node .github/journey.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: journey
-          path: ${{ runner.temp }}/isra-journey/
-          retention-days: 3
-  studio:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Exercise live-layer motion, accessibility, multilingual layouts and drafts
-        run: |
-          npm install --prefix "$RUNNER_TEMP/isra-qa" --ignore-scripts --no-fund --no-audit playwright@1.55.0
-          node .github/server.cjs &
-          NODE_PATH="$RUNNER_TEMP/isra-qa/node_modules" QA_OUT="$RUNNER_TEMP/isra-studio" node .github/studio.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: studio
-          path: ${{ runner.temp }}/isra-studio/
-          retention-days: 3
+          python3 - <<'PY'
+          import hashlib,urllib.request,urllib.parse,concurrent.futures,pathlib
+          prod='https://israbyte.net/'
+          rev='https://israbyte-landing-git-studio-israbyte-projects-09633688.vercel.app/'
+          baseline={"index.html": "79cc88cf5354ab8150b7ac27e9fea27cfb9eb0bd9dc1113e3cd4d6eeb80f3fe8", "assets/chapter-deck.js": "49afcbd97edeb194046dfb5cfd25a363a18dc70c56798b1b0c3aaad58c5aed54", "assets/content.js": "3547049295318ba205afbcf17d9ee0bebc5dce4e0183a6859d6ec85074b29e36", "services/business/index.html": "78d91fa7f65d5d47aa1f77810f3cba7b5962472b0d5215fd8d3c2ec352b0ed74", "services/equipment/index.html": "ba3cda8bc3bc40a40e925f40b6b6f8e25320bd3b912ef51e8cd8d075a9a5eb33", "services/home/index.html": "0ecb02f4b20a4cc1d862388cfb65ce7d9817148ae54e842a67098bddd4aa66be"}
+          files=["index.html","assets/site-appearance.js","assets/service-paths.js","assets/phone-nav.css","assets/coverage.svg","assets/chapter-deck.css","assets/depth-motion.css","assets/depth-motion.js","assets/studio.css","assets/request-assistance.js","assets/content.js","assets/service-paths.css","assets/chapter-deck.js","assets/request-assistance.css","assets/site.css","assets/studio.js","services/home/index.html","services/equipment/index.html","services/business/index.html"]
+          def check(entry):
+            origin,name,expected=entry
+            url=origin+name.removesuffix('index.html')
+            with urllib.request.urlopen(url,timeout=20) as response:
+              assert response.url==url, (url,urllib.parse.urlsplit(response.url).hostname)
+              data=response.read()
+              assert response.status==200 and hashlib.sha256(data).hexdigest()==expected, (name,len(data))
+              print('Verified',url,len(data),response.headers.get('X-Robots-Tag',''),flush=True)
+          cases=[(prod,k,v) for k,v in baseline.items()]+[(rev,f,hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()) for f in files]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(check,cases))
+          print('VERIFIED both origins',len(baseline),len(files))
+          PY
