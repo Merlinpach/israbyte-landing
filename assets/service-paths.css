@@ -1,0 +1,116 @@
+/* Quiet secondary choices under the main action. Use logical spacing so the
+   order of the links and the direction of their chevrons follow the copy. */
+.service-paths {
+  display:flex;flex-wrap:wrap;gap:7px;align-items:stretch;
+  margin-block-start:20px;padding-block-start:15px;
+  border-block-start:1px solid #a7cde82e;
+}
+.service-paths strong {
+  width:100%;font-size:14px;font-weight:600;line-height:1.4;margin-block-end:3px;color:#eaf7ff;
+}
+.service-paths a {
+  display:inline-flex;align-items:center;justify-content:space-between;gap:11px;
+  min-height:44px;min-width:44px;max-width:100%;padding:7px 13px;
+  border:1px solid #99cdee47;border-radius:12px;background:#14304287;
+  color:#d7efff;font-size:14px;line-height:1.3;text-decoration:none;
+  transition:background-color .14s,border-color .14s,color .14s;
+}
+.service-paths a::after {
+  content:'';width:6px;height:6px;flex:none;border-block-start:1.5px solid;
+  border-inline-end:1.5px solid;color:var(--brand-glow,#7fdcff);transform:rotate(45deg);
+}
+[dir=rtl] .service-paths a::after {transform:rotate(-45deg)}
+.service-paths a:is(:focus-visible,:hover,:active) {
+  border-color:var(--brand-glow);background:color-mix(in srgb,var(--blue-primary) 32%,#122230);color:white;
+}
+.service-paths a:focus-visible {outline:2px solid var(--brand-glow);outline-offset:2px}
+.service-paths a:active {transition:none;box-shadow:inset 0 0 0 1px var(--brand-glow)}
+html[data-corners=sharp] .service-paths a {border-radius:5px}
+html[data-corners=soft] .service-paths a {border-radius:22px}
+:is(.detail-copy,.detail-hero-grid) .cta-group .btn {text-align:center;white-space:normal;transition-duration:.14s}
+:is(.detail-copy,.detail-hero-grid) .btn-wa {
+  background:linear-gradient(140deg,var(--blue-primary),var(--brand-strong));
+  box-shadow:inset 0 1px 0 #ffffff40,0 8px 22px #00101a44;
+}
+:is(.detail-copy,.detail-hero-grid) .btn-wa:hover {filter:brightness(1.09)}
+:is(.detail-copy,.detail-hero-grid) .btn:focus-visible {outline:2px solid var(--brand-glow);outline-offset:3px}
+
+/* A distinct hierarchy for frequently accessed details, with a continuous
+   surface beneath the image instead of a second stack of cards. */
+.detail-copy h2,.detail-hero h1 {text-wrap:balance}
+.detail-steps {counter-reset:detail-step}
+.detail-step {counter-increment:detail-step}
+.detail-step h4::before {
+  content:counter(detail-step,decimal-leading-zero);
+  font-variant-numeric:tabular-nums;font-size:.85em;color:var(--brand-glow);margin-inline-end:10px;
+}
+.detail-faq-grid details {padding:0}
+.detail-faq-grid summary {padding:12px 16px;min-height:46px}
+.detail-faq-grid details p {margin:0;padding:0 16px 14px}
+.detail-faq-grid summary:focus-visible {outline:2px solid var(--brand-glow);outline-offset:-3px;border-radius:inherit}
+body[data-service-page] .detail-hero {
+  min-height:0;padding-block:clamp(30px,4.6vw,78px);
+  background:radial-gradient(ellipse at 76% 8%,color-mix(in srgb,var(--blue-primary) 17%,transparent),transparent 66%),linear-gradient(145deg,var(--bg-metallic),var(--bg-dark));
+}
+body[data-service-page] .detail-hero:not([data-photo])::before,
+body[data-service-page] .detail-hero:not([data-photo])::after {display:none}
+body[data-service-page] .detail-hero-grid {gap:clamp(24px,4vw,58px)}
+body[data-service-page] .detail-hero h1 {margin:14px 0;font-size:clamp(31px,3.8vw,48px);line-height:1.12}
+body[data-service-page] .detail-hero p {margin-bottom:21px;line-height:1.55;font-size:clamp(16px,1.32vw,18px)}
+body[data-service-page] .detail-route-media {
+  gap:0;border:1px solid #a3d7ff36;border-radius:24px;overflow:hidden;box-shadow:0 20px 48px #01081147;
+}
+body[data-service-page] .detail-route-art {border-radius:0;border:0;height:auto;min-height:0;aspect-ratio:16/9}
+body[data-service-page] .detail-summary {
+  border-radius:0;border:0;border-block-start:1px solid #92cbf431;box-shadow:none;padding:20px 24px;
+}
+body[data-service-page] .detail-summary h2 {font-size:17px;margin-bottom:13px}
+body[data-service-page] .detail-list {gap:10px}
+body[data-service-page] .detail-list li {
+  padding:0;padding-inline-start:22px;border:0;background:none;font-size:14px;line-height:1.45;
+}
+body[data-service-page] .detail-list li::before {inset-inline-start:0}
+body[data-service-page] main > :is(.detail-process,.detail-faq,.detail-related) {padding-block:clamp(34px,5vw,75px)}
+body[data-service-page] .detail-process .section-head,body[data-service-page] .detail-related .section-head {margin-bottom:22px}
+body[data-service-page] .detail-process .step-num {background:transparent;width:auto;height:auto;margin-bottom:8px;color:var(--brand-strong)}
+body[data-service-page] .detail-process .step-card {border-color:#162e441c}
+
+/* Compact desktop: keep all shortcut hit targets inside the first frame. */
+@media (min-width:821px) and (max-height:820px) {
+  html[data-chapter-deck=on] main > .detail-chapter {padding-block:17px}
+  .detail-chapter-inner {gap:15px}
+  .detail-copy h2 {font-size:clamp(26px,2.65vw,38px);margin:8px 0}
+  .detail-copy > p {font-size:15px;line-height:1.45;margin-bottom:14px}
+  .detail-copy .btn {padding:10px 16px}
+  .detail-copy .service-paths {margin-block-start:13px;padding-block-start:11px;gap:5px}
+  .detail-copy .service-paths a {padding:6px 10px;gap:8px;font-size:13px}
+  .detail-copy .service-paths strong {margin-block-end:1px}
+  .detail-included {padding:12px 16px}
+  .detail-step {padding:10px 14px}
+}
+@media(max-width:960px) {
+  body[data-service-page] .detail-hero-grid {max-width:692px}
+}
+@media(max-width:760px) {
+  body[data-service-page] main > section > .container {padding-inline:clamp(16px,5vw,28px)}
+  body[data-service-page] .detail-hero {padding-block:8px 30px}
+  body[data-service-page] .detail-hero h1 {font-size:clamp(26px,7.3vw,35px);margin:7px 0 11px}
+  body[data-service-page] .detail-hero .breadcrumbs > :last-child,
+  body[data-service-page] .detail-hero .breadcrumbs > :nth-last-child(2) {display:none}
+  body[data-service-page] .detail-hero p {font-size:15px;line-height:1.45;margin-bottom:15px}
+  body[data-service-page] .detail-hero-grid {gap:18px}
+  body[data-service-page] .detail-hero .cta-group {grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:9px}
+  body[data-service-page] .detail-hero .cta-group .btn {line-height:1.26;padding:9px 6px}
+  body[data-service-page] .detail-summary {padding:16px}
+  body[data-service-page] .detail-related a.related-card {flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  body[data-service-page] main > .detail-faq .section-head {margin:0}
+  .service-paths {margin-block-start:15px;padding-block-start:12px}
+}
+@media(max-width:520px) {
+  .service-paths {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .service-paths strong,.service-paths a:last-child:nth-child(even) {grid-column:1/-1}
+  .service-paths a {font-size:14px;gap:7px;padding:7px 11px;text-wrap:balance}
+}
+@media(prefers-reduced-motion:reduce) {
+  .service-paths a {transition:none}
+}

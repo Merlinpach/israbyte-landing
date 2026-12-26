@@ -1,0 +1,203 @@
+/* Studio • Request and Contact. The light lives behind the content. */
+:is(#quote,#contact).light-ready {
+  --signal:color-mix(in srgb,var(--blue-cyan) 63%,#98ebff);
+  --signal-core:color-mix(in srgb,var(--signal) 32%,white);
+  --signal-x:53%;
+  --panel-wash:color-mix(in srgb,var(--blue-primary) 25%,var(--bg-metallic));
+}
+html[dir=rtl] :is(#quote,#contact).light-ready {--signal-x:47%}
+.studio-light {
+  position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1;
+  pointer-events:none;user-select:none;overflow:hidden;
+}
+html[dir=rtl] .studio-light {transform:scaleX(-1)}
+.studio-light path {stroke:var(--signal);vector-effect:non-scaling-stroke}
+.studio-light .studio-fine {stroke-dasharray:2 7;opacity:.35}
+.studio-light .studio-rail {opacity:.20}
+.studio-light .studio-guide {stroke-width:1.25;opacity:.51}
+.studio-light .studio-pulse {opacity:0}
+.studio-light .studio-bloom {stroke-width:9;stroke-dasharray:4 196}
+.studio-light .studio-tail {stroke-width:3;stroke-dasharray:9 191}
+.studio-light .studio-core {stroke-width:2;stroke:var(--signal-core);stroke-dasharray:1.3 198.7}
+
+/* The previous large cropped wordmark and circle compete with the form.
+   Anchor a luminous junction in the gap between the copy and the form. */
+#quote.light-ready .quote-brand-backdrop {display:none}
+#quote.quote-section.light-ready,html[dir=rtl] #quote.quote-section.light-ready {
+  background:
+    radial-gradient(ellipse at var(--signal-x) 56%,color-mix(in srgb,var(--blue-primary) 24%,transparent),transparent 41%),
+    radial-gradient(ellipse at 44% 0%,var(--panel-wash),transparent 78%),
+    linear-gradient(145deg,var(--bg-metallic),var(--bg-dark) 80%);
+}
+#quote.light-ready .studio-light {
+  background:
+    radial-gradient(ellipse 8% 20% at var(--signal-x) 51%,color-mix(in srgb,var(--blue-cyan) 22%,transparent),transparent),
+    radial-gradient(ellipse 34% 12% at 23% 92%,color-mix(in srgb,var(--blue-primary) 27%,transparent),transparent);
+}
+/* Background coordinates inside the SVG are mirrored along with it. */
+html[dir=rtl] #quote.light-ready .studio-light {--signal-x:53%}
+#quote.quote-section.light-ready .quote-form {
+  background:linear-gradient(143deg,#ffffff12,#ffffff03),color-mix(in srgb,var(--bg-dark) 73%,transparent);
+  border-color:color-mix(in srgb,var(--brand-glow) 38%,transparent);
+  box-shadow:inset 0 1px 0 #fff2,0 5px 12px -4px #01040866,0 25px 50px -19px #000a,
+    0 0 50px -12px color-mix(in srgb,var(--blue-primary) 54%,transparent);
+}
+#quote.light-ready .quote-form::before {animation:none}
+#quote.light-ready .quote-form :is(select,textarea) {
+  box-shadow:inset 0 1px 0 #fff,0 2px 3px #0002,0 7px 13px -7px #010b16aa;
+}
+#quote.light-ready .section-head h2,#contact.light-ready .cta-box h2 {
+  text-shadow:0 3px 13px #02080f33;
+}
+
+/* On Contact the ridges stay on the pale back plane. The light travels
+   through the gap in the dark floating plate, toward the contact channels. */
+#contact.light-ready .contact-brand-backdrop {
+  background:radial-gradient(color-mix(in srgb,var(--blue-primary) 27%,transparent) .85px,transparent 1.2px) 0 0/16px 16px;
+  mask-image:linear-gradient(120deg,#000 0%,transparent 38%,transparent 69%,#000);
+}
+#contact.light-ready .contact-brand-backdrop::before,
+#contact.light-ready .contact-brand-backdrop::after,#contact.light-ready .studio-contact::after {display:none}
+#contact.light-ready .cta-box.studio-contact {
+  border-color:color-mix(in srgb,var(--signal) 49%,transparent);
+  background:radial-gradient(ellipse at var(--signal-x) 0%,var(--panel-wash),transparent 70%),
+    linear-gradient(145deg,var(--bg-metallic),var(--bg-dark));
+  box-shadow:inset 0 1px 0 #ffffff36,0 4px 5px -2px #061a3033,0 18px 31px -14px #061c3266,
+    0 31px 66px -30px color-mix(in srgb,var(--blue-primary) 65%,transparent);
+}
+#contact.light-ready .studio-contact::before {
+  background:radial-gradient(ellipse 10% 86% at var(--signal-x) 46%,color-mix(in srgb,var(--blue-cyan) 23%,transparent),transparent);
+  mask-image:none;
+}
+#contact.light-ready .studio-owner i {box-shadow:inset 0 1px 1px white,0 2px 6px #02091180,0 7px 17px -3px #02091166}
+#contact.light-ready .studio-channel a[href^="tel:"]:is(:hover,:focus-visible) bdi {
+  color:var(--signal-core);text-shadow:0 0 18px var(--blue-cyan);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn {
+  box-shadow:inset 0 1px 0 #ffffff42,inset 0 -2px 3px #0002,0 4px 5px -1px #01050a66,0 10px 18px -4px #0007;
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn-wa:not(:disabled) {
+  box-shadow:inset 0 1px 0 #ffffff54,inset 0 -2px 3px #0002,0 4px 6px #0005,0 11px 21px -7px var(--blue-primary);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn:not(:disabled):is(:hover,:focus-visible) {
+  box-shadow:inset 0 1px 0 #ffffff59,0 4px 7px #0005,0 10px 23px -5px color-mix(in srgb,var(--blue-cyan) 58%,transparent);
+}
+:is(#quote,#contact).light-ready :is(.request-actions,.studio-channel) .btn:not(:disabled):active {
+  box-shadow:inset 0 2px 7px #0003,0 2px 5px #0005;
+}
+@media(max-width:960px){
+  .studio-light .studio-fine {display:none}
+  .studio-light .studio-guide {opacity:.39}
+  .studio-light .studio-rail {opacity:.14}
+  #quote.light-ready .studio-light,#contact.light-ready .studio-contact::before {background:none}
+  #contact.light-ready .studio-contact .studio-light {opacity:.74}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  /* The core and its longer, fainter tail use the same lead position.
+     Only narrow strokes animate. Let the scene settle after two passes. */
+  html[data-motion=normal]:not([data-depth-off]) .light-visible .studio-pulse {
+    animation:studio-trace var(--studio-duration,7.4s) cubic-bezier(.22,.15,.24,1) .65s 2 both;
+  }
+  #contact .studio-pulse {--studio-duration:6.8s}
+  .studio-bloom {--studio-shift:4;--studio-alpha:.12}
+  .studio-tail {--studio-shift:9;--studio-alpha:.48}
+  .studio-core {--studio-shift:1.3;--studio-alpha:1}
+  @keyframes studio-trace {
+    0% {stroke-dashoffset:var(--studio-shift);opacity:0}
+    12%,53% {opacity:var(--studio-alpha)}
+    75%,100% {stroke-dashoffset:calc(var(--studio-shift) - 107);opacity:0}
+  }
+  #quote.light-ready:has(.quote-form:focus-within) .studio-pulse {animation-play-state:paused!important}
+}
+@media(forced-colors:active){
+  .studio-light,#contact.light-ready .contact-brand-backdrop {display:none}
+}
+
+/* Studio • Plans and service coverage */
+#plans .plan-card {
+  --edge:#71d7ff;
+  --source:92%;
+  --phase:0s;
+  isolation:isolate;
+}
+html[dir=rtl] #plans .plan-card {--source:8%}
+#plans .plan-card:nth-child(2){--phase:-5s}
+#plans .plan-card:nth-child(3){--phase:-2.5s}
+html #plans .grid-3 .plan-card{
+  background:
+    radial-gradient(ellipse 85% 58% at var(--source) 0%,#40bfff2e,transparent),
+    linear-gradient(158deg,#263747aa,transparent 70%),color-mix(in srgb,var(--bg-metallic) 70%,#071e30);
+  border-color:#8ad9ff63;
+  box-shadow:inset 0 1px 0 #ccf2ff3d,inset 0 -8px 22px #020a1242,0 16px 26px -13px #000a;
+}
+html #plans .grid-3 .plan-card.featured{
+  background:radial-gradient(ellipse 94% 70% at var(--source) 0%,#27bdff55,transparent),
+    linear-gradient(151deg,var(--brand-night),#071722 78%);
+  border-color:#68d5ffb3;
+  box-shadow:inset 0 1px 0 #defaff91,inset 0 -12px 28px #00121f85,0 18px 32px -17px #000c,0 0 30px -10px #149ef566;
+}
+#plans .plan-card .studio-plan-art{
+  color:var(--edge);filter:drop-shadow(0 0 6px #29bdffb0);
+}
+#plans .plan-card::after{
+  content:"";position:absolute;top:-1px;left:12%;width:36%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--edge),white,var(--edge),transparent);
+  filter:drop-shadow(0 2px 4px #2cbaff);opacity:.65;
+}
+html #plans .grid-3 .plan-card:is(:hover,:focus-within){
+  border-color:#9ae6ff;
+  box-shadow:inset 0 1px #fff8,inset 0 0 34px #1794e51f,0 18px 30px -14px #000b,0 0 24px -6px #27baff66;
+}
+#sla .coverage{
+  box-shadow:0 24px 44px -16px #052d4e80,0 6px 12px -6px #031b3052,inset 0 1px 1px #a9ebff99,inset 0 -26px 54px #01091477;
+}
+#sla .coverage-art{
+  background-image:url('/assets/coverage.svg'),radial-gradient(ellipse at center,#099ef32e,transparent 67%);
+  background-size:contain,100% 100%;
+}
+#sla .network-flow{display:block;width:100%;height:100%;pointer-events:none}
+.network-track{stroke-linecap:round;opacity:0}
+.beam-aura{stroke:#00caff66;stroke-width:8;stroke-dasharray:10 110}
+.beam-tail{stroke:#5ce4ff;stroke-width:2.5;stroke-dasharray:10 110}
+.beam-tip{stroke:white;stroke-width:3;stroke-dasharray:3 117}
+.network-ring{stroke:#67eaff;stroke-width:1.4;opacity:.65;transform-box:fill-box;transform-origin:center}
+#sla .sla-response::after{
+  background:linear-gradient(100deg,transparent 37%,#ceffff 49%,white 50%,transparent 63%) 100% 0 / 300% 100%,
+    linear-gradient(90deg,var(--blue-primary),var(--blue-cyan),#48c7ee);
+  box-shadow:0 2px 9px #009fe566;
+}
+#sla .sla-info a{box-shadow:inset 0 1px #fff5,0 9px 19px -7px #0567a985}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  html[data-motion=normal] #plans.light-visible .plan-card::after{
+    animation:ib-glint 8s ease-in-out var(--phase) infinite;
+  }
+  html[data-motion=normal] #plans.light-visible .studio-plan-art{
+    animation:ib-breathe 4s ease-in-out var(--phase) infinite alternate;
+  }
+  html[data-motion=normal] #sla.light-visible .network-track{opacity:1}
+  html[data-motion=normal] #sla.light-visible .network-track path{
+    animation:ib-route 6.8s linear var(--phase) infinite;
+  }
+  #sla .beam-tip{--lead:7px}
+  html[data-motion=normal] #sla.light-visible .network-ring{
+    animation:ib-ring 3.8s ease-out var(--phase) infinite;
+  }
+  html[data-motion=normal] #sla.light-visible.coverage-arrival .sla-response::after{
+    animation:measure-line 1.75s cubic-bezier(.2,.6,.22,1) .25s both,ib-scale 5s ease-in-out 2s infinite;
+  }
+}
+@keyframes ib-route{
+  from{stroke-dashoffset:calc(10px - var(--lead,0px))}
+  to{stroke-dashoffset:calc(-110px - var(--lead,0px))}
+}
+@keyframes ib-ring{
+  0%{transform:scale(.52);opacity:0}
+  14%{opacity:1}
+  78%,100%{transform:scale(2.45);opacity:0}
+}
+@keyframes ib-glint{
+  0%,100%{transform:translateX(0);opacity:.22}
+  50%{transform:translateX(110%);opacity:1}
+}
+@keyframes ib-breathe{from{opacity:.64}to{opacity:1}}
+@keyframes ib-scale{0%,18%{background-position:100% 0,0 0}80%,100%{background-position:0 0,0 0}}

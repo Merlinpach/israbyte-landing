@@ -1,8 +1,8 @@
 /* Progressive enhancement: the full original document remains available without JS.
    Deck mode uses one real section at a time; overflow and touch scrolling stay native. */
 #chapter-dock[hidden]{display:none!important}
-html[data-chapter-deck="on"]{scroll-behavior:auto;scroll-padding-top:calc(var(--chapter-header,84px) + 12px);scroll-padding-bottom:94px}
-html[data-chapter-deck="on"] body{padding-bottom:calc(var(--chapter-dock,74px) + 20px);background:var(--bg-dark,#070b12)}
+html[data-chapter-deck="on"]{scroll-behavior:auto;scroll-padding-top:calc(var(--chapter-header,84px) + 12px);scroll-padding-bottom:12px}
+html[data-chapter-deck="on"] body{background:var(--bg-dark,#070b12)}
 html[data-chapter-deck="on"] main{
   position:relative;isolation:isolate;overflow:clip;
   margin:8px clamp(8px,1.6vw,26px) 12px;padding-bottom:15px;
@@ -21,61 +21,24 @@ html[data-chapter-deck="on"] main>.chapter-panel{
   position:relative;z-index:2;isolation:isolate;border-radius:clamp(16px,2vw,30px);
   border:1px solid color-mix(in srgb,var(--blue-cyan,#00c2ff) 28%,#24303a);
   box-shadow:0 16px 50px #0003;overflow:hidden;
-  min-height:max(390px,calc(100svh - var(--chapter-header,84px) - var(--chapter-dock,74px) - 58px));
+  min-height:max(390px,calc(100svh - var(--chapter-header,84px) - 58px));
 }
 html[data-chapter-deck="on"] main>#contact{min-height:0}
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-current{z-index:2}
 html[data-chapter-deck="on"] main>.chapter-panel :is(h1,h2,[tabindex="-1"]):focus-visible{outline:2px solid var(--blue-cyan,#00c2ff);outline-offset:5px}
 html[data-chapter-deck="on"] main .hero-home{padding-block:clamp(34px,4.5vw,74px) 30px}
-html[data-chapter-deck="on"] #chapter-dock{
-  position:fixed;z-index:90;inset-inline:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));
-  width:min(880px,calc(100% - 24px));margin-inline:auto;padding:6px;
-  display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px;
-  background:linear-gradient(145deg,#17242ff5,#090f16fa);
-  color:#f4f9fc;border:1px solid color-mix(in srgb,var(--blue-cyan,#00c2ff) 40%,#25323e);
-  border-radius:22px;box-shadow:0 12px 44px #0009, inset 0 1px 0 #ffffff16;
-}
-.chapter-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0}
-.chapter-link,.chapter-arrow{
-  display:flex;align-items:center;justify-content:center;min-width:0;
-  color:#d9e6ef;background:transparent;border:1px solid transparent;border-radius:15px;
-  text-decoration:none;font:inherit;cursor:pointer;
-}
-.chapter-link{
-  flex-direction:column;gap:6px;padding:8px 4px;min-height:48px;
-  font-size:clamp(11px,1.1vw,14px);font-weight:600;text-align:center;line-height:1.18;
-}
-.chapter-indicator{height:3px;width:22px;border-radius:10px;background:#7d91a1;opacity:.65}
-.chapter-link[aria-current="page"]{
-  color:#fff;background:linear-gradient(145deg,#24495c,#142b3c);
-  border-color:color-mix(in srgb,var(--blue-cyan,#00c2ff) 45%,#48718b);
-}
-.chapter-link[aria-current="page"] .chapter-indicator{width:34px;opacity:1;background:var(--blue-cyan,#00c2ff);box-shadow:0 0 9px var(--blue-primary,#0066ff)}
-.chapter-link:is(:hover,:focus-visible),.chapter-arrow:is(:hover,:focus-visible){color:#fff;border-color:#79c4e9;outline:none;background:#274253}
-.chapter-arrow{min-height:48px;width:48px;font-size:20px;line-height:1}
-.chapter-arrow:disabled{opacity:.32;cursor:default}
-html[dir="rtl"] .chapter-arrow>span{transform:scaleX(-1)}
 @media(max-width:640px){
   html[data-chapter-deck="on"] main{margin:6px 5px 9px;padding-bottom:11px}
   html[data-chapter-deck="on"] main>.chapter-panel{min-height:0;border-radius:18px}
   html[data-chapter-deck="on"] main::before{inset:6px 8px 5px;border-radius:18px}
   html[data-chapter-deck="on"] main::after{inset:10px 15px 0;border-radius:18px}
-  html[data-chapter-deck="on"] #chapter-dock{grid-template-columns:minmax(0,1fr);width:calc(100% - 12px);padding:4px;gap:0;border-radius:16px;bottom:calc(5px + env(safe-area-inset-bottom,0px))}
-  .chapter-arrow{display:none}
-  .chapter-list{gap:2px}
-  .chapter-link{font-size:11px;min-height:50px;padding:7px 2px;border-radius:12px;overflow-wrap:anywhere;gap:5px}
-  .chapter-indicator{width:17px}
-  .chapter-link[aria-current="page"] .chapter-indicator{width:25px}
 }
-@media(prefers-reduced-motion:reduce){.chapter-link,.chapter-arrow{transition:none!important}}
-@media(forced-colors:active){.chapter-link[aria-current="page"]{border:2px solid Highlight}.chapter-indicator{background:ButtonText}.chapter-link[aria-current="page"] .chapter-indicator{background:Highlight}}
 
 /* Make the deck feel like chapters rather than the old oversized landing sections.
    Keep natural overflow if the viewport, zoom level, or translated text needs it. */
 html[data-chapter-deck="on"]{scrollbar-gutter:stable}
-html[data-chapter-deck="on"] body{padding-bottom:calc(var(--chapter-dock,74px) + 20px + env(safe-area-inset-bottom,0px))}
 @media(min-width:961px){
-  html[data-chapter-deck="on"] #home.hero.hero-home{padding-block:clamp(28px,3.5vh,45px) 22px;min-height:max(390px,calc(100svh - var(--chapter-header,84px) - var(--chapter-dock,74px) - 58px))}
+  html[data-chapter-deck="on"] #home.hero.hero-home{padding-block:clamp(28px,3.5vh,45px) 22px;min-height:max(390px,calc(100svh - var(--chapter-header,84px) - 58px))}
   html[data-chapter-deck="on"] #home h1{font-size:clamp(38px,3.75vw,52px);margin-bottom:18px}
   html[data-chapter-deck="on"] #home .hero-grid{gap:34px}
   html[data-chapter-deck="on"] #home #brand-portal{width:min(100%,clamp(350px,46vh,440px));max-width:440px}
@@ -133,20 +96,6 @@ html[data-chapter-deck="on"] main>.chapter-panel {border-radius:var(--editorial-
 html[data-chapter-deck="on"] main::before,
 html[data-chapter-deck="on"] main::after {border-radius:var(--editorial-radius);opacity:.55}
 html[data-chapter-deck="on"] main::after {opacity:.32}
-
-/* One clear navigation surface, with the current section highlighted. */
-html[data-chapter-deck="on"] #chapter-dock {
-  width:min(760px,calc(100% - 24px));border-radius:999px;
-  background:linear-gradient(115deg,color-mix(in srgb,var(--bg-metallic) 92%,#223947),var(--bg-dark));
-  box-shadow:0 12px 32px #0009,inset 0 1px 0 #ffffff15;
-}
-html[data-chapter-deck="on"] .chapter-link {border-radius:999px;gap:5px}
-html[data-chapter-deck="on"] .chapter-link[aria-current="page"] {
-  background:linear-gradient(120deg,color-mix(in srgb,var(--blue-primary) 35%,var(--bg-metallic)),var(--bg-metallic));
-  border-color:var(--editorial-stroke);
-}
-html[data-chapter-deck="on"] .chapter-arrow {border-radius:50%}
-html[data-chapter-deck="on"] .chapter-indicator {height:2px}
 
 /* First screen: the original interactive mark is the second focal point, not another card. */
 html[data-chapter-deck="on"] #home .hero-grid h1 {text-wrap:balance;letter-spacing:-.055em}
@@ -278,8 +227,6 @@ html[data-chapter-deck="on"] #contact .cta-box p {max-width:56ch}
   html[data-chapter-deck="on"] #services .service-panel-copy {padding:22px}
 }
 @media(max-width:640px) {
-  html[data-chapter-deck="on"] #chapter-dock {width:calc(100% - 12px);border-radius:18px}
-  html[data-chapter-deck="on"] .chapter-link {border-radius:13px}
   html[data-chapter-deck="on"] #home .metric-item,
   html[data-chapter-deck="on"] #home .metric-item:first-child,
   html[data-chapter-deck="on"] #home .metric-item:nth-child(3),
@@ -299,7 +246,7 @@ html[data-chapter-deck="on"] #contact .cta-box p {max-width:56ch}
 }
 
 
-/* V1 Stability — one stage fitting between the header and dock.
+/* V1 Stability — one stage below the header.
    Both genuine panels use exactly the same containing block; only their internal
    layers move. Tall content scrolls locally and never exposes the document. */
 html[data-chapter-deck="on"]{
@@ -307,13 +254,13 @@ html[data-chapter-deck="on"]{
      disclosure at the bottom of its in-flow (header-only) content. */
   height:100%;min-height:100%;
   overflow:hidden;scrollbar-gutter:auto;scroll-behavior:auto;
-  --chapter-gap:10px;--chapter-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px));
+  --chapter-gap:12px;--chapter-safe-bottom:calc( env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px));
 }
 html[data-chapter-deck="on"] body{height:100%;overflow:hidden;padding-bottom:0}
 html[data-chapter-deck="on"] main{
   position:fixed;inset-inline:clamp(8px,1.6vw,26px);
   inset-block-start:calc(var(--chapter-header,84px) + 8px);
-  inset-block-end:calc(var(--chapter-dock,74px) + var(--chapter-dock-bottom) + var(--chapter-gap));
+  inset-block-end:calc(var(--chapter-safe-bottom) + var(--chapter-gap));
   display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);
   margin:0;padding:0;overflow:hidden;min-height:0;
   border-radius:var(--editorial-radius);isolation:isolate;
@@ -329,7 +276,6 @@ html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{
 }
 html[data-chapter-deck="on"] main>.chapter-panel.chapter-incoming{z-index:4;pointer-events:none;mask:none;-webkit-mask:none}
 html[data-chapter-deck="on"] main>.chapter-panel[hidden]{display:none!important}
-html[data-chapter-deck="on"] #chapter-dock{bottom:var(--chapter-dock-bottom)}
 html[data-chapter-deck="on"] #home.hero.hero-home{justify-content:safe center}
 html[data-chapter-deck="on"] #quote{align-items:safe center}
 html[data-chapter-deck="on"] #contact.chapter-panel{
@@ -364,7 +310,7 @@ html[data-chapter-deck="on"] #contact footer .footer-meta p{margin-bottom:3px}
   html[data-chapter-deck="on"] #home .metric-item{padding:10px 12px}
 }
 @media(max-width:960px){
-  html[data-chapter-deck="on"]{--chapter-gap:7px;--chapter-dock-bottom:calc(5px + env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px))}
+  html[data-chapter-deck="on"]{--chapter-gap:7px;--chapter-safe-bottom:calc( env(safe-area-inset-bottom,0px) + var(--chapter-keyboard-inset,0px))}
   html[data-chapter-deck="on"] main{inset-inline:5px;inset-block-start:calc(var(--chapter-header,74px) + 5px);border-radius:18px}
   html[data-chapter-deck="on"] main>.chapter-panel{border-radius:18px}
   html[data-chapter-deck="on"] #contact>.container{padding-bottom:20px}
@@ -372,9 +318,6 @@ html[data-chapter-deck="on"] #contact footer .footer-meta p{margin-bottom:3px}
 }
 @media(max-height:420px){
   html[data-chapter-deck="on"]{--chapter-gap:3px}
-  html[data-chapter-deck="on"] #chapter-dock{padding:3px}
-  html[data-chapter-deck="on"] .chapter-link{min-height:35px;padding:4px 2px;gap:3px}
-  html[data-chapter-deck="on"] .chapter-arrow{min-height:35px}
 }
 /* Keep the three pricing cards balanced. At full laptop width the caption
    fits on one line; smaller columns wrap naturally rather than clipping text. */
@@ -400,79 +343,158 @@ html[data-chapter-deck="on"][data-language-motion]::view-transition{pointer-even
 /* All header menus live above the fixed scene; short screens scroll the menu itself. */
 html[data-chapter-deck=on] header .brand-menu{max-height:calc(100dvh - var(--chapter-header,84px) - 16px);overflow-y:auto;overscroll-behavior:contain}
 
-/* Compact dock — one quiet nav rail, rather than five miniature cards.
-   ResizeObserver still reserves its measured height in the fixed stage. */
-html[data-chapter-deck="on"] #chapter-dock{
-  width:min(536px,calc(100% - 24px));
-  grid-template-columns:40px minmax(0,1fr) 40px;
-  padding:3px 5px;gap:2px;border-radius:999px;
-  border-color:color-mix(in srgb,var(--blue-cyan,#00c2ff) 22%,#263541);
-  background:linear-gradient(140deg,#14212bf8,#0b1119fa);
-  box-shadow:0 5px 18px #0006,inset 0 1px 0 #ffffff0a;
+/* One horizontal set of fixed targets, mirrored with document direction.
+   The regular link menu is used in the phone layout and without JS. */
+html[data-chapter-deck=on] header{padding-block:7px;overflow:visible}
+html[data-chapter-deck=on] header::after,
+html[data-chapter-deck=on] header :is(#site-nav,.menu-toggle){display:none}
+html[data-chapter-deck=on] header .nav-wrap{
+  display:grid;grid-template-columns:minmax(0,1fr) min(46vw,516px) minmax(0,1fr);
+  align-items:center;gap:10px;height:62px;position:relative;overflow:visible;
+  border-radius:24px;border-color:color-mix(in srgb,var(--blue-cyan) 18%,#252c32);
+  background:linear-gradient(110deg,#ffffff09,#fff1 49%,#ffffff06);
+  box-shadow:0 9px 30px #0005,inset 0 1px #ffffff10
 }
-html[data-chapter-deck="on"] .chapter-list{gap:1px}
-html[data-chapter-deck="on"] .chapter-link{
-  position:relative;flex-direction:row;gap:0;min-height:40px;padding:4px 5px 6px;
-  font-size:clamp(12px,1vw,13px);font-weight:550;line-height:1.2;
-  color:#b8c8d6;border:1px solid transparent;border-radius:999px;
-  transition:background .22s ease,color .22s ease,border-color .22s ease;
+html[data-chapter-deck=on] header .brand-disclosure{justify-self:start;grid-column:1}
+html[data-chapter-deck=on] header .brand-trigger{padding:7px 12px;min-height:44px}
+html[data-chapter-deck=on] header .brand-trigger .brand-logo{
+  width:clamp(112px,12vw,151px);height:auto;object-fit:contain
 }
-html[data-chapter-deck="on"] .chapter-label{min-width:0;text-align:center}
-html[data-chapter-deck="on"] .chapter-indicator{
-  position:absolute;inset-block-end:4px;inset-inline:0;margin-inline:auto;
-  width:18px;height:2px;opacity:0;pointer-events:none;
+html[data-chapter-deck=on] header .lang-switcher{
+  grid-column:3;justify-self:end;gap:0;padding:1px;box-shadow:inset 0 2px 6px #0004
 }
-html[data-chapter-deck="on"] .chapter-link[aria-current="page"]{
-  color:#f8fbff;font-weight:650;
-  border-color:transparent;
-  background:color-mix(in srgb,var(--blue-primary,#0066ff) 20%,#172936);
+html[data-chapter-deck=on] header .lang-btn{min-width:44px;min-height:44px;padding:0 7px}
+html[data-chapter-deck=on] #chapter-dock{
+  display:block;position:relative;grid-column:2;grid-row:1;min-width:0;overflow:visible;
+  --rail-light:color-mix(in srgb,var(--blue-cyan) 60%,#b3e9ff)
 }
-html[data-chapter-deck="on"] .chapter-link[aria-current="page"] .chapter-indicator{
-  width:18px;opacity:1;background:var(--blue-cyan,#00c2ff);
-  box-shadow:0 0 8px color-mix(in srgb,var(--blue-cyan,#00c2ff) 70%,transparent);
+.chapter-list{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));position:relative}
+.chapter-list::before{
+  content:"";position:absolute;pointer-events:none;inset-inline:8.333%;top:50%;height:1px;
+  background:linear-gradient(90deg,#82b2d342,#97bfdb63,#82b2d342)
 }
-html[data-chapter-deck="on"] .chapter-arrow{
-  width:40px;min-height:40px;padding:0;font-size:20px;border-radius:999px;color:#91a5b7;
+.chapter-link{
+  position:relative;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  min-width:44px;min-height:46px;border-radius:999px;touch-action:manipulation;
+  color:#f7fbff;cursor:pointer;isolation:isolate;outline-offset:1px
 }
-html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow):not(:disabled):hover{
-  background:#233747;color:#f8fbff;border-color:transparent;
+.chapter-indicator{
+  display:block;width:9px;height:9px;border-radius:50%;pointer-events:none;
+  background:linear-gradient(#c2d9e7,#7993a8);
+  box-shadow:0 0 0 4px #131b21,0 0 0 5px #6da0b536,0 2px 9px #0008;
+  transition:transform .19s ease,box-shadow .22s ease
 }
-html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow):focus-visible{
-  outline:2px solid #8bd2f7;outline-offset:-2px;color:#fff;
+.chapter-label{
+  font-size:clamp(12px,1.04vw,14px);font-weight:600;line-height:1.25;
+  white-space:nowrap;pointer-events:none;letter-spacing:0
 }
-@media(max-width:640px){
-  html[data-chapter-deck="on"] #chapter-dock{
-    width:min(460px,calc(100% - 12px));grid-template-columns:minmax(0,1fr);
-    padding:3px;border-radius:22px;gap:0;
+.chapter-link[aria-current=page]::before{
+  content:"";position:absolute;inset:4px 0;border-radius:999px;z-index:-1;
+  border:1px solid color-mix(in srgb,var(--blue-cyan) 48%,#355469);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--blue-primary) 46%,#183348),#0a1a27);
+  box-shadow:inset 0 1px 2px #ffffff26,0 5px 12px #010a12a6,0 0 17px #2a9fda21
+}
+.chapter-link[aria-current=page] .chapter-indicator{
+  position:absolute;inset-block-end:4px;width:20px;height:2px;border-radius:99px;
+  background:var(--rail-light);box-shadow:0 0 8px var(--blue-cyan)
+}
+.chapter-link:not([aria-current]) .chapter-label{
+  position:absolute;inset-block-start:calc(100% + 8px);inset-inline:auto;z-index:5;
+  padding:9px 15px;border-radius:13px;opacity:0;visibility:hidden;
+  background:linear-gradient(140deg,#20384a,#0b1824);color:#f4fbff;
+  border:1px solid #79c6ef73;box-shadow:0 8px 19px #0006,inset 0 1px #ffffff18;
+  transform:translateY(-5px);transition:opacity .15s,transform .2s,visibility .2s
+}
+.chapter-link:not([aria-current]) .chapter-label::before{
+  content:"";position:absolute;top:-5px;left:calc(50% - 4px);width:8px;height:8px;
+  border-inline-start:1px solid #79c6ef73;border-top:1px solid #79c6ef73;background:#1c3343;
+  transform:rotate(45deg);direction:ltr
+}
+.chapter-link:not([aria-current]):not([data-tip-dismissed]):is(:hover,:focus-visible) .chapter-label{
+  opacity:1;visibility:visible;transform:none
+}
+.chapter-link:not([aria-current]):is(:hover,:focus-visible) .chapter-indicator{
+  transform:scale(1.25);background:var(--rail-light);
+  box-shadow:0 0 0 5px #13202d,0 0 0 6px #75ceff99,0 0 19px var(--blue-cyan)
+}
+.chapter-link:focus-visible{outline:2px solid var(--rail-light)}
+.chapter-link:active .chapter-indicator{transform:scale(.85)}
+@media(max-width:930px){
+  html[data-chapter-deck=on] header .nav-wrap{grid-template-columns:154px minmax(0,1fr) 154px;gap:5px}
+  .chapter-label{font-size:12px}
+}
+/* On a tablet with no hover, show all names without an extra tap. */
+@media(hover:none),(forced-colors:active) {
+  .chapter-list::before,.chapter-link:not([aria-current]) .chapter-indicator,
+  .chapter-link:not([aria-current]) .chapter-label::before{display:none}
+  .chapter-link:not([aria-current]) .chapter-label{
+    position:static;visibility:visible;opacity:1;transform:none;color:#cbddea;
+    background:none;box-shadow:none;padding:0;border:0
   }
-  html[data-chapter-deck="on"] .chapter-link{
-    min-height:44px;padding:4px 2px 7px;font-size:clamp(11px,3.2vw,13px);
-  }
-}
-@media(max-height:420px){
-  html[data-chapter-deck="on"] .chapter-link,
-  html[data-chapter-deck="on"] .chapter-arrow{min-height:35px}
-}
-@media(prefers-reduced-motion:reduce){
-  html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow){transition:none!important}
 }
 @media(forced-colors:active){
-  html[data-chapter-deck="on"] .chapter-link[aria-current="page"]{border:2px solid Highlight}
-  html[data-chapter-deck="on"] .chapter-link[aria-current="page"] .chapter-indicator{background:Highlight}
-  html[data-chapter-deck="on"] :is(.chapter-link,.chapter-arrow):focus-visible{outline-color:Highlight}
+  .chapter-link[aria-current=page]{outline:2px solid Highlight}
+  .chapter-link:focus-visible{outline:3px dashed LinkText}
 }
+@media(prefers-reduced-motion:reduce){
+  .chapter-link :is(.chapter-indicator,.chapter-label){transition:none!important}
+}
+html:is([data-motion=off],[data-motion=subtle]) .chapter-link :is(.chapter-indicator,.chapter-label){transition:none!important}
 
-/* The native mobile keyboard may leave little more than the header visible.
-   Only during actual field editing in a short visual viewport, give that
-   height to the scene; the measured navigation rail returns on keyboard close. */
+/* Reclaim height on short tablets while the keyboard is open. */
 html[data-chapter-deck="on"][data-chapter-keyboard] #chapter-dock{display:none}
+html[data-chapter-deck="on"][data-chapter-keyboard] header{display:none}
 html[data-chapter-deck="on"][data-chapter-keyboard]{
   --chapter-gap:3px;
-  --chapter-dock:0px!important;
 }
 /* A short/wide touch viewport retains the full readable local scroll region
    and never gains a separate document scrollbar. */
 html[data-chapter-deck="on"] .chapter-panel{
   -webkit-overflow-scrolling:touch;
   touch-action:auto;
+}
+
+/* The live camera remains in the same physical column as the selected tab.
+   Visual order mirrors automatically in RTL. Keyboard and reading order stay
+   anchored to the title and primary action, then the service summary. */
+@media(min-width:821px){
+  html[data-chapter-deck=on] main .detail-top {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  }
+  html[data-chapter-deck=on] main .detail-art-shell {grid-column:1;grid-row:1}
+  html[data-chapter-deck=on] main .detail-copy {grid-column:2;grid-row:1}
+}
+html[data-chapter-deck=on] .detail-art[data-depth-art="2"] {
+  height:auto;aspect-ratio:2.24;width:100%;min-height:0;
+}
+html[data-chapter-deck=on] main>.shared-art {
+  position:absolute;left:0;top:0;z-index:6;isolation:isolate;contain:strict;
+  overflow:hidden;background:#081420;pointer-events:none;
+  box-shadow:0 12px 34px rgb(1 16 32 / calc(.12 + var(--lift,0) * .20));
+}
+html[data-chapter-deck=on] main>.shared-art * {pointer-events:none}
+html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming.chapter-current:not([inert]) {
+  pointer-events:auto;overflow-y:auto!important;
+}
+html[data-chapter-deck=on] main>.chapter-panel[inert] {pointer-events:none}
+html[data-chapter-deck=on] main>.chapter-panel.chapter-incoming.chapter-current :is(input,select,textarea,button,a,summary) {
+  touch-action:manipulation;
+}
+/* Give controls a short settling window while the cut-outs keep their full
+   clock. Avoid hit targets shifting beneath the mouse or keyboard focus. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]) main>.chapter-panel.chapter-incoming :is(
+    .service-tab,.service-panel-copy,.quote-form,.detail-copy,.detail-faq-grid details,
+    .detail-related-links,.hero-grid>div:first-child,.cta-box>.cta-group
+  ){
+    translate:0 calc(var(--control-rest,0) * 14px)!important;
+    transform:none!important;
+    opacity:calc(1 - var(--control-rest,0) * .20)!important;
+  }
+  html[data-chapter-deck=on]:not([data-motion=off]):not([data-motion=subtle]) #services .service-panel.is-switching .service-panel-copy{
+    animation-duration:.36s;animation-delay:0s;
+  }
+}
+html[data-chapter-deck=on] :is(.chapter-link,.service-link,.service-tab,.btn):active{
+  box-shadow:inset 0 0 0 2px var(--blue-cyan,#00c2ff);filter:brightness(1.12);
 }

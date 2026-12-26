@@ -2,7 +2,7 @@
    No overlay, so the first visible frame is interactive. No-JS HTML stays visible. */
 @media (max-width:760px) {
   html.premium-loading {background:#070e16}
-  html.premium-loading body {visibility:hidden}
+  html.premium-loading body {opacity:0;pointer-events:none;transition:none!important}
   html.premium-ready[data-phone-layout] main {animation:none}
 }
 /* Only mounted on phones. No scroll container between the reader and the page. */

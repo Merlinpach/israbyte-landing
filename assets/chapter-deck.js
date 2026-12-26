@@ -5,7 +5,7 @@
   const documentMode=matchMedia('(max-width:760px)');
   const story=window.IsrabyteStory;if(!story)return;
   const footer=document.querySelector('footer'), header=document.querySelector('header');
-  const ids=['home','services','plans','quote','contact'];
+  const ids=['home','services','plans','sla','quote','contact'];
   const panels=new Map(ids.map(id=>[id,document.getElementById(id)]));
   if(!main||!dock||!footer||!header||ids.some(id=>panels.get(id)?.parentElement!==main))return;
   const details=new Map([...main.querySelectorAll(':scope > [data-detail-scene]')].map(el=>[el.dataset.detailScene,el]));
@@ -14,18 +14,31 @@
   const primaryId=id=>detailId(id)?'services':id;
   // Short navigation labels are UI chrome, not editable business content.
   const words={
-    he:{labels:['בית','שירותים','מסלולים','בקשה','קשר'],nav:'מסכי האתר',previous:'המסך הקודם',next:'המסך הבא'},
-    ru:{labels:['Главная','Услуги','Тарифы','Запрос','Связь'],nav:'Разделы сайта',previous:'Предыдущий экран',next:'Следующий экран'},
-    en:{labels:['Home','Services','Plans','Request','Contact'],nav:'Site sections',previous:'Previous screen',next:'Next screen'}
+    he:{labels:['בית','שירותים','מסלולים','SLA','בקשה','קשר'],nav:'מסכי האתר'},
+    ru:{labels:['Главная','Услуги','Тарифы','SLA','Запрос','Контакты'],nav:'Разделы сайта'},
+    en:{labels:['Home','Services','Plans','SLA','Request','Contact'],nav:'Site sections'}
   };
-  const makeArrow=(glyph)=>{const b=document.createElement('button');b.type='button';b.className='chapter-arrow';const span=document.createElement('span');span.textContent=glyph;span.setAttribute('aria-hidden','true');b.append(span);return b;};
-  const prev=makeArrow('‹'),next=makeArrow('›'),list=document.createElement('div');list.className='chapter-list';
+  const list=document.createElement('div');list.className='chapter-list';
   const links=new Map(ids.map(id=>{
     const a=document.createElement('a');a.href='#'+id;a.className='chapter-link';
     const line=document.createElement('span');line.className='chapter-indicator';line.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.className='chapter-label';a.append(line,label);return [id,a];
   }));
-  dock.append(prev,list,next);
+  dock.append(list);
+  // The hit areas stay put across transitions. Arrow keys preview a label
+  // without navigating. Enter follows the ordinary link and preserves history.
+  list.addEventListener('keydown',event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    const a=event.target.closest('a.chapter-link');if(!a)return;
+    const items=[...list.children],i=items.indexOf(a),step=root.dir==='rtl'?-1:1;
+    if(event.key==='Escape'){a.toggleAttribute('data-tip-dismissed',true);return;}
+    const next={ArrowRight:i+step,ArrowLeft:i-step,Home:0,End:items.length-1}[event.key];
+    if(!Number.isInteger(next))return;
+    event.preventDefault();items[(next+items.length)%items.length].focus({preventScroll:true});
+  });
+  for(const a of links.values()){
+    for(const event of ['pointerenter','focus'])a.addEventListener(event,()=>a.removeAttribute('data-tip-dismissed'));
+  }
   let active=null,revision=0,pending=null,motionFrame=0,queued=null;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:640px)');
@@ -64,21 +77,16 @@
   function syncDock(){
     if(documentMode.matches)return;
     syncPlans();
-    const t=words[root.lang]||words.he,sequence=order(),primary=primaryId(active),index=sequence.indexOf(primary);
-    dock.setAttribute('aria-label',t.nav);prev.setAttribute('aria-label',t.previous);next.setAttribute('aria-label',t.next);
-    prev.disabled=!detailId(active)&&index<=0;next.disabled=index>=sequence.length-1;
+    const t=words[root.lang]||words.he,sequence=order(),destination=pending?sceneFor(pending.target):active,primary=primaryId(destination);
+    dock.setAttribute('aria-label',t.nav);
     for(const id of sequence){
-      const a=links.get(id);a.querySelector('.chapter-label').textContent=t.labels[ids.indexOf(id)];
+      const a=links.get(id),name=t.labels[ids.indexOf(id)];
+      a.querySelector('.chapter-label').textContent=name;a.setAttribute('aria-label',name);
       if(id===primary)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
       if(list.children[sequence.indexOf(id)]!==a)list.append(a);
     }
     // Fix order after appearance changes without moving focus on ordinary language changes.
     if([...list.children].some((a,i)=>a!==links.get(sequence[i])))for(const id of sequence)list.append(links.get(id));
-    document.querySelectorAll('#site-nav a').forEach(a=>{
-      const id=sceneFor(sectionByHash(a.hash));
-      if(id===primary && a.hash!=='#sla')a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-    });
-    header.style.setProperty('--scroll-progress',((index+1)/sequence.length*100)+'%');
     if(typeof translations!=='undefined'){const dict=translations[root.lang]||translations.he;document.title=detailId(active)?(panels.get(active).querySelector('h2')?.textContent+' | Israbyte IT'):dict.title;}
   }
   function hideInactive(){
@@ -91,9 +99,10 @@
     }
   }
   function clearMotion(){
+    landArtwork();
     pending=null;revision++;cancelAnimationFrame(motionFrame);motionFrame=0;
     delete root.dataset.chapterMotion;
-    for(const panel of panels.values())for(const name of ['--depth-arrive','--depth-passage','--depth-depart','--assembly-time','--assembly-early','--assembly-middle','--assembly-late','--assembly-front'])panel.style.removeProperty(name);
+    for(const panel of panels.values())for(const name of ['--control-rest','--depth-arrive','--depth-passage','--depth-depart','--assembly-time','--assembly-early','--assembly-middle','--assembly-late','--assembly-front'])panel.style.removeProperty(name);
     hideInactive();
   }
   function focusAndScroll(target,focus,localMotion=false,landing="start"){
@@ -101,26 +110,114 @@
     const nested=target&&target!==scene;
     const top=nested?scene.scrollTop+target.getBoundingClientRect().top-scene.getBoundingClientRect().top-12:landing==="end"?scene.scrollHeight-scene.clientHeight:0;
     scene.scrollTo({top:Math.max(0,top),behavior:localMotion&&nested&&canAnimate()?'smooth':'auto'});
-    if(focus){
-      const node=nested?(target.id==='brand-portal'?target.querySelector('summary'):target):scene.querySelector('h1,h2')||scene;
+    if(focus)focusTarget(scene,target);
+  }
+  function focusTarget(scene,target){
+      const node=target!==scene?(target.id==='brand-portal'?target.querySelector('summary'):target):scene.querySelector('h1,h2')||scene;
       if(!node)return;
       if(!node.hasAttribute('tabindex')&&!node.matches('a,button,summary,input,select,textarea')){
         node.setAttribute('tabindex','-1');node.addEventListener('blur',()=>node.removeAttribute('tabindex'),{once:true});
       }
       node.focus({preventScroll:true});
-    }
   }
   function activate(target,focus,landing="start"){
-    active=sceneFor(target);hideInactive();
+    active=sceneFor(target);hideInactive();seatArtwork(active);
     if(detailId(active))document.dispatchEvent(new CustomEvent('israbyte:select-service-tab',{detail:{index:[...details.values()].indexOf(panels.get(active))}}));
     panels.get(active).querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
     syncDock();focusAndScroll(target,focus,false,landing);document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
   }
   function canAnimate(){return active&&!reduced.matches&&root.dataset.motion!=='off'&&!document.hidden&&!matchMedia('(forced-colors: active)').matches;}
+  // One live composite per service. Transfer the actual registered planes and
+  // silent movie, never a second video or a screenshot of the previous frame.
+  const artPairs=[...details.values()].map((panel,i)=>({
+    id:panel.id,
+    overview:document.querySelector('#service-panel-'+(i+1)+' .service-art'),
+    detail:panel.querySelector('.detail-art')
+  })).filter(pair=>pair.overview&&pair.detail);
+  function moveComposite(node,host){
+    if(!node||node.parentElement===host)return;
+    if(typeof host.moveBefore==='function'){
+      host.moveBefore(node,null);
+      return;
+    }
+    // Legacy DOM moves can restart CSS timelines or pause a playing film.
+    const clocks=new Map((node.getAnimations?.({subtree:true})||[])
+      .filter(a=>a.animationName&&a.currentTime!=null)
+      .map(a=>[a.effect?.target,[a.animationName,a.currentTime]]));
+    const film=node.querySelector('video.playing'),playing=film&&!film.paused;
+    host.append(node);
+    if(clocks.size)for(const animation of node.getAnimations({subtree:true})){
+      const previous=clocks.get(animation.effect?.target);
+      if(previous&&previous[0]===animation.animationName)animation.currentTime=previous[1];
+    }
+    if(playing&&!document.hidden&&!host.closest('[hidden]')&&canAnimate())
+      film.play().catch(()=>{if(film.paused)film.classList.remove('playing');});
+  }
+  function seatArtwork(id){
+    for(const {id:key,overview,detail} of artPairs){
+      const node=overview.querySelector('.depth-composite')||detail.querySelector('.depth-composite');
+      moveComposite(node,id===key?detail:overview);
+    }
+  }
+  document.addEventListener('depth:mounted',()=>seatArtwork(pending?sceneFor(pending.target):active));
+  function carryArtwork(from,to,origin){
+    const returning=to==='services';
+    const pair=artPairs.find(item=>item.id===(returning?from:to));
+    if(!pair)return;
+    const source=returning?pair.detail:pair.overview,destination=returning?pair.overview:pair.detail;
+    const node=source.querySelector('.depth-composite');
+    if(!node)return;
+    if(!returning&&from!=='services'){moveComposite(node,destination);return;}
+    const a=origin?.rect||source.getBoundingClientRect(),b=destination.getBoundingClientRect(),stage=main.getBoundingClientRect();
+    if(node.hidden||!a.width||!b.width||a.bottom<=stage.top||a.top>=stage.bottom||
+       b.bottom<=stage.top||b.top>=stage.bottom||root.dataset.motion==='subtle'||
+       root.hasAttribute('data-depth-off')||pair.overview.querySelector('.service-photo')){
+      moveComposite(node,destination);return;
+    }
+    // The entire camera aperture moves. object-fit:cover preserves perspective
+    // across the two aspect ratios, in either reading direction.
+    const shell=document.createElement('div');
+    shell.className='shared-art';shell.setAttribute('aria-hidden','true');
+    main.append(shell);
+    pending.flight={shell,node,destination,a,b,stage,returning,startRadius:origin?.radius??(returning?0:24)};
+    moveComposite(node,shell);
+  }
+  function landArtwork(){
+    const flight=pending?.flight;if(!flight)return;
+    pending.flight=null;
+    moveComposite(flight.node,flight.destination);
+    flight.shell.remove();
+  }
+  function paintArtwork(progress){
+    if(!pending.flight)return;
+    const {shell,a,b,stage,returning,startRadius}=pending.flight;
+    const t=clamp(progress/.72);
+    if(t>=1){landArtwork();return;}
+    const e=t*t*(3-2*t),lift=Math.sin(e*Math.PI);
+    const mix=(x,y)=>x+(y-x)*e;
+    const width=mix(a.width,b.width),height=mix(a.height,b.height);
+    const x=mix(a.left,b.left)-stage.left,y=mix(a.top,b.top)-stage.top-lift*8;
+    const style=shell.style;
+    style.transform='translate3d('+x+'px,'+y+'px,0)';
+    style.width=width+'px';style.height=height+'px';
+    const bottomRadius=Math.round(mix(startRadius,returning?24:0))+'px';
+    style.borderRadius='var(--editorial-radius) var(--editorial-radius) '+bottomRadius+' '+bottomRadius;
+    style.setProperty('--lift',lift.toFixed(3));
+  }
+  // A changed tab, resize or local reading takes priority over a moving frame.
+  document.addEventListener('israbyte:service-tab',landArtwork);
+  main.addEventListener('scroll',e=>{
+    if(pending?.flight&&pending.flight.destination.closest('.chapter-panel')===e.target&&
+       Math.abs(e.target.scrollTop-pending.scrollTop)>1)landArtwork();
+  },{capture:true,passive:true});
+  window.addEventListener('resize',landArtwork,{passive:true});
   function paintProgress(p){
     if(!pending)return;
     const phase=story.timeline(p),v=phase.progress,eased=phase.eased,dir=pending.forward?1:-1;
-    const incoming=panels.get(sceneFor(pending.target)),outgoing=panels.get(active);
+    const incoming=panels.get(sceneFor(pending.target)),outgoing=panels.get(pending.from||active);
+    const response=clamp(v/.24);
+    incoming.style.setProperty('--control-rest',(1-response*response*(3-2*response)).toFixed(4));
+    paintArtwork(v);
     // The static plate arrives first. Separate cuts then settle by fixed time windows.
     incoming.style.setProperty('--depth-arrive',(root.dataset.motion==='subtle'?eased:phase.plate).toFixed(4));
     incoming.style.setProperty('--assembly-time',v.toFixed(4));
@@ -130,26 +227,60 @@
     incoming.style.setProperty('--assembly-front',phase.front.toFixed(4));
     incoming.style.setProperty('--depth-passage',((1-eased)*dir).toFixed(4));
     outgoing.style.setProperty('--depth-depart',(pending.entry?0:eased).toFixed(4));
+    if(!pending.entry&&!outgoing.hidden&&root.dataset.motion!=='subtle'&&phase.plate===1)outgoing.hidden=true;
     root.dataset.chapterMotion=v.toFixed(3);
   }
-  function begin(target,focus,landing="start",direction=0){
+  function begin(target,focus,landing="start",direction=0,origin){
     const id=sceneFor(target),incoming=panels.get(id),outgoing=panels.get(active);
     if(!incoming||!outgoing||id===active)return false;
     const inferred=order().indexOf(primaryId(id))-order().indexOf(primaryId(active));
     const travel=direction||Math.sign(inferred)||(detailId(active)&&!detailId(id)?-1:1);
-    pending={target,focus,landing,direction:travel,forward:travel>0};
+    pending={target,focus,landing,direction:travel,forward:travel>0,from:active};
+    outgoing.inert=true;
     incoming.hidden=false;incoming.inert=true;incoming.setAttribute('aria-hidden','true');
     incoming.classList.add('chapter-incoming');incoming.scrollTop=0;
     if(target!==incoming)incoming.scrollTop=Math.max(0,target.getBoundingClientRect().top-incoming.getBoundingClientRect().top-12);
     else if(landing==="end")incoming.scrollTop=incoming.scrollHeight-incoming.clientHeight;
     incoming.querySelectorAll('.reveal-wait').forEach(e=>e.classList.remove('reveal-wait'));
-    paintProgress(0);return true;
+    pending.scrollTop=incoming.scrollTop;
+    carryArtwork(active,id,origin);
+    paintProgress(0);syncDock();return true;
+  }
+  // The new interface owns focus and scroll as soon as its plate is legible.
+  // Only decorative layers continue for the remainder of the 1580 ms clock.
+  function handoff(){
+    if(!pending||pending.ready)return;
+    const {target,focus,from}=pending;
+    pending.ready=true;
+    if(!pending.entry){
+      const previous=panels.get(from);
+      previous.classList.remove('chapter-current');previous.setAttribute('aria-hidden','true');
+      active=sceneFor(target);
+      const current=panels.get(active);
+      current.inert=false;current.removeAttribute('aria-hidden');current.classList.add('chapter-current');
+      if(detailId(active))document.dispatchEvent(new CustomEvent('israbyte:select-service-tab',{detail:{index:[...details.values()].indexOf(current)}}));
+      if(focus)focusTarget(current,target);
+      syncDock();
+    }
   }
   function complete(){
     if(!pending)return;
-    const {target,focus,landing}=pending, nextIntent=queued;queued=null;
-    // Switch the two real panels in one task: no intermediate empty stage.
-    clearMotion();activate(target,focus,landing);
+    handoff();
+    const nextIntent=queued;queued=null;
+    // A mid-flight reversal should leave from the actual camera position,
+    // rather than jumping to the endpoint before carrying the camera back.
+    const shell=pending.flight?.shell;
+    if(shell&&nextIntent&&sceneFor(nextIntent.target)===pending.from){
+      const origin={rect:shell.getBoundingClientRect(),radius:parseFloat(shell.style.borderBottomLeftRadius)};
+      clearMotion();seatArtwork(active);
+      if(nextIntent.push&&location.hash!==nextIntent.hash)history.pushState(null,'',nextIntent.hash);
+      show(nextIntent.target,{...nextIntent,origin});
+      if(!pending)document.dispatchEvent(new Event('depth:idle'));
+      return;
+    }
+    // No second focus or scroll reset after the reader starts interacting.
+    clearMotion();seatArtwork(active);
+    document.dispatchEvent(new CustomEvent('depth:scene',{detail:{id:active}}));
     if(nextIntent)go(nextIntent.target,nextIntent.hash,nextIntent.focus,nextIntent.push,nextIntent.landing,nextIntent.direction,nextIntent.kind);
     if(!pending)document.dispatchEvent(new Event('depth:idle'));
   }
@@ -159,34 +290,34 @@
       if(token!==revision||!pending)return;
       if(start===undefined)start=time;
       const t=clamp((time-start)/duration);paintProgress(t);
-      if(t<1)motionFrame=requestAnimationFrame(tick);else complete();
+      if(t>=.12||pending.entry)handoff();
+      if(t<1&&!(pending.ready&&queued))motionFrame=requestAnimationFrame(tick);else complete();
     }
     motionFrame=requestAnimationFrame(tick);
   }
-  function show(target,{focus=false,motion=true,landing="start",direction=0}={}){
+  function show(target,{focus=false,motion=true,landing="start",direction=0,origin}={}){
     const id=sceneFor(target);if(!id||!panels.has(id))return;
     if(pending)return;
     if(id===active){focusAndScroll(target,focus,motion,landing);return;}
-    if(!motion||!canAnimate()||!begin(target,focus,landing,direction)){activate(target,focus,landing);return;}
+    if(!motion||!canAnimate()||!begin(target,focus,landing,direction,origin)){activate(target,focus,landing);return;}
     timed(story.duration(root.dataset.motion));
   }
   function go(target,hash,focus=true,push=true,landing="start",direction=0,kind="explicit"){
     if(!target||!sceneFor(target))return;
     if(pending||root.dataset.languageMotion){
       // Explicit navigation/history takes precedence over a queued scroll reversal.
-      // Every accepted intent waits for the full timed assembly.
+      // Coalesce until handoff, then let the new request supersede ornament.
       if(kind==="scroll"&&queued?.kind==="explicit")return;
-      queued=pending?.target===target?null:{target,hash,focus,push,landing,direction,kind};return;
+      queued=pending?.target===target?null:{target,hash,focus,push,landing,direction,kind};
+      if(pending?.ready&&queued)complete();
+      return;
     }
     if(push&&location.hash!==hash)history.pushState(null,'',hash);
     show(target,{focus,landing,direction});
   }
   const adjacent=dir=>panels.get(story.nextChapter(order(),active,detailId(active),dir));
-  const step=(delta,focus=true)=>{const target=adjacent(delta);if(target&&!pending)go(target,'#'+target.id,focus);};
-  prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
-  // All input methods navigate the same stage. A chapter transition always
-  // finishes in 1580ms; a deliberate contrary gesture queues exactly one
-  // return, while same-direction momentum cannot skip the next screen.
+  // The normal 1580ms scene timing is independent of wheel speed.
+  // A fresh intent can interrupt it. Momentum never advances a second time.
   const wheelGate=story.createWheelGate();
   const isEditable=target=>target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
   const blocked=target=>!!root.dataset.languageMotion||!!isEditable(target)||!!target?.closest?.('[data-brand-disclosure][open],.menu-open,[role="dialog"]');
@@ -194,7 +325,7 @@
   function atBoundary(dir){const scroller=panels.get(active);return !!scroller&&story.atScrollEdge(scroller.scrollTop,scroller.scrollHeight-scroller.clientHeight,dir);}
   function scrollTarget(dir){
     if(root.dataset.languageMotion)return null;
-    if(pending){
+    if(pending&&!pending.ready){
       if(queued?.kind==="explicit")return null;
       const destination=story.reversalTarget(active,sceneFor(pending.target),pending.direction,dir,pending.entry,atBoundary(dir)?adjacent(dir)?.id:null);
       return panels.get(destination)||null;
@@ -215,7 +346,7 @@
     if(blocked(event.target)||nestedScroll(event.target)){wheelGate.sample(now,delta,false);return;}
     const target=scrollTarget(dir);
     const accepted=wheelGate.sample(now,delta,!!target);
-    if((pending||target)&&event.cancelable)event.preventDefault();
+    if(((pending&&!pending.ready)||target)&&event.cancelable)event.preventDefault();
     if(accepted)requestScroll(dir,panels.get(active)?.contains(document.activeElement)&&!isEditable(document.activeElement));
   }
   window.addEventListener('wheel',wheelChapter,{passive:false});
@@ -258,7 +389,7 @@
     e.preventDefault();
     if(e.repeat)return;
     if(requestScroll(dir,true))return;
-    if(!pending)panels.get(active)?.scrollBy({top:dir*(page?main.clientHeight*.85:56),behavior:reduced.matches?'auto':'smooth'});
+    if(!pending||pending.ready)panels.get(active)?.scrollBy({top:dir*(page?main.clientHeight*.85:56),behavior:reduced.matches?'auto':'smooth'});
   });
   // Resolve the three canonical service routes into true drill-down chapters.
   // Their real URL remains in href for no-JS, new tabs, direct visits and SEO.
@@ -287,16 +418,14 @@
   const measure=()=>{
     if(documentMode.matches)return;
     root.style.setProperty('--chapter-header',Math.ceil(header.getBoundingClientRect().height)+'px');
-    root.style.setProperty('--chapter-dock',Math.ceil(dock.getBoundingClientRect().height)+'px');
     const v=window.visualViewport;
     const keyboardInset=v&&v.scale===1?Math.max(0,innerHeight-v.height-v.offsetTop):0;
     root.style.setProperty('--chapter-keyboard-inset',keyboardInset+'px');
-    // In a short visual viewport, the dock would steal the last editable space.
-    // Restore it as soon as the virtual keyboard closes or focus leaves a field.
+    // A short visual viewport needs room above the keyboard while typing.
     const editing=keyboardInset>80&&!!isEditable(document.activeElement)&&v.height<510;
     root.toggleAttribute('data-chapter-keyboard',editing);
   };
-  if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);observer.observe(dock);}
+  if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);}
   window.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('resize',measure,{passive:true});
   window.visualViewport?.addEventListener('scroll',measure,{passive:true});
@@ -305,8 +434,8 @@
     if('scrollRestoration' in history)history.scrollRestoration=documentMode.matches?'auto':'manual';
     if(documentMode.matches){
       if(root.dataset.chapterDeck!=='on')return;
-      const current=panels.get(primaryId(active));
-      queued=touch=null;clearMotion();active=null;
+      const current=panels.get(primaryId(pending?sceneFor(pending.target):active));
+      queued=touch=null;clearMotion();active=null;seatArtwork(null);
       delete root.dataset.chapterDeck;delete root.dataset.chapterKeyboard;
       dock.hidden=true;main.after(footer);syncPlans();
       for(const [id,panel] of panels){
@@ -318,8 +447,7 @@
       return;
     }
     const reading=event&&window.scrollY>0?order().map(id=>panels.get(id)).find(p=>p.getBoundingClientRect().bottom>header.offsetHeight+24):null;
-    // The contact scene includes the full legal footer, rather than revealing it
-    // below the fixed dock. Without JavaScript it retains its original placement.
+    // Include the full footer in the contact scene only in desktop mode.
     panels.get('contact').append(footer);footer.setAttribute('role','contentinfo');footer.hidden=false;
     for(const panel of panels.values())panel.classList.add('chapter-panel');
     root.dataset.chapterDeck='on';dock.hidden=false;measure();
@@ -330,7 +458,7 @@
     const fromDetail=(()=>{try{return new URL(document.referrer).origin===location.origin&&/\/services\/(business|equipment|home)\/?$/.test(new URL(document.referrer).pathname);}catch(_){return false;}})();
     if((location.hash||fromDetail)&&canAnimate()){
       const panel=panels.get(active);panel.classList.add('chapter-incoming','chapter-entry');
-      pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true};paintProgress(0);timed(story.duration(root.dataset.motion));
+      pending={target:initial,focus:false,landing:"start",direction:1,forward:true,entry:true,ready:true};paintProgress(0);timed(story.duration(root.dataset.motion));
     }
   }
   switchStage();documentMode.addEventListener('change',switchStage);
